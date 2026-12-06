@@ -9,7 +9,7 @@ skinparam StateFontSize 12
 skinparam nodesep 70
 skinparam ranksep 90
 
-title Herold — B1 Dialogue Navigation Map
+title Herold — B1 Navigationskarte der Dialoge
 
 ' Per-dialogue fill colour encodes the authentication state, mirroring F2:
 '   #FFB07C — reachable without an established session (DLG-01..DLG-04)
@@ -28,53 +28,53 @@ title Herold — B1 Dialogue Navigation Map
 
 [*] --> DLG01
 
-state "Access" as ACCESS {
+state "Zugang" as ACCESS {
 
-  state "DLG-01\nSign-in (first factor)"        as DLG01 #FFB07C
-  state "DLG-02\nSecond-factor verification"    as DLG02 #FFB07C
-  state "DLG-03\nSecond-factor enrolment"       as DLG03 #FFB07C
-  state "DLG-04\nRecovery"                      as DLG04 #FFB07C
-  state "DLG-05\nRecovery result"               as DLG05 #FFD27C
+  state "DLG-01\nAnmeldung (erster Faktor)"          as DLG01 #FFB07C
+  state "DLG-02\nPrüfung des zweiten Faktors"        as DLG02 #FFB07C
+  state "DLG-03\nEinrichtung des zweiten Faktors"    as DLG03 #FFB07C
+  state "DLG-04\nWiederherstellung"                  as DLG04 #FFB07C
+  state "DLG-05\nWiederherstellungsergebnis"         as DLG05 #FFD27C
 
   ' --- First-factor outcomes ---
-  DLG01 -down-> DLG02  : key OK / TOTP enrolled
-  DLG01 -right-> DLG03 : key OK / first sign-in
+  DLG01 -down-> DLG02  : Schlüssel OK / TOTP eingerichtet
+  DLG01 -right-> DLG03 : Schlüssel OK / erste Anmeldung
 
   ' --- Recovery branch (kept on the left side of the cluster) ---
   DLG01 -left-> DLG04  : Recover Access
   DLG02 -left-> DLG04  : Recover Access
-  DLG04 -down-> DLG05  : token OK
-  DLG04 -up-> DLG01    : cancel
-  DLG05 --> DLG01      : continue
+  DLG04 -down-> DLG05  : Token OK
+  DLG04 -up-> DLG01    : abbrechen
+  DLG05 --> DLG01      : weiter
 }
 
-state "Authenticated session" as AUTH #E8F4FF {
+state "Authentifizierte Session" as AUTH #E8F4FF {
 
-  state "DLG-06\nDashboard"     as DLG06 #99D9C0
-  state "DLG-07\nNotes list"    as DLG07 #99D9C0
-  state "DLG-08\nNote detail"   as DLG08 #99D9C0
-  state "DLG-09\nCapture"       as DLG09 #99D9C0
-  state "DLG-10\nSettings"      as DLG10 #99D9C0
+  state "DLG-06\nDashboard"                as DLG06 #99D9C0
+  state "DLG-07\nNotizliste"               as DLG07 #99D9C0
+  state "DLG-08\nNotizdetail"              as DLG08 #99D9C0
+  state "DLG-09\nSprachnotiz aufnehmen"    as DLG09 #99D9C0
+  state "DLG-10\nEinstellungen"            as DLG10 #99D9C0
 
   ' --- Sign-in lands on dashboard (or the originally requested page) ---
-  DLG02 --> DLG06 : code OK
-  DLG03 --> DLG06 : confirmation OK
+  DLG02 --> DLG06 : Code OK
+  DLG03 --> DLG06 : Bestätigung OK
 
   ' --- Specific flow transitions ---
-  DLG06 -right-> DLG09 : new recording
-  DLG09 -up-> DLG08    : submit
-  DLG06 -down-> DLG08  : open recent note
-  DLG07 -up-> DLG08    : open a note
-  DLG08 -left-> DLG07  : back / delete
-  DLG08 --> DLG08      : process / dispatch /\nsave edits
+  DLG06 -right-> DLG09 : neue Aufnahme
+  DLG09 -up-> DLG08    : absenden
+  DLG06 -down-> DLG08  : letzte Notiz öffnen
+  DLG07 -up-> DLG08    : Notiz öffnen
+  DLG08 -left-> DLG07  : zurück / löschen
+  DLG08 --> DLG08      : verarbeiten / versenden /\nÄnderungen speichern
 }
 
 note right of AUTH
-  **Persistent nav chrome.**
-  Every authenticated screen
-  reaches the four primary
-  destinations via the side /
-  bottom navigation:
+  **Dauerhafter Navigationsrahmen.**
+  Jeder authentifizierte Bildschirm
+  erreicht die vier Hauptziele
+  über die Seiten- bzw.
+  Bottom-Navigation:
   • DLG-06 Dashboard
   • DLG-07 Notes
   • DLG-09 Record
@@ -82,14 +82,14 @@ note right of AUTH
 end note
 
 ' --- Sign-out (UC-04) and session loss leave the authenticated cluster ---
-AUTH -[#B05050]-> DLG01 : sign out / session lost
+AUTH -[#B05050]-> DLG01 : abmelden / Session verloren
 
 legend left
-  | <#FFB07C> | no session required |
-  | <#FFD27C> | post-recovery, no session yet |
-  | <#99D9C0> | authenticated session required |
-  | <#FFFFFF> retry self-loops | omitted; covered by NFR-15a-02 |
-  | <#FFFFFF> persistent chrome | rendered as side note |
+  | <#FFB07C> | keine Session erforderlich |
+  | <#FFD27C> | nach Wiederherstellung, noch keine Session |
+  | <#99D9C0> | authentifizierte Session erforderlich |
+  | <#FFFFFF> Wiederholungs-Selbstschleifen | weggelassen; abgedeckt durch NFR-15a-02 |
+  | <#FFFFFF> dauerhafter Navigationsrahmen | als Seitennotiz dargestellt |
 endlegend
 
 @enduml

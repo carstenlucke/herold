@@ -8,21 +8,21 @@ skinparam SequenceParticipantBackgroundColor #F5F5F5
 skinparam SequenceReferenceBackgroundColor #F0E8FF
 skinparam SequenceGroupBodyBackgroundColor transparent
 
-title Herold — UC-03 Recover access (main scenario)
+title Herold — UC-03 Zugang wiederherstellen (Hauptszenario)
 
-actor    "Operator" as OP
+actor    "Anwender" as OP
 participant "Herold"  as SYS
 
-OP  ->  SYS : select recovery option
-SYS ->  SYS : check recovery token presence and freshness //(NFR-15a-04)//
-SYS --> OP  : token-secret prompt
+OP  ->  SYS : Wiederherstellungsoption wählen
+SYS ->  SYS : Vorhandensein und Aktualität des Wiederherstellungs-Tokens prüfen //(NFR-15a-04)//
+SYS --> OP  : Abfrage des Token-Geheimnisses
 
-OP  ->  SYS : token secret
-SYS ->  SYS : verify token secret,\nconsume recovery token
-SYS ->  SYS : unbind TOTP, rotate API key
-SYS --> OP  : new API key (shown once)
-OP  ->  SYS : return to sign-in screen
+OP  ->  SYS : Token-Geheimnis
+SYS ->  SYS : Token-Geheimnis prüfen,\nWiederherstellungs-Token einlösen
+SYS ->  SYS : TOTP-Bindung aufheben, API-Schlüssel rotieren
+SYS --> OP  : neuer API-Schlüssel (einmalig angezeigt)
+OP  ->  SYS : zur Anmeldemaske zurückkehren
 
-note over OP, SYS : No session is established by recovery.\nThe operator continues with UC-01 using the new API key;\nUC-01 runs UC-02 inline, since no TOTP secret is bound.
+note over OP, SYS : Die Wiederherstellung baut keine Session auf.\nDer Anwender fährt mit UC-01 und dem neuen API-Schlüssel fort;\nUC-01 führt UC-02 inline aus, da kein TOTP-Geheimnis gebunden ist.
 
 @enduml

@@ -1,19 +1,19 @@
 @startuml p2-system-context
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
 
-title System Context — Herold
+title Systemkontext — Herold
 
-Person(operator, "Operator", "Single human user; mobile and desktop")
+Person(operator, "Anwender", "Einziger menschlicher Benutzer; mobil und am Desktop")
 
-System(herold, "Herold", "Voice-to-issue dispatcher")
+System(herold, "Herold", "Dispatcher von Sprachnotizen zu Issues")
 
 System_Ext(openai, "OpenAI API", "Whisper + Chat Completion")
-System_Ext(github, "GitHub Issues", "Sole ticket store")
-System_Ext(agents, "Local AI agents", "Claude Code, OpenCode, ...")
+System_Ext(github, "GitHub Issues", "Einzige Ticket-Ablage")
+System_Ext(agents, "Lokale KI-Agenten", "Claude Code, OpenCode, ...")
 
-Rel(operator, herold, "Records, reviews, dispatches")
-BiRel(herold, openai, "Audio -> transcript;\ntranscript -> title + body")
-Rel(herold, github, "Pushes issue\n(title, body, labels)")
-BiRel(agents, github, "Read, comment, close,\noptionally open new issues")
+Rel(operator, herold, "Nimmt auf, prüft, versendet")
+BiRel(herold, openai, "Audio -> Transkript;\nTranskript -> Titel + Body")
+Rel(herold, github, "Pusht Issue\n(Titel, Body, Labels)")
+BiRel(agents, github, "Lesen, kommentieren, schließen,\noptional neue Issues anlegen")
 
 @enduml

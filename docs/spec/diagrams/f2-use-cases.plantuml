@@ -10,10 +10,10 @@ skinparam ActorBorderColor #333333
 skinparam nodesep 18
 skinparam ranksep 40
 
-title Herold — F2 Use Cases
+title Herold — F2 Anwendungsfälle
 
 ' Primary actor on the left.
-actor "Operator" as OP
+actor "Anwender" as OP
 
 rectangle "Herold" as HEROLD {
 
@@ -22,29 +22,29 @@ rectangle "Herold" as HEROLD {
   '   #99D9C0 — requires an authenticated session (UC-04..UC-13)
   ' Package backgrounds keep encoding the F2 grouping.
 
-  package "Access" as ACCESS #E8F4FF {
-    usecase "UC-01\nSign in\n--\nextension points:\nauthentication lost" as UC01 #FFB07C
-    usecase "UC-02\nEnrol second factor"                                    as UC02 #FFB07C
-    usecase "UC-03\nRecover access"                                         as UC03 #FFB07C
-    usecase "UC-04\nSign out"                                               as UC04 #99D9C0
+  package "Zugang" as ACCESS #E8F4FF {
+    usecase "UC-01\nAnmelden\n--\nErweiterungspunkte:\nAuthentifizierung verloren" as UC01 #FFB07C
+    usecase "UC-02\nZweiten Faktor einrichten"                              as UC02 #FFB07C
+    usecase "UC-03\nZugang wiederherstellen"                                as UC03 #FFB07C
+    usecase "UC-04\nAbmelden"                                               as UC04 #99D9C0
   }
 
-  package "Note flow" as NOTEFLOW #E8FFE8 {
-    usecase "UC-05\nCapture voice note"        as UC05 #99D9C0
-    usecase "UC-06\nProcess voice note"        as UC06 #99D9C0
-    usecase "UC-07\nEdit generated content"    as UC07 #99D9C0
-    usecase "UC-08\nDispatch voice note"       as UC08 #99D9C0
+  package "Notizfluss" as NOTEFLOW #E8FFE8 {
+    usecase "UC-05\nSprachnotiz aufnehmen"     as UC05 #99D9C0
+    usecase "UC-06\nSprachnotiz verarbeiten"   as UC06 #99D9C0
+    usecase "UC-07\nGenerierten Inhalt bearbeiten" as UC07 #99D9C0
+    usecase "UC-08\nSprachnotiz versenden"     as UC08 #99D9C0
   }
 
-  package "Management" as MGMT #FFF4E0 {
-    usecase "UC-09\nBrowse voice notes"                                            as UC09 #99D9C0
-    usecase "UC-10\nView a voice note\n--\nextension points:\ndetail view action" as UC10 #99D9C0
-    usecase "UC-11\nDelete a voice note"                                           as UC11 #99D9C0
-    usecase "UC-13\nView dashboard"                                                as UC13 #99D9C0
+  package "Verwaltung" as MGMT #FFF4E0 {
+    usecase "UC-09\nSprachnotizen durchsehen"                                       as UC09 #99D9C0
+    usecase "UC-10\nSprachnotiz ansehen\n--\nErweiterungspunkte:\nAktion in der Detailansicht" as UC10 #99D9C0
+    usecase "UC-11\nSprachnotiz löschen"                                           as UC11 #99D9C0
+    usecase "UC-13\nDashboard ansehen"                                             as UC13 #99D9C0
   }
 
-  package "Configuration" as CONFIG #F0E8FF {
-    usecase "UC-12\nView settings" as UC12 #99D9C0
+  package "Konfiguration" as CONFIG #F0E8FF {
+    usecase "UC-12\nEinstellungen ansehen" as UC12 #99D9C0
   }
 }
 
@@ -83,18 +83,18 @@ UC08 -- GH
 ' point the operator may optionally trigger one of the note-flow actions.
 ' Each extension is guarded by the note status it requires (UC-11 is
 ' reachable in any status, so it carries no guard).
-UC06 ..> UC10 : <<extend>>\n(detail view action)\n[status = recorded]
-UC07 ..> UC10 : <<extend>>\n(detail view action)\n[status = processed]
-UC08 ..> UC10 : <<extend>>\n(detail view action)\n[status = processed]
-UC11 ..> UC10 : <<extend>>\n(detail view action)
+UC06 ..> UC10 : <<extend>>\n(Aktion in der Detailansicht)\n[status = recorded]
+UC07 ..> UC10 : <<extend>>\n(Aktion in der Detailansicht)\n[status = processed]
+UC08 ..> UC10 : <<extend>>\n(Aktion in der Detailansicht)\n[status = processed]
+UC11 ..> UC10 : <<extend>>\n(Aktion in der Detailansicht)
 
 ' Recovery is the pivot when UC-01 cannot succeed (UC-01 exception).
-UC03 ..> UC01 : <<extend>>\n(authentication lost)
+UC03 ..> UC01 : <<extend>>\n(Authentifizierung verloren)
 
 ' Enrolment runs inline inside UC-01 on the first sign-in (UC-01 main
 ' scenario step 4) and is required again after a recovery (UC-03
 ' postcondition).
-UC01 ..> UC02 : <<include>>\n[first sign-in,\nTOTP not enrolled]
+UC01 ..> UC02 : <<include>>\n[erste Anmeldung,\nTOTP nicht eingerichtet]
 UC03 ..> UC02 : <<precedes>>
 
 ' Layout hint: stack OpenAI above GitHub Issues so the two external
@@ -110,10 +110,10 @@ OPENAI -[hidden]down- GH
 ' than as a `note ... of HEROLD` whose connector line would wrap around
 ' the diagram.
 legend top left
-  **Authentication state (use-case fill colour)**
-  <back:#FFB07C>   </back> reachable without an established session — UC-01, UC-02, UC-03
-  <back:#99D9C0>   </back> requires an authenticated session — all other use cases
-  (the authenticated session is the postcondition of UC-01).
+  **Authentifizierungszustand (Füllfarbe der Anwendungsfälle)**
+  <back:#FFB07C>   </back> ohne bestehende Session erreichbar — UC-01, UC-02, UC-03
+  <back:#99D9C0>   </back> erfordert eine authentifizierte Session — alle übrigen Anwendungsfälle
+  (die authentifizierte Session ist die Nachbedingung von UC-01).
 end legend
 
 @enduml

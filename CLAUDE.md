@@ -2,7 +2,7 @@
 
 ## Project
 
-Voice-based task dispatcher for local AI agents. Laravel 13 monolith with Inertia.js + Vue 3 + Vuetify 4. See `docs/spec/` for the full specification (Siedersleben building blocks, index in `docs/spec/README.md`), `DESIGN.md` for UI design guidelines, and `docs/arch/A09-architecture-decisions.md` for ADRs.
+Voice-based task dispatcher for local AI agents. Laravel 13 monolith with Inertia.js + Vue 3 + Vuetify 4. See `docs/spec/` for the full specification (Siedersleben building blocks, index in `docs/spec/README.md`), `DESIGN.md` for UI design guidelines, and `docs/arch/A09-architekturentscheidungen.md` for ADRs.
 
 ## Stack
 
@@ -63,7 +63,7 @@ Voice-based task dispatcher for local AI agents. Laravel 13 monolith with Inerti
 
 - **User communication:** German (Deutsch)
 - **Code, comments, variable names:** English
-- **Documentation (README, ADRs, docs/):** English
+- **Documentation under `docs/` (spec, arc42 architecture, ADRs, diagrams):** German. Identifiers (UC-/NFR-/CON-/ADR-IDs, data type names, code names) and quoted UI text stay unchanged/English.
+- **Root `README.md` and `DESIGN.md`:** English
 - **UI text (labels, buttons, messages):** English
 - **Git commits:** conventional commit messages in English
-- **Exception:** `docs/spec/SIEDERSLEBEN.md` remains in German (method primer quoting Siedersleben's original block terminology)

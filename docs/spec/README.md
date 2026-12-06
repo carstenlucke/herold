@@ -1,113 +1,113 @@
-# Herold — Specification
+# Herold — Spezifikation
 
-Specification of Herold structured according to the building-block model of **Johannes Siedersleben**. Each block captures one well-defined view on the system and lives in its own file. This document is the orchestrator: it introduces the model, indexes all blocks, and records which blocks are not applicable.
+Spezifikation von Herold, gegliedert nach dem Bausteinmodell von **Johannes Siedersleben**. Jeder Baustein erfasst eine klar abgegrenzte Sicht auf das System und steht in einer eigenen Datei. Dieses Dokument ist der Orchestrator: Es führt in das Modell ein, verzeichnet alle Bausteine und hält fest, welche Bausteine nicht anwendbar sind.
 
-The reference description of the building-block model is in [`SIEDERSLEBEN.md`](SIEDERSLEBEN.md). Source: SIEDERSLEBEN, J. (ed.) 2003. *Softwaretechnik — Praxiswissen für Softwareingenieure.* München: Carl Hanser Verlag.
+Die Referenzbeschreibung des Bausteinmodells steht in [`SIEDERSLEBEN.md`](SIEDERSLEBEN.md). Quelle: SIEDERSLEBEN, J. (Hrsg.) 2003. *Softwaretechnik — Praxiswissen für Softwareingenieure.* München: Carl Hanser Verlag.
 
 ---
 
-## E1 — Reading Guide
+## E1 — Leseanleitung
 
-### Audience
+### Zielgruppe
 
-- The operator (single user) — to understand what Herold does and why.
-- Future maintainers (humans or AI agents) — to navigate the codebase through a stable conceptual map.
-- Reviewers — to assess scope, constraints, and decisions independently of the source code.
+- Der Anwender (einziger Benutzer) — um zu verstehen, was Herold tut und warum.
+- Künftige Maintainer (Menschen oder KI-Agenten) — um sich anhand einer stabilen begrifflichen Landkarte in der Codebasis zurechtzufinden.
+- Reviewer — um Umfang, Randbedingungen und Entscheidungen unabhängig vom Quellcode zu beurteilen.
 
-### How to read
+### Lesereihenfolge
 
-1. Start with **P1** — goals, scope, constraints, success criteria.
-2. Continue with **P2** — the structural skeleton that frames everything else.
-3. Read **F1–F3** for the functional view (processes, use cases, functions).
-4. Use **D1–D2** as the data reference while reading any other block.
-5. Consult **B1** for UI specifics, **S1/S3** for integration and rollout, **N1/N2** for cross-cutting qualities.
-6. **E2** is a glossary — look up terms as needed.
+1. Mit **P1** beginnen — Ziele, Umfang, Randbedingungen, Erfolgskriterien.
+2. Mit **P2** fortfahren — das strukturelle Gerüst, das alles Weitere einrahmt.
+3. **F1–F3** für die funktionale Sicht lesen (Prozesse, Anwendungsfälle, Funktionen).
+4. **D1–D2** beim Lesen jedes anderen Bausteins als Datenreferenz nutzen.
+5. **B1** für Einzelheiten der Benutzeroberfläche, **S1/S3** für Integration und Rollout, **N1/N2** für übergreifende Qualitäten heranziehen.
+6. **E2** ist ein Glossar — Begriffe bei Bedarf nachschlagen.
 
-### Conventions
+### Konventionen
 
-- Blocks are identified by Siedersleben's two-letter codes (`P1`, `F2`, …).
-- One file per block, named `<code>-<topic>.md`.
-- The specification describes **what** the system is and **why**, not implementation detail. Architecture-level and code-level decisions live in [`docs/arch/`](../arch/) (ADRs and the dedicated architecture document).
-- Language: English. The German block names from Siedersleben are kept for traceability; content is written in English.
+- Bausteine werden durch Siederslebens Kürzel aus Buchstabe und Ziffer bezeichnet (`P1`, `F2`, …).
+- Eine Datei je Baustein, benannt nach dem Muster `<code>-<topic>.md`.
+- Die Spezifikation beschreibt, **was** das System ist und **warum**, nicht Implementierungsdetails. Entscheidungen auf Architektur- und Codeebene stehen in [`docs/arch/`](../arch/) (ADRs und das eigene Architekturdokument).
+- Sprache: Deutsch; die Bausteine tragen die deutschen Bausteinnamen nach Siedersleben. Code, Code-Kommentare und UI-Texte bleiben Englisch.
 
-### Status legend for the index below
+### Statuslegende für den folgenden Index
 
-| Symbol | Meaning |
+| Symbol | Bedeutung |
 |--------|---------|
-| ✅ | Block exists in this directory. |
-| 🛠 | Block is planned but not yet written. |
-| ⛔ | Block is not applicable to Herold (rationale given below). |
+| ✅ | Baustein liegt in diesem Verzeichnis vor. |
+| 🛠 | Baustein ist geplant, aber noch nicht geschrieben. |
+| ⛔ | Baustein ist für Herold nicht anwendbar (Begründung unten). |
 
 ---
 
-## Building Block Index
+## Bausteinindex
 
-### 1. Project Foundations
+### 1. Projektgrundlagen
 
-| Block | Title | Status | File |
+| Baustein | Titel | Status | Datei |
 |-------|-------|--------|------|
-| P1 | Goals and Constraints | ✅ | [`P1-ziele-rahmenbedingungen.md`](P1-ziele-rahmenbedingungen.md) (annex: [`P1-constraints.md`](P1-constraints.md)) |
-| P2 | Architecture Overview | ✅ | [`P2-architekturueberblick.md`](P2-architekturueberblick.md) |
+| P1 | Ziele und Rahmenbedingungen | ✅ | [`P1-ziele-rahmenbedingungen.md`](P1-ziele-rahmenbedingungen.md) (Anhang: [`P1-randbedingungen.md`](P1-randbedingungen.md)) |
+| P2 | Architekturüberblick | ✅ | [`P2-architekturueberblick.md`](P2-architekturueberblick.md) |
 
-### 2. Processes and Functions
+### 2. Abläufe und Funktionen
 
-| Block | Title | Status | File |
+| Baustein | Titel | Status | Datei |
 |-------|-------|--------|------|
-| F1 | Business Processes | ✅ | [`F1-geschaeftsprozesse.md`](F1-geschaeftsprozesse.md) |
-| F2 | Use Cases | ✅ | [`F2-anwendungsfaelle.md`](F2-anwendungsfaelle.md) |
-| F3 | Application Functions | ✅ | [`F3-anwendungsfunktionen.md`](F3-anwendungsfunktionen.md) |
+| F1 | Geschäftsprozesse | ✅ | [`F1-geschaeftsprozesse.md`](F1-geschaeftsprozesse.md) |
+| F2 | Anwendungsfälle | ✅ | [`F2-anwendungsfaelle.md`](F2-anwendungsfaelle.md) |
+| F3 | Anwendungsfunktionen | ✅ | [`F3-anwendungsfunktionen.md`](F3-anwendungsfunktionen.md) |
 
-### 3. Data
+### 3. Daten
 
-| Block | Title | Status | File |
+| Baustein | Titel | Status | Datei |
 |-------|-------|--------|------|
-| D1 | Data Model | ✅ | [`D1-datenmodell.md`](D1-datenmodell.md) |
-| D2 | Data Type Catalogue | ✅ | [`D2-datentypen.md`](D2-datentypen.md) |
+| D1 | Datenmodell | ✅ | [`D1-datenmodell.md`](D1-datenmodell.md) |
+| D2 | Datentypenverzeichnis | ✅ | [`D2-datentypen.md`](D2-datentypen.md) |
 
-### 4. User Interface
+### 4. Benutzerschnittstelle
 
-| Block | Title | Status | File |
+| Baustein | Titel | Status | Datei |
 |-------|-------|--------|------|
-| B1 | Dialogue Specification | ✅ | [`B1-dialogspezifikation.md`](B1-dialogspezifikation.md) |
+| B1 | Dialogspezifikation | ✅ | [`B1-dialogspezifikation.md`](B1-dialogspezifikation.md) |
 | B2 | Batch | ⛔ | — |
-| B3 | Print Output | ⛔ | — |
+| B3 | Druckausgaben | ⛔ | — |
 
-### 5. Interfaces to Legacy and Neighbouring Systems
+### 5. Schnittstellen zu Alt- und Nachbarsystemen
 
-| Block | Title | Status | File |
+| Baustein | Titel | Status | Datei |
 |-------|-------|--------|------|
-| S1 | Neighbouring System Interfaces | ✅ | [`S1-nachbarsysteme.md`](S1-nachbarsysteme.md) |
-| S2 | Data Migration | ⛔ | — |
-| S3 | Commissioning / Rollout | ✅ | [`S3-inbetriebnahme.md`](S3-inbetriebnahme.md) |
+| S1 | Nachbarsystem-Schnittstellen | ✅ | [`S1-nachbarsysteme.md`](S1-nachbarsysteme.md) |
+| S2 | Datenmigration | ⛔ | — |
+| S3 | Inbetriebnahme / Rollout | ✅ | [`S3-inbetriebnahme.md`](S3-inbetriebnahme.md) |
 
-### 6. Cross-cutting Aspects
+### 6. Übergreifende Aspekte
 
-| Block | Title | Status | File |
+| Baustein | Titel | Status | Datei |
 |-------|-------|--------|------|
-| N1 | Non-functional Requirements | ✅ | [`N1-nichtfunktional.md`](N1-nichtfunktional.md) |
-| N2 | Cross-cutting Concepts | ✅ | [`N2-querschnittskonzepte.md`](N2-querschnittskonzepte.md) |
+| N1 | Nichtfunktionale Anforderungen | ✅ | [`N1-nichtfunktional.md`](N1-nichtfunktional.md) |
+| N2 | Querschnittskonzepte | ✅ | [`N2-querschnittskonzepte.md`](N2-querschnittskonzepte.md) |
 
-### 7. Supplementary Blocks
+### 7. Ergänzende Bausteine
 
-| Block | Title | Status | File |
+| Baustein | Titel | Status | Datei |
 |-------|-------|--------|------|
-| E1 | Reading Guide | ✅ | this document (section above) |
-| E2 | Glossary | ✅ | [`E2-glossar.md`](E2-glossar.md) |
+| E1 | Leseanleitung | ✅ | dieses Dokument (Abschnitt oben) |
+| E2 | Glossar | ✅ | [`E2-glossar.md`](E2-glossar.md) |
 
 ---
 
-## Blocks Not Applicable
+## Nicht anwendbare Bausteine
 
-The following blocks of the Siedersleben model are deliberately not produced for Herold. The rationale is recorded here so that the absence is intentional and documented.
+Die folgenden Bausteine des Siedersleben-Modells werden für Herold bewusst nicht erstellt. Die Begründung ist hier festgehalten, damit ihr Fehlen als beabsichtigt und dokumentiert erkennbar ist.
 
 ### B2 — Batch
 
-Herold has no batch processing. Each step of the processing pipeline completes while the operator waits ([NFR-12a-01](N1-nichtfunktional.md)). The production environment does not permit scheduled jobs, and Herold has no deferred or scheduled processing ([CON-3b-01](P1-constraints.md#con-3b-01-shared-hosting-production)).
+Herold hat keine Batch-Verarbeitung. Jeder Schritt der Verarbeitungspipeline wird abgeschlossen, während der Anwender wartet ([NFR-12a-01](N1-nichtfunktional.md)). Die Produktionsumgebung erlaubt keine zeitgesteuerten Jobs, und Herold kennt keine verzögerte oder zeitgesteuerte Verarbeitung ([CON-3b-01](P1-randbedingungen.md#con-3b-01-shared-hosting-produktion)).
 
-### B3 — Print Output
+### B3 — Druckausgaben
 
-Herold has no reports, PDFs, or other print artefacts. The sole output is a GitHub Issue, which is covered by S1.
+Herold erzeugt keine Reports, PDFs oder sonstigen Druckerzeugnisse. Die einzige Ausgabe ist ein GitHub-Issue, das S1 abdeckt.
 
-### S2 — Data Migration
+### S2 — Datenmigration
 
-Herold is a greenfield project with no predecessor system and no legacy data to migrate. Initial deployment starts with an empty database.
+Herold ist eine Neuentwicklung (Greenfield) ohne Vorgängersystem und ohne zu migrierende Altdaten. Das erste Deployment beginnt mit einer leeren Datenbank.

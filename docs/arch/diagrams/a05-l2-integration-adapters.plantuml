@@ -2,16 +2,16 @@
 !theme plain
 skinparam componentStyle rectangle
 
-title Building Block View — Level 2: Whitebox "Integration Adapters"
+title Bausteinsicht — Ebene 2: Whitebox „Integrationsadapter“
 
-package "Integration Adapters (whitebox) — app/Services/" {
+package "Integrationsadapter (Whitebox) — app/Services/" {
   [AIService\ntranscribe(audioPath)\nchat(system, user, temp)] as ai
   [GitHubService\ncreateIssue(title, body, labels)] as gh
 }
 
 ' Level-1 neighbours of this whitebox
-rectangle "Web Edge (L1)" as edge #EEEEEE
-rectangle "Domain Services (L1)\nPreprocessingService" as domain #EEEEEE
+rectangle "Web-Schicht (Ebene 1)" as edge #EEEEEE
+rectangle "Fachdienste (Ebene 1)\nPreprocessingService" as domain #EEEEEE
 file "config/herold.php\nopenai.api_key · github.token\ngithub.owner · github.repo" as cfg
 
 cloud "OpenAI\nTranscription API\nPOST /v1/audio/transcriptions" as whisper
@@ -21,17 +21,17 @@ cloud "GitHub\nIssues API\nPOST /repos/{owner}/{repo}/issues" as issues
 edge --> ai : transcribe()\n[UC-06]
 domain --> ai : chat()\n[UC-06]
 edge --> gh : createIssue()\n[UC-08]
-ai ..> cfg : Bearer credential\n(fail-fast if unset)
-gh ..> cfg : PAT + repo target\n(fail-fast if unset)
-ai --> whisper : HTTPS multipart,\ntimeout 120 s (NB-02)
-ai --> chat : HTTPS JSON,\njson_object mode (NB-03)
-gh --> issues : HTTPS JSON, PAT,\nAPI version 2022-11-28,\ntimeout 30 s (NB-04)
+ai ..> cfg : Bearer-Zugangsdaten\n(Fail-fast, falls nicht gesetzt)
+gh ..> cfg : PAT + Ziel-Repository\n(Fail-fast, falls nicht gesetzt)
+ai --> whisper : HTTPS multipart,\nTimeout 120 s (NB-02)
+ai --> chat : HTTPS JSON,\njson_object-Modus (NB-03)
+gh --> issues : HTTPS JSON, PAT,\nAPI-Version 2022-11-28,\nTimeout 30 s (NB-04)
 
 note bottom of ai
-  Both adapters use Laravel's ""Http"" facade —
-  no vendor SDK. One logical seam per neighbour
-  (NB-02, NB-03, NB-04); AIService bundles two
-  seams in one class — refined in Level 3 (§ 5.3.1).
+  Beide Adapter nutzen die ""Http""-Facade von Laravel —
+  kein Hersteller-SDK. Eine logische Nahtstelle pro Nachbar
+  (NB-02, NB-03, NB-04); AIService bündelt zwei
+  Nahtstellen in einer Klasse — verfeinert auf Ebene 3 (§ 5.3.1).
 end note
 
 @enduml
