@@ -8,24 +8,24 @@ skinparam SequenceParticipantBackgroundColor #F5F5F5
 skinparam SequenceReferenceBackgroundColor #F0E8FF
 skinparam SequenceGroupBodyBackgroundColor transparent
 
-title Herold — UC-06 Process voice note (main scenario)
+title Herold — UC-06 Sprachnotiz verarbeiten (Hauptszenario)
 
-actor       "Operator"            as OP
+actor       "Anwender"            as OP
 participant "Herold"               as SYS
 participant "Whisper API"          as WHISPER <<system>>
 participant "Chat Completion API"  as CHAT    <<system>>
 
-OP  ->  SYS     : open note detail view //(UC-10)//
-SYS --> OP      : note detail view
+OP  ->  SYS     : Notizdetailansicht öffnen //(UC-10)//
+SYS --> OP      : Notizdetailansicht
 
-OP  ->  SYS     : trigger processing
-SYS ->  WHISPER : transcribe audio //(S1.3)//
-WHISPER --> SYS : transcript
-SYS ->  SYS     : resolve message type //(D2.4)//
-SYS ->  CHAT    : generate structured content\nfrom transcript //(S1.4)//
-CHAT --> SYS    : title, body, optional extra fields
-SYS ->  SYS     : sanitise markdown //(AF-03)//\nand persist transcript\nand structured content
-SYS ->  SYS     : transition to ""processed"" //(D2.5)//
-SYS --> OP      : updated note view
+OP  ->  SYS     : Verarbeitung auslösen
+SYS ->  WHISPER : Audio transkribieren //(S1.3)//
+WHISPER --> SYS : Transkript
+SYS ->  SYS     : Nachrichtentyp auflösen //(D2.4)//
+SYS ->  CHAT    : strukturierten Inhalt\naus dem Transkript generieren //(S1.4)//
+CHAT --> SYS    : Titel, Body, optionale Zusatzfelder
+SYS ->  SYS     : Markdown bereinigen //(AF-03)//\nund Transkript sowie\nstrukturierten Inhalt persistieren
+SYS ->  SYS     : Übergang nach ""processed"" //(D2.5)//
+SYS --> OP      : aktualisierte Notizansicht
 
 @enduml

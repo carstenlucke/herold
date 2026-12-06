@@ -2,46 +2,46 @@
 !theme plain
 skinparam sequenceMessageAlign center
 
-title Runtime View — Process a voice note (UC-06), synchronous inside one HTTP request
+title Laufzeitsicht — Sprachnotiz verarbeiten (UC-06), synchron innerhalb eines HTTP-Requests
 
-actor Operator as op
+actor Anwender as op
 participant "Notes/Show.vue\n+ useProcessing.ts" as ui
 participant "VoiceNoteController\n::process" as ctrl
 participant "AIService" as ai
 participant "PreprocessingService" as prep
-database "Persistence\nSQLite voice_notes" as db
+database "Persistenz\nSQLite voice_notes" as db
 participant "OpenAI Transcription API (NB-02)\naudio/transcriptions\n(gpt-4o-transcribe)" as whisper
-participant "OpenAI Chat Completion API (NB-03)\nchat/completions\n(gpt-5.4-mini, JSON mode)" as chat
+participant "OpenAI Chat Completion API (NB-03)\nchat/completions\n(gpt-5.4-mini, JSON-Modus)" as chat
 
-op -> ui : click "Process"
+op -> ui : klickt auf "Process"
 ui -> ctrl : POST /notes/{id}/process
-note right of ctrl : no status guard —\nerrored notes are retried\nvia this same action
+note right of ctrl : keine Statusprüfung —\nfehlgeschlagene Notizen werden\nüber dieselbe Aktion wiederholt
 ctrl -> db : UPDATE error_message = null
 
-opt audio_path set AND transcript empty
-  ctrl -> ai : transcribe(Storage path)
-  ai -> whisper : POST multipart, Bearer key,\ntimeout 120 s
-  whisper --> ai : plain-text transcript
-  ai --> ctrl : transcript
+opt audio_path gesetzt UND transcript leer
+  ctrl -> ai : transcribe(Storage-Pfad)
+  ai -> whisper : POST multipart, Bearer-Schlüssel,\nTimeout 120 s
+  whisper --> ai : Transkript als Klartext
+  ai --> ctrl : Transkript
   ctrl -> db : UPDATE transcript
 end
 
 ctrl -> prep : process(note)
-prep -> prep : resolve config('herold.types.{type}')\nsystem prompt = preprocessing_prompt\n+ metadata lines\n+ current date (diary, todo)
+prep -> prep : config('herold.types.{type}') auflösen\nSystem-Prompt = preprocessing_prompt\n+ Metadatenzeilen\n+ aktuelles Datum (diary, todo)
 prep -> ai : chat(systemPrompt,\n"Transcript:\\n…", 0.3)
-ai -> chat : POST JSON, Bearer key,\nresponse_format json_object
+ai -> chat : POST JSON, Bearer-Schlüssel,\nresponse_format json_object
 chat --> ai : {title, body, extra_fields?}
-ai --> prep : parsed array\n(title + body required)
+ai --> prep : geparstes Array\n(title + body erforderlich)
 prep -> db : UPDATE processed_title,\nprocessed_body,\nmetadata ⊕ extra_fields,\nstatus = processed
 
 ctrl --> ui : redirect → notes.show
-ui --> op : review & edit generated content
+ui --> op : generierten Inhalt prüfen und bearbeiten
 
-group catch (\\Throwable) — any provider or parsing failure
-  ctrl -> ctrl : Log::error('Voice note processing failed.',\n{note_id, error}) — redacted channel
-  ctrl -> db : UPDATE status = error,\nerror_message = reason
+group catch (\\Throwable) — beliebiger Anbieter- oder Parsing-Fehler
+  ctrl -> ctrl : Log::error('Voice note processing failed.',\n{note_id, error}) — geschwärzter Kanal
+  ctrl -> db : UPDATE status = error,\nerror_message = Ursache
   ctrl --> ui : redirect → notes.show
-  ui --> op : error banner; audio + transcript preserved —\nretry = click "Process" again
+  ui --> op : Fehlerbanner; Audio + Transkript bleiben erhalten —\nWiederholung = erneut auf "Process" klicken
 end
 
 @enduml

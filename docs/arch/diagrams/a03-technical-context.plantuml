@@ -10,31 +10,31 @@ UpdateElementStyle("person", $bgColor="#3B7A57", $fontColor="#FFFFFF", $borderCo
 
 HIDE_STEREOTYPE()
 
-title Technical Context — Herold (channels, protocols, credentials)
+title Technischer Kontext — Herold (Kanäle, Protokolle, Zugangsdaten)
 
-Person(operator, "Operator", "NB-01 — browser on desktop or mobile,\nMediaRecorder-capable")
+Person(operator, "Anwender", "NB-01 — Browser auf Desktop oder Mobilgerät,\nMediaRecorder-fähig")
 
-System(herold, "Herold", "Voice-to-issue dispatcher\nApache + PHP 8.5 on a shared host")
+System(herold, "Herold", "Dispatcher von Sprache zu Issue\nApache + PHP 8.5 auf Shared Hosting")
 
 Boundary(openai, "OpenAI") {
-  System_Ext(whisper, "Whisper API (NB-02)", "Speech-to-text (REST)")
-  System_Ext(chat, "Chat Completion API (NB-03)", "Title + body generation (REST)")
+  System_Ext(whisper, "Whisper API (NB-02)", "Sprache zu Text (REST)")
+  System_Ext(chat, "Chat Completion API (NB-03)", "Generierung von Titel + Body (REST)")
 }
 
-System_Ext(github, "GitHub Issues API (NB-04)", "REST — sole ticket sink")
-System_Ext(agents, "Local AI agents (NB-05)", "Claude Code, OpenCode, …")
+System_Ext(github, "GitHub Issues API (NB-04)", "REST — einzige Ticket-Ablage")
+System_Ext(agents, "Lokale KI-Agenten (NB-05)", "Claude Code, OpenCode, …")
 
-Rel(operator, herold, "Records, reviews, dispatches", "HTTPS\nInertia.js pages + multipart upload\nSession cookie (API key + TOTP)")
-Rel(herold, whisper, "transcribe(audio)", "HTTPS, multipart\nOpenAI API key (server-only)")
-Rel(herold, chat, "generate(prompt, transcript)", "HTTPS, JSON\nOpenAI API key (server-only)")
-Rel(herold, github, "createIssue(title, body, label)", "HTTPS, JSON\nFine-grained PAT (server-only)")
-Rel(agents, github, "Read, comment, close,\noptionally open new issues", "gh CLI / GitHub REST")
+Rel(operator, herold, "Nimmt auf, prüft, versendet", "HTTPS\nInertia.js-Seiten + Multipart-Upload\nSession-Cookie (API-Schlüssel + TOTP)")
+Rel(herold, whisper, "transcribe(audio)", "HTTPS, multipart\nOpenAI-API-Schlüssel (nur serverseitig)")
+Rel(herold, chat, "generate(prompt, transcript)", "HTTPS, JSON\nOpenAI-API-Schlüssel (nur serverseitig)")
+Rel(herold, github, "createIssue(title, body, label)", "HTTPS, JSON\nFine-grained PAT (nur serverseitig)")
+Rel(agents, github, "Lesen, kommentieren, schließen,\nggf. neue Issues anlegen", "gh CLI / GitHub REST")
 
 note as Legend
-  **Element colours**
-  <back:#3B7A57>   </back> Person (the operator)
-  <back:#1168BD>   </back> This system — Herold (black box)
-  <back:#F2C14E>   </back> External system
+  **Elementfarben**
+  <back:#3B7A57>   </back> Person (der Anwender)
+  <back:#1168BD>   </back> Dieses System — Herold (Blackbox)
+  <back:#F2C14E>   </back> Externes System
 end note
 
 @enduml

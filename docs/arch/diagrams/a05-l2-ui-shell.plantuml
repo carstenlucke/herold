@@ -3,25 +3,25 @@
 skinparam linetype ortho
 skinparam componentStyle rectangle
 
-title Building Block View — Level 2: Whitebox "UI Shell" (resources/js/)
+title Bausteinsicht — Ebene 2: Whitebox „Browser-Oberfläche“ (resources/js/)
 
 [app.ts\ncreateInertiaApp + createVuetify\n(heroldDark / heroldLight)] as app
 
-[Layouts/ (×1)\nresponsive chrome:\nnav drawer / bottom nav] as layout
+[Layouts/ (×1)\nresponsiver Anwendungsrahmen:\nNavigation Drawer / Bottom Navigation] as layout
 
-[Pages/ (×10)\none page per dialogue (B1)] as pages
+[Pages/ (×10)\neine Seite pro Dialog (B1)] as pages
 
-[Components/ (×5)\nreusable widgets] as comps
+[Components/ (×5)\nwiederverwendbare Widgets] as comps
 
-[Composables/ (×2)\naudio capture,\npipeline actions] as compo
+[Composables/ (×2)\nAudioaufnahme,\nPipeline-Aktionen] as compo
 
-[Types/\nInertia prop contracts\n(compile-time only)] as types
+[Types/\nVerträge der Inertia-Props\n(nur zur Compile-Zeit)] as types
 
 ' Level-1 neighbour of this whitebox (blackbox here) —
 ' the only server contact of the UI Shell (§ 5.1.1)
-rectangle "Web Edge (L1)" as edge #EEEEEE
+rectangle "Web-Schicht (Ebene 1)" as edge #EEEEEE
 
-app --> layout : resolves pages\ninto
+app --> layout : löst Seiten auf\nund bettet sie ein in
 layout --> pages
 pages --> comps
 comps --> compo
@@ -29,8 +29,8 @@ pages --> compo
 pages ..> types
 layout ..> types
 
-app --> edge : Inertia page visits,\nform posts (HTTPS)
-pages --> edge : multipart audio upload,\naudio streaming
+app --> edge : Inertia-Seitenaufrufe,\nFormular-Posts (HTTPS)
+pages --> edge : Multipart-Audio-Upload,\nAudio-Streaming
 compo --> edge : POST /notes/{id}/\nprocess · send
 
 @enduml

@@ -1,216 +1,216 @@
-# 9 Architecture Decisions
+# 9 Architekturentscheidungen
 
-This document records key architecture decisions made for the project. Each decision documents the context, considered options, and rationale.
+Dieses Dokument hält die zentralen Architekturentscheidungen des Projekts fest. Jede Entscheidung dokumentiert den Kontext, die betrachteten Optionen und die Begründung.
 
-For detailed variant comparisons see [`adr/*.md`](../../adr/).
+Ausführliche Variantenvergleiche stehen in [`adr/*.md`](../../adr/).
 
-These decisions are taken inside the constraint space of [chapter 2](A02-architecture-constraints.md); technology choices are recorded here, not as constraints. Versions named in a decision are traceability information only — `composer.lock` and `package-lock.json` are authoritative for installed dependency versions. Routine upgrades do not change an ADR unless they alter the documented boundary or trade-off.
+Diese Entscheidungen werden innerhalb des Randbedingungsraums aus [Kapitel 2](A02-randbedingungen.md) getroffen; Technologieentscheidungen sind hier festgehalten, nicht als Randbedingungen. In einer Entscheidung genannte Versionen dienen nur der Nachvollziehbarkeit — für die installierten Versionen der Abhängigkeiten sind `composer.lock` und `package-lock.json` maßgeblich. Routinemäßige Upgrades ändern einen ADR nicht, sofern sie nicht die dokumentierte Grenze oder Abwägung verschieben.
 
 ---
 
-## ADR-001: Inertia.js as Frontend Bridge (no separate API layer for the browser UI)
+## ADR-001: Inertia.js als Frontend-Brücke (keine separate API-Schicht für die Browser-Oberfläche)
 
-**Status:** Accepted
+**Status:** Akzeptiert
 
-**Context:** Herold is a Laravel monolith with a reactive client-side UI (framework: ADR-009). The question was how server and client should communicate for the operator-facing browser UI. ADR-003 subsequently established that agents interact with GitHub rather than Herold.
+**Kontext:** Herold ist ein Laravel-Monolith mit einer reaktiven clientseitigen Oberfläche (Framework: ADR-009). Zu klären war, wie Server und Client für die Browser-Oberfläche des Anwenders kommunizieren sollen. ADR-003 legte später fest, dass Agenten mit GitHub statt mit Herold interagieren.
 
-**Options:**
+**Optionen:**
 
-| Option | Description | Pros | Cons |
+| Option | Beschreibung | Vorteile | Nachteile |
 |--------|------------|------|------|
-| **A -- SPA + JSON API** | Vue as standalone SPA, Laravel serves only JSON. Own router, own auth in frontend. | Clear separation, one API for all | Duplicate routing logic, frontend auth overhead, CORS, more boilerplate |
-| **B -- Blade + Alpine.js** | Server-side rendering with Blade, Alpine for interactivity. | Simplest setup, no JS build | Audio UI too complex for Alpine, no SPA feeling |
-| **C -- Inertia.js** | Laravel routing + auth + validation, Vue only for rendering. SPA feeling without a separate API layer. | One routing system, no frontend auth overhead, first-party adapters for Vue, React, and Svelte | No general-purpose JSON API, additional concept |
+| **A -- SPA + JSON-API** | Vue als eigenständige SPA, Laravel liefert nur JSON. Eigener Router, eigene Authentifizierung im Frontend. | Klare Trennung, eine API für alles | Doppelte Routing-Logik, Authentifizierungsaufwand im Frontend, CORS, mehr Boilerplate |
+| **B -- Blade + Alpine.js** | Serverseitiges Rendering mit Blade, Alpine für Interaktivität. | Einfachstes Setup, kein JS-Build | Audio-Oberfläche zu komplex für Alpine, kein SPA-Gefühl |
+| **C -- Inertia.js** | Routing, Authentifizierung und Validierung durch Laravel, Vue nur für das Rendering. SPA-Gefühl ohne separate API-Schicht. | Ein einziges Routing-System, kein Authentifizierungsaufwand im Frontend, offizielle Adapter für Vue, React und Svelte | Keine allgemein nutzbare JSON-API, zusätzliches Konzept |
 
-**Decision:** Option C -- Inertia.js.
+**Entscheidung:** Option C -- Inertia.js.
 
-**Rationale:** A monolith does not need a separate API layer for the browser UI. Inertia eliminates duplicate routing, frontend auth, and manual error handling. The complex audio UI (MediaRecorder, waveform) requires a reactive client framework -- Blade would not suffice. The browser UI runs via Inertia (`web.php` + session). Agents interact directly with GitHub, not with Herold (see ADR-003). Detailed variant comparison: [`adr/001-inertia-frontend-bridge.md`](../../adr/001-inertia-frontend-bridge.md).
+**Begründung:** Ein Monolith braucht für die Browser-Oberfläche keine separate API-Schicht. Inertia beseitigt doppeltes Routing, Authentifizierung im Frontend und manuelle Fehlerbehandlung. Die komplexe Audio-Oberfläche (MediaRecorder, Wellenform) erfordert ein reaktives Client-Framework -- Blade würde nicht genügen. Die Browser-Oberfläche läuft über Inertia (`web.php` + Session). Agenten interagieren direkt mit GitHub, nicht mit Herold (siehe ADR-003). Ausführlicher Variantenvergleich: [`adr/001-inertia-frontend-bridge.md`](../../adr/001-inertia-frontend-bridge.md).
 
 ---
 
-## ADR-002: Dev/Prod Parity -- Apache + Synchronous Processing
+## ADR-002: Parität von Entwicklung und Produktion -- Apache + synchrone Verarbeitung
 
-**Status:** Accepted
+**Status:** Akzeptiert
 
-**Context:** Production runs on shared hosting (Apache, FTP, limited SSH). The Docker dev setup must minimize dev/prod drift. Additionally, the processing pipeline (Whisper + LLM + GitHub push, ~10-30s) needs a processing strategy -- async queue or synchronous. These decisions are coupled: async would require cron infrastructure in both environments.
+**Kontext:** Die Produktion läuft auf Shared Hosting (Apache, FTP, eingeschränktes SSH). Das Docker-Setup für die Entwicklung muss die Abweichung zwischen Entwicklung und Produktion minimieren. Zusätzlich braucht die Verarbeitungs-Pipeline (Whisper + LLM + GitHub-Push, ca. 10–30 s) eine Verarbeitungsstrategie -- asynchrone Queue oder synchron. Diese Entscheidungen sind gekoppelt: Asynchrone Verarbeitung würde in beiden Umgebungen eine Cron-Infrastruktur erfordern.
 
-**Options:**
+**Optionen:**
 
-| Option | Description | Pros | Cons |
+| Option | Beschreibung | Vorteile | Nachteile |
 |--------|------------|------|------|
-| **A -- nginx + PHP-FPM + worker** | Standard Docker pattern. Persistent queue worker. | Common pattern, instant job processing | Two dev/prod differences (webserver + queue). `.htaccess` untested. 4 containers. |
-| **B -- Apache + cron queue** | `php:8.5-apache` image. Cron-based queue. HTTP-cron endpoint for prod. | Full dev/prod parity | Cron service, HTTP-cron endpoint, job classes, polling, 8-state enum. 3 containers. |
-| **C -- Apache + synchronous** | `php:8.5-apache` image. All processing in the HTTP request. No queue. | Apache parity, no queue infrastructure, 2 containers, minimal code | Blocking request (~10-30s), no auto-retry |
-| **D -- Native (no Docker)** | Local PHP + Composer + Node. | Closest to prod | Requires local installation, not reproducible |
+| **A -- nginx + PHP-FPM + Worker** | Übliches Docker-Muster. Dauerhaft laufender Queue-Worker. | Verbreitetes Muster, sofortige Job-Verarbeitung | Zwei Unterschiede zwischen Entwicklung und Produktion (Webserver + Queue). `.htaccess` ungetestet. 4 Container. |
+| **B -- Apache + Cron-Queue** | Image `php:8.5-apache`. Cron-basierte Queue. HTTP-Cron-Endpunkt für die Produktion. | Volle Parität von Entwicklung und Produktion | Cron-Service, HTTP-Cron-Endpunkt, Job-Klassen, Polling, Enum mit 8 Zuständen. 3 Container. |
+| **C -- Apache + synchron** | Image `php:8.5-apache`. Die gesamte Verarbeitung im HTTP-Request. Keine Queue. | Apache-Parität, keine Queue-Infrastruktur, 2 Container, minimaler Code | Blockierender Request (ca. 10–30 s), keine automatische Wiederholung |
+| **D -- Nativ (ohne Docker)** | Lokales PHP + Composer + Node. | Am nächsten an der Produktion | Erfordert lokale Installation, nicht reproduzierbar |
 
-**Decision:** Option C -- Docker Compose with Apache + synchronous processing.
+**Entscheidung:** Option C -- Docker Compose mit Apache + synchroner Verarbeitung.
 
-**Rationale:** Docker Compose provides a reproducible local environment without requiring host PHP or Node installations. Apache parity ensures `.htaccess` is tested in development. Synchronous processing eliminates disproportionate queue infrastructure (cron service, HTTP-cron endpoint, job classes, polling) for a single-user project. The ~10-30s wait is acceptable with a loading indicator. Two development services (`app` + `node`), no cron configuration on shared hosting. Detailed variant comparison: [`adr/002-dev-prod-parity.md`](../../adr/002-dev-prod-parity.md).
+**Begründung:** Docker Compose bietet eine reproduzierbare lokale Umgebung, ohne dass PHP oder Node auf dem Rechner installiert sein müssen. Die Apache-Parität stellt sicher, dass `.htaccess` in der Entwicklung getestet wird. Synchrone Verarbeitung erspart eine für ein Einzelbenutzerprojekt unverhältnismäßige Queue-Infrastruktur (Cron-Service, HTTP-Cron-Endpunkt, Job-Klassen, Polling). Die Wartezeit von ca. 10–30 s ist mit einer Ladeanzeige akzeptabel. Zwei Entwicklungsservices (`app` + `node`), keine Cron-Konfiguration auf dem Shared Hosting. Ausführlicher Variantenvergleich: [`adr/002-dev-prod-parity.md`](../../adr/002-dev-prod-parity.md).
 
 ---
 
-## ADR-003: GitHub Issues as Sole Ticket Store
+## ADR-003: GitHub Issues als einzige Ticket-Ablage
 
-**Status:** Accepted
+**Status:** Akzeptiert
 
-**Context:** The original design stored tickets locally (SQLite) and maintained a parallel agent memory system, with GitHub Issues as one delivery channel. This gave Herold three responsibilities: voice processing, ticket management, and agent memory.
+**Kontext:** Der ursprüngliche Entwurf speicherte Tickets lokal (SQLite) und unterhielt parallel ein Gedächtnissystem für Agenten; GitHub Issues war nur ein Auslieferungskanal unter mehreren. Damit hatte Herold drei Verantwortlichkeiten: Sprachverarbeitung, Ticketverwaltung und Agentengedächtnis.
 
-**Options:**
+**Optionen:**
 
-| Option | Description | Pros | Cons |
+| Option | Beschreibung | Vorteile | Nachteile |
 |--------|------------|------|------|
-| **A -- All local** | Tickets + memory in SQLite. Agents use Herold API. | Single data source, no external deps | Full ticket CRUD + memory system to build, Herold becomes a platform |
-| **B -- Hybrid** | GitHub for tickets, SQLite for memory | Native agent support for tickets | Two systems for agents, memory is speculative |
-| **C -- GitHub only, defer memory** | Herold is a voice-to-GitHub dispatcher. No local tickets, no memory. | Clear single responsibility, minimal code | External dependency, no offline tickets, no agent memory |
+| **A -- Alles lokal** | Tickets + Gedächtnis in SQLite. Agenten nutzen eine Herold-API. | Eine einzige Datenquelle, keine externen Abhängigkeiten | Vollständiges Ticket-CRUD + Gedächtnissystem zu bauen, Herold wird zur Plattform |
+| **B -- Hybrid** | GitHub für Tickets, SQLite für das Gedächtnis | Native Agentenunterstützung für Tickets | Zwei Systeme für Agenten, Gedächtnis ist spekulativ |
+| **C -- Nur GitHub, Gedächtnis zurückgestellt** | Herold ist ein Dispatcher von Sprache zu GitHub. Keine lokalen Tickets, kein Gedächtnis. | Klare, einzige Verantwortlichkeit, minimaler Code | Externe Abhängigkeit, keine Tickets offline, kein Agentengedächtnis |
 
-**Decision:** Option C -- GitHub Issues as sole ticket store, agent memory deferred.
+**Entscheidung:** Option C -- GitHub Issues als einzige Ticket-Ablage, Agentengedächtnis zurückgestellt.
 
-**Rationale:** Herold does one thing well: capture voice input and dispatch it as a GitHub Issue. Agents use GitHub natively (`gh` CLI). GitHub provides audit trail and agent communication (comments) for free. Agent memory was speculative -- it can be added later if a real need emerges. Detailed variant comparison: [`adr/003-github-issues-as-ticket-store.md`](../../adr/003-github-issues-as-ticket-store.md).
-
----
-
-## ADR-004: Laravel Monolith as a Single-Deployable Application Platform
-
-**Status:** Accepted
-
-**Context:** Herold needs a reactive browser UI but must run as a low-footprint application on shared Apache/PHP hosting. The question is whether server, browser UI, and domain/integration logic should be independently deployed or form one application platform.
-
-**Options:**
-
-| Option | Description | Pros | Cons |
-|--------|-------------|------|------|
-| **A -- Separate backend and SPA** | JSON API and independently deployed browser application. | Independent releases, explicit network boundary | Two deployment units, duplicate routing/auth concerns, CORS/API overhead |
-| **B -- Multiple backend services** | Capture, processing, persistence, and dispatch run separately. | Runtime isolation, independent scaling | Unsupported by the host, distributed failure modes, disproportionate operations |
-| **C -- Laravel monolith** | One Laravel application with the Vue/Inertia UI compiled into the same release artefact. | One codebase and deployment, full reactive UI, minimal operations | Coupled releases, binding Laravel platform (PHP itself is host-given, TECH-01) |
-
-**Decision:** Option C -- one Laravel application and one deployable.
-
-**Rationale:** The host naturally supports one PHP application, and the single-operator workload provides no reason to distribute it. Logical boundaries remain explicit in code; ADR-001 governs the Inertia browser bridge and ADR-006 the frontend build boundary. Dependency versions are inventory in the lockfiles, not permanent architecture constraints. Detailed variant comparison: [`adr/004-single-deployable-application-platform.md`](../../adr/004-single-deployable-application-platform.md).
+**Begründung:** Herold macht eine Sache gut: Spracheingaben aufnehmen und als GitHub Issue versenden. Agenten nutzen GitHub nativ (`gh` CLI). GitHub liefert Audit-Trail und Agentenkommunikation (Kommentare) ohne Zusatzaufwand. Das Agentengedächtnis war spekulativ -- es lässt sich später ergänzen, falls ein echter Bedarf entsteht. Ausführlicher Variantenvergleich: [`adr/003-github-issues-as-ticket-store.md`](../../adr/003-github-issues-as-ticket-store.md).
 
 ---
 
-## ADR-005: SQLite as Embedded Persistence
+## ADR-004: Laravel-Monolith als Anwendungsplattform mit einer einzigen Deployment-Einheit
 
-**Status:** Accepted
+**Status:** Akzeptiert
 
-**Context:** Herold needs relational persistence but the production environment and quality goals exclude a separately operated database service.
+**Kontext:** Herold braucht eine reaktive Browser-Oberfläche, muss aber als Anwendung mit geringem Betriebsaufwand auf Shared Hosting mit Apache/PHP laufen. Zu klären ist, ob Server, Browser-Oberfläche und Fach-/Integrationslogik unabhängig voneinander deployt werden oder eine gemeinsame Anwendungsplattform bilden.
 
-**Options:**
+**Optionen:**
 
-| Option | Description | Pros | Cons |
+| Option | Beschreibung | Vorteile | Nachteile |
 |--------|-------------|------|------|
-| **A -- Server RDBMS** | PostgreSQL or MySQL as a separate service. | Better high-concurrency operation, mature remote administration | Extra service, credentials, backups, and host dependency |
-| **B -- Application-managed files** | Persist records as JSON or custom flat files. | No database engine | Application must recreate transactions, locking, indexing, and migrations |
-| **C -- SQLite** | Embedded relational database in one persistent file. | No server, Laravel support, constraints and transactions, portable file | Serialized writes, filesystem and backup responsibility |
+| **A -- Getrenntes Backend und SPA** | JSON-API und eine unabhängig deployte Browser-Anwendung. | Unabhängige Releases, explizite Netzwerkgrenze | Zwei Deployment-Einheiten, doppelte Routing-/Authentifizierungsbelange, CORS-/API-Aufwand |
+| **B -- Mehrere Backend-Services** | Aufnahme, Verarbeitung, Persistenz und Versand laufen getrennt. | Isolation zur Laufzeit, unabhängige Skalierung | Vom Host nicht unterstützt, verteilte Fehlerfälle, unverhältnismäßiger Betriebsaufwand |
+| **C -- Laravel-Monolith** | Eine Laravel-Anwendung, deren Vue/Inertia-Oberfläche in dasselbe Release-Artefakt kompiliert wird. | Eine Codebasis und ein Deployment, volle reaktive Oberfläche, minimaler Betriebsaufwand | Gekoppelte Releases, Bindung an die Laravel-Plattform (PHP selbst gibt der Host vor, TECH-01) |
 
-**Decision:** Option C -- SQLite as the sole application database.
+**Entscheidung:** Option C -- eine Laravel-Anwendung und eine Deployment-Einheit.
 
-**Rationale:** SQLite satisfies the low-footprint constraint while retaining relational guarantees and Laravel migrations. The single-operator load does not justify a server database. The file is a protected persistent deployment surface; the database-level singleton trigger enforces the one-operator invariant. Detailed variant comparison: [`adr/005-sqlite-as-embedded-persistence.md`](../../adr/005-sqlite-as-embedded-persistence.md).
+**Begründung:** Der Host unterstützt naturgemäß eine PHP-Anwendung, und die Last eines Einzelanwenders liefert keinen Grund, sie zu verteilen. Logische Grenzen bleiben im Code explizit; ADR-001 regelt die Inertia-Brücke zum Browser, ADR-006 die Grenze des Frontend-Builds. Versionen der Abhängigkeiten sind Bestandsangaben in den Lockfiles, keine dauerhaften Architektur-Randbedingungen. Ausführlicher Variantenvergleich: [`adr/004-single-deployable-application-platform.md`](../../adr/004-single-deployable-application-platform.md).
 
 ---
 
-## ADR-006: Off-Host Frontend Build with Vite
+## ADR-005: SQLite als eingebettete Persistenz
 
-**Status:** Accepted
+**Status:** Akzeptiert
 
-**Context:** The Vue UI requires a build step, but the shared production host has no Node.js toolchain. The release must arrive with runnable static assets.
+**Kontext:** Herold braucht relationale Persistenz, doch die Produktionsumgebung und die Qualitätsziele schließen einen separat betriebenen Datenbankdienst aus.
 
-**Options:**
+**Optionen:**
 
-| Option | Description | Pros | Cons |
+| Option | Beschreibung | Vorteile | Nachteile |
 |--------|-------------|------|------|
-| **A -- Build in production** | Install dependencies and run the frontend build on the host. | Build occurs in target environment | Toolchain unavailable, mutates production, partial-build risk |
-| **B -- Commit generated assets** | Keep `public/build/` in version control. | No release build required | Noisy diffs and source/build drift |
-| **C -- Build off-host** | Vite builds from lockfiles in development/CI; release uploads static output. | Repeatable CI gate, no Node runtime in production | Release automation must assemble the complete artefact |
+| **A -- Server-RDBMS** | PostgreSQL oder MySQL als separater Dienst. | Besserer Betrieb bei hoher Nebenläufigkeit, ausgereifte Fernadministration | Zusätzlicher Dienst, Zugangsdaten, Backups und Abhängigkeit vom Host |
+| **B -- Von der Anwendung verwaltete Dateien** | Datensätze als JSON oder eigene Flat Files speichern. | Keine Datenbank-Engine | Die Anwendung muss Transaktionen, Sperren, Indizes und Migrationen selbst nachbauen |
+| **C -- SQLite** | Eingebettete relationale Datenbank in einer einzigen persistenten Datei. | Kein Server, Laravel-Unterstützung, Constraints und Transaktionen, portable Datei | Serialisierte Schreibzugriffe, Verantwortung für Dateisystem und Backup |
 
-**Decision:** Option C -- Vite builds off-host; production receives `public/build/` only.
+**Entscheidung:** Option C -- SQLite als einzige Anwendungsdatenbank.
 
-**Rationale:** CI can reproduce and validate the build from lockfiles, while the production runtime remains Apache/PHP only. Node and Vite are build-time tools rather than deployed components. Detailed variant comparison: [`adr/006-off-host-frontend-build.md`](../../adr/006-off-host-frontend-build.md).
+**Begründung:** SQLite erfüllt die Randbedingung des geringen Betriebsaufwands und behält dabei relationale Garantien und Laravel-Migrationen bei. Die Last eines Einzelanwenders rechtfertigt keine Server-Datenbank. Die Datei ist ein geschützter persistenter Bereich des Deployments; der Singleton-Trigger auf Datenbankebene setzt die Invariante „genau ein Anwender“ durch. Ausführlicher Variantenvergleich: [`adr/005-sqlite-as-embedded-persistence.md`](../../adr/005-sqlite-as-embedded-persistence.md).
 
 ---
 
-## ADR-007: Application-Owned AI Adapter over Laravel HTTP
+## ADR-006: Frontend-Build mit Vite außerhalb des Hosts
 
-**Status:** Accepted
+**Status:** Akzeptiert
 
-**Context:** OpenAI transcription and chat generation must remain replaceable integration seams. The question is whether provider calls should use a generic AI SDK, a provider SDK, or direct HTTP behind Herold's own boundary.
+**Kontext:** Die Vue-Oberfläche erfordert einen Build-Schritt, doch der gemeinsam genutzte Produktionshost hat keine Node.js-Toolchain. Das Release muss mit lauffähigen statischen Assets ankommen.
 
-**Options:**
+**Optionen:**
 
-| Option | Description | Pros | Cons |
+| Option | Beschreibung | Vorteile | Nachteile |
 |--------|-------------|------|------|
-| **A -- `laravel/ai`** | First-party Laravel AI abstraction. | Potential common provider API | Additional dependency; must prove support for both seams |
-| **B -- Provider SDK** | OpenAI-specific client package. | Provider-maintained request types | Provider coupling remains; SDK types can leak into callers |
-| **C -- Application adapter + Laravel HTTP** | `AIService` owns endpoints, payloads, validation, and timeouts using `Http`. | No extra dependency, exact control, stable application-facing seam | Herold owns provider-contract maintenance |
+| **A -- Build in der Produktion** | Abhängigkeiten installieren und den Frontend-Build auf dem Host ausführen. | Build findet in der Zielumgebung statt | Toolchain nicht verfügbar, verändert die Produktion, Risiko unvollständiger Builds |
+| **B -- Generierte Assets committen** | `public/build/` in der Versionsverwaltung halten. | Kein Release-Build nötig | Unübersichtliche Diffs und Auseinanderlaufen von Quellcode und Build |
+| **C -- Build außerhalb des Hosts** | Vite baut aus den Lockfiles in Entwicklung/CI; das Release lädt die statische Ausgabe hoch. | Wiederholbare CI-Prüfung, keine Node-Laufzeit in der Produktion | Die Release-Automatisierung muss das vollständige Artefakt zusammenstellen |
 
-**Decision:** Option C -- direct Laravel HTTP calls confined to `AIService`.
+**Entscheidung:** Option C -- Vite baut außerhalb des Hosts; die Produktion erhält nur `public/build/`.
 
-**Rationale:** Two small integration surfaces do not justify another abstraction layer. Provider portability comes from the application-owned adapter contract: controllers and pipeline services contain no OpenAI request knowledge. A possible migration to `laravel/ai` is tracked in [issue #41](https://github.com/carstenlucke/herold/issues/41) and must preserve that boundary. Detailed variant comparison: [`adr/007-application-owned-ai-adapter.md`](../../adr/007-application-owned-ai-adapter.md).
+**Begründung:** Die CI kann den Build aus den Lockfiles reproduzieren und validieren, während die Produktionslaufzeit ausschließlich aus Apache/PHP besteht. Node und Vite sind Build-Werkzeuge, keine deployten Komponenten. Ausführlicher Variantenvergleich: [`adr/006-off-host-frontend-build.md`](../../adr/006-off-host-frontend-build.md).
 
 ---
 
-## ADR-008: Laravel as Server-Side Framework
+## ADR-007: Anwendungseigener KI-Adapter über Laravel HTTP
 
-**Status:** Accepted — in effect since 2026-04-09 (initial implementation), documented retrospectively on 2026-10-30
+**Status:** Akzeptiert
 
-**Context:** The host fixes PHP as the only server-side runtime (TECH-01). ADR-004 decides the topology (one deployable) but not the framework. Herold needs routing, session authentication, CSRF protection, validation, relational persistence with migrations on SQLite (ADR-005), an HTTP client for two external APIs (ADR-007), encrypted model attributes, and a server-side adapter for the Inertia bridge (ADR-001).
+**Kontext:** OpenAI-Transkription und Chat-Generierung müssen austauschbare Integrations-Nahtstellen bleiben. Zu klären ist, ob die Anbieteraufrufe ein generisches KI-SDK, ein Anbieter-SDK oder direktes HTTP hinter Herolds eigener Grenze nutzen sollen.
 
-**Options:**
+**Optionen:**
 
-| Option | Description | Pros | Cons |
+| Option | Beschreibung | Vorteile | Nachteile |
 |--------|-------------|------|------|
-| **A -- Plain PHP / micro-framework** | Slim or hand-written front controller plus selected components. | Smallest footprint, full control | Session, CSRF, validation, migrations, encryption, and testing support must be assembled and maintained by hand |
-| **B -- Symfony** | Full-stack component framework. | Mature, explicit configuration, long-term support releases | Encrypted entity attributes need a third-party Doctrine extension; rate limiter, HTTP client and test doubles are separate components to wire; Inertia adapter is community-maintained |
-| **C -- Laravel** | Full-stack framework with Eloquent, migrations, HTTP client, and first-party Inertia and Vite integration. | Every needed concern built in; first-party Inertia adapter and Vite plugin; runs on plain Apache + PHP via `.htaccess` | Large `vendor/` tree in every release upload; annual major releases; operations use `artisan`, which needs a PHP CLI on the host ([R-08](A11-risks-and-technical-debts.md#111-risks)) |
+| **A -- `laravel/ai`** | Offizielle KI-Abstraktion von Laravel. | Potenziell gemeinsame Anbieter-API | Zusätzliche Abhängigkeit; Unterstützung beider Nahtstellen muss erst nachgewiesen werden |
+| **B -- Anbieter-SDK** | OpenAI-spezifisches Client-Paket. | Vom Anbieter gepflegte Request-Typen | Die Kopplung an den Anbieter bleibt; SDK-Typen können in die Aufrufer durchsickern |
+| **C -- Anwendungsadapter + Laravel HTTP** | `AIService` verantwortet Endpunkte, Payloads, Validierung und Timeouts und nutzt dafür `Http`. | Keine zusätzliche Abhängigkeit, exakte Kontrolle, stabile Nahtstelle zur Anwendung | Herold verantwortet die Pflege des Anbietervertrags |
 
-**Decision:** Option C -- Laravel.
+**Entscheidung:** Option C -- direkte Laravel-HTTP-Aufrufe, beschränkt auf `AIService`.
 
-**Rationale:** Laravel covers every server-side concern Herold needs without assembling additional platform components, and it runs on the host as delivered — Apache rewrites to `public/index.php`, no daemon, only standard PHP extensions (listed in [§ 7.1.1](A07-deployment-view.md#711-production--shared-hosting)). The first-party Inertia adapter and Vite plugin make the UI stack of ADR-001/ADR-009 a supported configuration rather than an integration project. The framework ships inside the release artefact; the host only provides PHP. Detailed variant comparison: [`adr/008-laravel-server-side-framework.md`](../../adr/008-laravel-server-side-framework.md).
+**Begründung:** Zwei kleine Integrationsflächen rechtfertigen keine weitere Abstraktionsschicht. Die Austauschbarkeit des Anbieters ergibt sich aus dem Vertrag des anwendungseigenen Adapters: Controller und Pipeline-Services enthalten kein Wissen über OpenAI-Requests. Eine mögliche Migration auf `laravel/ai` wird in [Issue #41](https://github.com/carstenlucke/herold/issues/41) verfolgt und muss diese Grenze wahren. Ausführlicher Variantenvergleich: [`adr/007-application-owned-ai-adapter.md`](../../adr/007-application-owned-ai-adapter.md).
 
 ---
 
-## ADR-009: Vue 3 + Vuetify + TypeScript as Browser UI Stack
+## ADR-008: Laravel als serverseitiges Framework
 
-**Status:** Accepted — in effect since 2026-04-09 (initial implementation), documented retrospectively on 2026-10-30
+**Status:** Akzeptiert — in Kraft seit 2026-04-09 (erste Implementierung), rückwirkend dokumentiert am 2026-10-30
 
-**Context:** ADR-001 rules out server-rendered Blade for the audio UI and selects Inertia as the bridge; Inertia has first-party adapters for Vue, React, and Svelte, so the bridge does not presuppose a framework. Two choices remain: the client framework with its component library, and the source language. Criteria: the product requirements — responsive from 320 px with touch targets ≥ 48 dp ([NFR-10a-01](../spec/N1-nichtfunktional.md#10a-appearance-requirements)), smartphone and desktop equally (TECH-07); delivery effort for one developer ([ORG-01](A02-architecture-constraints.md#22-organisational-constraints)); and familiarity — the developer already works with Vue 3 and Vuetify, an explicitly weighted criterion that lowers delivery risk but is no product benefit.
+**Kontext:** Der Host legt PHP als einzige serverseitige Laufzeit fest (TECH-01). ADR-004 entscheidet die Topologie (eine Deployment-Einheit), nicht aber das Framework. Herold braucht Routing, Session-Authentifizierung, CSRF-Schutz, Validierung, relationale Persistenz mit Migrationen auf SQLite (ADR-005), einen HTTP-Client für zwei externe APIs (ADR-007), verschlüsselte Modellattribute und einen serverseitigen Adapter für die Inertia-Brücke (ADR-001).
 
-**Options — framework and component library:**
+**Optionen:**
 
-| Option | Description | Pros | Cons |
+| Option | Beschreibung | Vorteile | Nachteile |
 |--------|-------------|------|------|
-| **A -- React + MUI** | React with a Material component library. | Largest ecosystem, first-party Inertia adapter; meets the product requirements as well as D | Unfamiliar (JSX, hook rules, MUI) |
-| **B -- Svelte** | Compiler-based framework, custom or small component library. | Small bundles, little runtime | Smaller component ecosystem; most UI components to be built; unfamiliar |
-| **C -- Vue 3 + Tailwind / headless components** | Vue with utility CSS and unstyled primitives. | Full visual control | Accessibility, touch sizing, and responsive behaviour must be designed per component |
-| **D -- Vue 3 + Vuetify** | Vue 3 Composition API with Vuetify's Material Design 3 components. | First-party Inertia adapter; responsive grid and touch-sized components out of the box; familiar | Vuetify's visual language and major-version upgrades; Material look must be adapted rather than designed freely |
+| **A -- Reines PHP / Micro-Framework** | Slim oder ein handgeschriebener Front-Controller plus ausgewählte Komponenten. | Kleinster Umfang, volle Kontrolle | Session, CSRF, Validierung, Migrationen, Verschlüsselung und Testunterstützung müssen von Hand zusammengestellt und gepflegt werden |
+| **B -- Symfony** | Full-Stack-Komponenten-Framework. | Ausgereift, explizite Konfiguration, Releases mit Langzeitunterstützung | Verschlüsselte Entity-Attribute brauchen eine Doctrine-Erweiterung eines Drittanbieters; Rate Limiter, HTTP-Client und Test-Doubles sind separat zu verdrahtende Komponenten; der Inertia-Adapter wird von der Community gepflegt |
+| **C -- Laravel** | Full-Stack-Framework mit Eloquent, Migrationen, HTTP-Client und offizieller Inertia- und Vite-Integration. | Jeder benötigte Belang ist eingebaut; offizieller Inertia-Adapter und Vite-Plugin; läuft auf einfachem Apache + PHP über `.htaccess` | Großer `vendor/`-Baum in jedem Release-Upload; jährliche Major-Releases; der Betrieb nutzt `artisan`, das eine PHP CLI auf dem Host benötigt ([R-08](A11-risiken-und-technische-schulden.md#111-risiken)) |
 
-**Options — source language:**
+**Entscheidung:** Option C -- Laravel.
 
-| Option | Pros | Cons |
+**Begründung:** Laravel deckt jeden serverseitigen Belang ab, den Herold braucht, ohne dass zusätzliche Plattformkomponenten zusammengestellt werden müssen, und es läuft auf dem Host so, wie er bereitgestellt wird — Apache schreibt auf `public/index.php` um, kein Daemon, nur Standard-PHP-Extensions (aufgeführt in [§ 7.1.1](A07-verteilungssicht.md#711-produktion--shared-hosting)). Der offizielle Inertia-Adapter und das Vite-Plugin machen den UI-Stack aus ADR-001/ADR-009 zu einer unterstützten Konfiguration statt zu einem Integrationsprojekt. Das Framework wird im Release-Artefakt mitgeliefert; der Host stellt nur PHP bereit. Ausführlicher Variantenvergleich: [`adr/008-laravel-server-side-framework.md`](../../adr/008-laravel-server-side-framework.md).
+
+---
+
+## ADR-009: Vue 3 + Vuetify + TypeScript als UI-Stack der Browser-Oberfläche
+
+**Status:** Akzeptiert — in Kraft seit 2026-04-09 (erste Implementierung), rückwirkend dokumentiert am 2026-10-30
+
+**Kontext:** ADR-001 schließt serverseitig gerendertes Blade für die Audio-Oberfläche aus und wählt Inertia als Brücke; Inertia hat offizielle Adapter für Vue, React und Svelte, die Brücke setzt also kein bestimmtes Framework voraus. Zwei Entscheidungen bleiben offen: das Client-Framework mit seiner Komponentenbibliothek und die Quellsprache. Kriterien: die Produktanforderungen — responsiv ab 320 px mit Touch-Zielen ≥ 48 dp ([NFR-10a-01](../spec/N1-nichtfunktional.md#10a-anforderungen-an-das-erscheinungsbild)), Smartphone und Desktop gleichermaßen (TECH-07); der Umsetzungsaufwand für einen einzelnen Entwickler ([ORG-01](A02-randbedingungen.md#22-organisatorische-randbedingungen)); und Vertrautheit — der Entwickler arbeitet bereits mit Vue 3 und Vuetify, ein ausdrücklich gewichtetes Kriterium, das das Umsetzungsrisiko senkt, aber keinen Produktnutzen darstellt.
+
+**Optionen — Framework und Komponentenbibliothek:**
+
+| Option | Beschreibung | Vorteile | Nachteile |
+|--------|-------------|------|------|
+| **A -- React + MUI** | React mit einer Material-Komponentenbibliothek. | Größtes Ökosystem, offizieller Inertia-Adapter; erfüllt die Produktanforderungen ebenso gut wie D | Ungewohnt (JSX, Hook-Regeln, MUI) |
+| **B -- Svelte** | Compilerbasiertes Framework, eigene oder kleine Komponentenbibliothek. | Kleine Bundles, wenig Laufzeit | Kleineres Komponenten-Ökosystem; die meisten UI-Komponenten müssten selbst gebaut werden; ungewohnt |
+| **C -- Vue 3 + Tailwind / Headless-Komponenten** | Vue mit Utility-CSS und ungestylten Grundbausteinen. | Volle visuelle Kontrolle | Barrierefreiheit, Touch-Größen und responsives Verhalten müssen pro Komponente entworfen werden |
+| **D -- Vue 3 + Vuetify** | Vue 3 Composition API mit den Material-Design-3-Komponenten von Vuetify. | Offizieller Inertia-Adapter; responsives Grid und touchgerecht dimensionierte Komponenten ab Werk; vertraut | Bildsprache von Vuetify und Upgrades zwischen Major-Versionen; der Material-Look muss angepasst statt frei gestaltet werden |
+
+**Optionen — Quellsprache:**
+
+| Option | Vorteile | Nachteile |
 |--------|------|------|
-| **JavaScript** | No annotations to maintain | Prop and payload shapes at the Inertia boundary stay implicit |
-| **TypeScript** | Props, page payloads, and type projections explicit in the source; editor support | Vite strips annotations without checking them; enforcement needs a separate `vue-tsc` check; types kept in step with PHP by hand |
+| **JavaScript** | Keine Annotationen zu pflegen | Die Struktur von Props und Payloads an der Inertia-Grenze bleibt implizit |
+| **TypeScript** | Props, Seiten-Payloads und Typprojektionen im Quelltext explizit; Editorunterstützung | Vite entfernt Annotationen, ohne sie zu prüfen; die Durchsetzung erfordert eine separate `vue-tsc`-Prüfung; Typen müssen von Hand mit PHP synchron gehalten werden |
 
-**Decision:** Option D -- Vue 3 with Vuetify; components and scripts are written in TypeScript.
+**Entscheidung:** Option D -- Vue 3 mit Vuetify; Komponenten und Skripte werden in TypeScript geschrieben.
 
-**Rationale:** On the product requirements, A and D are equivalent; familiarity decides between them, which for a single developer without deadline ([ORG-05](A02-architecture-constraints.md#22-organisational-constraints)) is the cheapest way to lower delivery risk. B and C fail the delivery-effort criterion independently of familiarity. TypeScript makes the data shapes at the Inertia boundary explicit; enforced types need the type-check gate that is still missing, tracked as technical debt [D-09](A11-risks-and-technical-debts.md#112-technical-debts). Detailed variant comparison: [`adr/009-vue-vuetify-typescript-ui-stack.md`](../../adr/009-vue-vuetify-typescript-ui-stack.md).
+**Begründung:** Gemessen an den Produktanforderungen sind A und D gleichwertig; zwischen ihnen entscheidet die Vertrautheit, die für einen einzelnen Entwickler ohne Deadline ([ORG-05](A02-randbedingungen.md#22-organisatorische-randbedingungen)) der günstigste Weg ist, das Umsetzungsrisiko zu senken. B und C scheitern unabhängig von der Vertrautheit am Kriterium des Umsetzungsaufwands. TypeScript macht die Datenstrukturen an der Inertia-Grenze explizit; durchgesetzte Typen erfordern die noch fehlende Typprüfung als Gate, erfasst als technische Schuld [D-09](A11-risiken-und-technische-schulden.md#112-technische-schulden). Ausführlicher Variantenvergleich: [`adr/009-vue-vuetify-typescript-ui-stack.md`](../../adr/009-vue-vuetify-typescript-ui-stack.md).
 
 ---
 
-## ADR-010: Home-Rolled TOTP instead of a Library
+## ADR-010: Selbst implementiertes TOTP statt einer Bibliothek
 
-**Status:** Accepted — in effect since 2026-04-09 (initial implementation), documented retrospectively on 2026-10-30
+**Status:** Akzeptiert — in Kraft seit 2026-04-09 (erste Implementierung), rückwirkend dokumentiert am 2026-10-30
 
-**Context:** The second authentication factor ([NFR-15a-01](../spec/N1-nichtfunktional.md#15a-access-requirements)) is a time-based one-time password. It runs inside Herold's own two-step sign-in flow (API key, then TOTP, with inline enrolment) and its file-based recovery ([UC-03](../spec/F2-anwendungsfaelle.md#uc-03--recover-access)). The question is whether TOTP generation and verification come from a package or from application code. The deciding criterion is the size of the supply chain: every package, including its transitive dependencies, is an entry point for a compromised release and must be watched for advisories.
+**Kontext:** Der zweite Authentifizierungsfaktor ([NFR-15a-01](../spec/N1-nichtfunktional.md#15a-zugriffsanforderungen)) ist ein zeitbasiertes Einmalpasswort. Er läuft innerhalb von Herolds eigenem zweistufigem Anmeldeablauf (API-Schlüssel, dann TOTP, mit integrierter Einrichtung) und dessen dateibasierter Wiederherstellung ([UC-03](../spec/F2-anwendungsfaelle.md#uc-03--zugang-wiederherstellen)). Zu klären ist, ob TOTP-Erzeugung und -Prüfung aus einem Paket oder aus Anwendungscode stammen. Entscheidendes Kriterium ist der Umfang der Lieferkette: Jedes Paket ist samt seinen transitiven Abhängigkeiten ein Einfallstor für ein kompromittiertes Release und muss auf Sicherheitshinweise beobachtet werden.
 
-**Options:**
+**Optionen:**
 
-| Option | Description | Pros | Cons |
+| Option | Beschreibung | Vorteile | Nachteile |
 |--------|-------------|------|------|
-| **A -- Laravel Fortify** | First-party authentication backend with two-factor support. | Maintained, complete 2FA flow | Brings its own routes, flows, and recovery codes that compete with Herold's API-key login and file-based recovery; mostly unused code in the supply chain |
-| **B -- TOTP library** | e.g. `pragmarx/google2fa` for secret generation and code verification. | Widely reviewed implementation; drift window configurable per call; constant-time comparison built in | Adds the library and its transitive dependency to the supply chain for about a hundred lines of algorithm |
-| **C -- Home-rolled RFC 6238/4226** | Secret generation, Base32 codec, HOTP/TOTP calculation, and verification in a dedicated `TotpService` on PHP built-ins. | No additional package; small, isolated, unit-testable against the RFC test vectors | Security-relevant code owned by the project; edge cases (32-bit counter, lenient Base32 decoding) must be known and tested by the project |
+| **A -- Laravel Fortify** | Offizielles Authentifizierungs-Backend mit Zwei-Faktor-Unterstützung. | Gepflegt, vollständiger 2FA-Ablauf | Bringt eigene Routen, Abläufe und Wiederherstellungscodes mit, die mit Herolds Anmeldung per API-Schlüssel und der dateibasierten Wiederherstellung konkurrieren; überwiegend ungenutzter Code in der Lieferkette |
+| **B -- TOTP-Bibliothek** | z. B. `pragmarx/google2fa` für Geheimniserzeugung und Codeprüfung. | Vielfach geprüfte Implementierung; Toleranzfenster pro Aufruf konfigurierbar; Vergleich in konstanter Zeit eingebaut | Fügt der Lieferkette die Bibliothek und ihre transitive Abhängigkeit hinzu — für etwa hundert Zeilen Algorithmus |
+| **C -- Selbst implementiert nach RFC 6238/4226** | Geheimniserzeugung, Base32-Codec, HOTP/TOTP-Berechnung und Prüfung in einem eigenen `TotpService` auf Basis der PHP-Bordmittel. | Kein zusätzliches Paket; klein, isoliert, per Unit-Test gegen die RFC-Testvektoren prüfbar | Sicherheitsrelevanter Code liegt in der Verantwortung des Projekts; Randfälle (32-Bit-Zähler, tolerante Base32-Dekodierung) muss das Projekt kennen und testen |
 
-**Decision:** Option C -- home-rolled TOTP per RFC 6238/4226.
+**Entscheidung:** Option C -- selbst implementiertes TOTP nach RFC 6238/4226.
 
-**Rationale:** The algorithm is short, standardised, and stable; PHP's `random_bytes`, `hash_hmac`, and `hash_equals` provide every primitive it needs, and the published RFC 6238 test vectors cover the implementation risk. A library would grow the supply chain without removing any flow logic from Herold; Fortify would replace rather than support Herold's sign-in and recovery flows. Detailed variant comparison: [`adr/010-home-rolled-totp.md`](../../adr/010-home-rolled-totp.md).
+**Begründung:** Der Algorithmus ist kurz, standardisiert und stabil; PHPs `random_bytes`, `hash_hmac` und `hash_equals` liefern jedes benötigte Primitiv, und die veröffentlichten Testvektoren aus RFC 6238 decken das Implementierungsrisiko ab. Eine Bibliothek würde die Lieferkette vergrößern, ohne Herold irgendeine Ablauflogik abzunehmen; Fortify würde Herolds Anmelde- und Wiederherstellungsabläufe ersetzen statt sie zu unterstützen. Ausführlicher Variantenvergleich: [`adr/010-home-rolled-totp.md`](../../adr/010-home-rolled-totp.md).

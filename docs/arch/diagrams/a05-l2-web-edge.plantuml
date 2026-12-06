@@ -2,36 +2,36 @@
 !theme plain
 skinparam componentStyle rectangle
 
-title Building Block View — Level 2: Whitebox "Web Edge"
+title Bausteinsicht — Ebene 2: Whitebox „Web-Schicht“
 
-package "Web Edge (whitebox) — routes/web.php + app/Http/" {
-  [routes/web.php\nroute table, auth group,\nper-route throttles] as routes
-  [Controllers/ (×4)\none per dialogue area;\nnotes controller = pipeline orchestrator] as ctrl
-  [Requests/ (×1)\ncapture validation] as req
-  [Middleware/ (×2)\nsecurity headers (wired),\nAPI-key guard (unwired)] as mw
+package "Web-Schicht (Whitebox) — routes/web.php + app/Http/" {
+  [routes/web.php\nRoutentabelle, Auth-Gruppe,\nDrosselung pro Route] as routes
+  [Controllers/ (×4)\neiner pro Dialogbereich;\nNotiz-Controller = Pipeline-Orchestrator] as ctrl
+  [Requests/ (×1)\nValidierung der Aufnahme] as req
+  [Middleware/ (×2)\nSicherheits-Header (verdrahtet),\nAPI-Schlüssel-Guard (unverdrahtet)] as mw
 }
 
 ' Level-1 neighbours of this whitebox (blackboxes here)
-rectangle "UI Shell (L1)" as ui #EEEEEE
-rectangle "Domain Services (L1)" as domain #EEEEEE
-rectangle "Integration Adapters (L1)" as adapters #EEEEEE
-rectangle "Persistence (L1)" as persistence #EEEEEE
+rectangle "Browser-Oberfläche (Ebene 1)" as ui #EEEEEE
+rectangle "Fachdienste (Ebene 1)" as domain #EEEEEE
+rectangle "Integrationsadapter (Ebene 1)" as adapters #EEEEEE
+rectangle "Persistenz (Ebene 1)" as persistence #EEEEEE
 file "config/herold.php" as cfg
 
-ui --> routes : HTTPS — Inertia visits, form posts,\nmultipart upload, audio streaming
-routes --> ctrl : one route group\nper controller
-mw .. routes : appended to the\nweb group
-ctrl ..> req : validates capture via
-req ..> cfg : type keys +\nextra-field rules
-ctrl --> domain : preprocessing, sanitisation,\ntype catalogue, TOTP
-ctrl --> adapters : transcription seam (Process),\nticket seam (Send)
-ctrl --> persistence : note CRUD, status, audio path;\nuser record, dashboard aggregates
-ctrl ..> cfg : github target\n(settings view)
+ui --> routes : HTTPS — Inertia-Visits, Formular-Posts,\nMultipart-Upload, Audio-Streaming
+routes --> ctrl : eine Routengruppe\npro Controller
+mw .. routes : an die web-Gruppe\nangehängt
+ctrl ..> req : validiert die Aufnahme über
+req ..> cfg : Typschlüssel +\nRegeln der Zusatzfelder
+ctrl --> domain : Vorverarbeitung, Bereinigung,\nTypkatalog, TOTP
+ctrl --> adapters : Nahtstelle Transkription (Process),\nTicket-Nahtstelle (Send)
+ctrl --> persistence : CRUD für Notizen, Status, Audiopfad;\nBenutzerdatensatz, Dashboard-Aggregate
+ctrl ..> cfg : GitHub-Ziel\n(Einstellungsansicht)
 
 note bottom of mw
-  One of the two middleware classes is wired
-  nowhere (dead code, A11 D-06); the session
-  ""auth"" guard is the single gate.
+  Eine der beiden Middleware-Klassen ist nirgends
+  verdrahtet (toter Code, A11 D-06); der Session-
+  ""auth""-Guard ist die einzige Schranke.
 end note
 
 @enduml

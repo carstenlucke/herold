@@ -1,6 +1,6 @@
 @startuml f1-activities
 
-title F1 — Voice-to-Issue Dispatch (Activity Diagram)
+title F1 — Von der Sprachnotiz zum Issue (Aktivitätsdiagramm)
 
 skinparam backgroundColor white
 skinparam ActivityFontSize 12
@@ -11,52 +11,52 @@ skinparam ArrowColor #555555
 skinparam ActivityBorderColor #333333
 skinparam ActivityBackgroundColor #F5F5F5
 
-|Operator (browser)|
+|Anwender (Browser)|
 start
-:A1 — Form intent
-//(idea, task, observation)//;
-:A2 — Open Herold;
-:A3 — Record voice note
-//(audio + message type + optional extra fields)//;
+:A1 — Anliegen formulieren
+//(Idee, Aufgabe, Beobachtung)//;
+:A2 — Herold öffnen;
+:A3 — Sprachnotiz aufnehmen
+//(Audio + Nachrichtentyp + optionale Zusatzfelder)//;
 
 |Herold|
-:A4 — Begin processing
-//(persist note · status = recorded)//;
+:A4 — Verarbeitung starten
+//(Notiz persistieren · status = recorded)//;
 
 |OpenAI Whisper|
-:A5 — Transcribe audio;
+:A5 — Audio transkribieren;
 
 |Herold|
-:Persist transcript;
+:Transkript persistieren;
 
 |OpenAI Chat|
-:A6 — Generate title + body
-//(type-specific prompt)//;
+:A6 — Titel + Body generieren
+//(typspezifischer Prompt)//;
 
 |Herold|
-:Persist structured content
+:Strukturierten Inhalt persistieren
 //(status = processed)//;
 
-|Operator (browser)|
+|Anwender (Browser)|
 repeat
-  :A7 — Review and edit content;
-repeat while (Satisfied?) is (no) not (yes)
+  :A7 — Inhalt prüfen und bearbeiten;
+repeat while (Zufrieden?) is (nein) not (ja)
 
 |Herold|
-:A8 — Sanitise markdown
-+ push to GitHub
+:A8 — Markdown bereinigen
++ an GitHub pushen
 //(status = sent)//;
 
 |GitHub|
-:Issue persisted
-//(title, body, type label)//;
+:Issue persistiert
+//(Titel, Body, Typ-Label)//;
 
-|Downstream consumer|
-:A9 — Read issue,
-interpret type label,
-act accordingly;
-:A10 — Closure
-//(close, archive, or persist)//;
+|Nachgelagerter Konsument|
+:A9 — Issue lesen,
+Typ-Label auswerten,
+entsprechend handeln;
+:A10 — Abschluss
+//(schließen, archivieren oder dauerhaft ablegen)//;
 
 stop
 

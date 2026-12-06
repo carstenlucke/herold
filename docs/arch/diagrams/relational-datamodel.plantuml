@@ -53,22 +53,22 @@ class users <<table>> {
 voice_notes ..> NoteStatus : status
 
 note right of voice_notes
-  Maps D1 **VoiceNote**.
-  **type**: closed enum **MessageTypeDT** (D2.4):
+  Bildet D1 **VoiceNote** ab.
+  **type**: geschlossene Aufzählung **MessageTypeDT** (D2.4):
   general | youtube | diary | obsidian | todo.
-  Per-type host bindings (prompt, GitHub label) live
-  in ""config/herold.php""; the slot inventory of
-  **metadata** is spec-declared (D2.7).
+  Typspezifische Host-Zuordnungen (Prompt, GitHub-Label)
+  liegen in ""config/herold.php""; der Slot-Bestand von
+  **metadata** ist in der Spezifikation festgelegt (D2.7).
 
-  Column-to-D1 mapping:
-  - ""metadata"" persists D1 **VoiceNote.metadata**
-    (TypeSpecificData) as JSON
-  - ""audio_path"" persists D1 **VoiceNote.audioPath**
+  Zuordnung Spalte → D1:
+  - ""metadata"" speichert D1 **VoiceNote.metadata**
+    (TypeSpecificData) als JSON
+  - ""audio_path"" speichert D1 **VoiceNote.audioPath**
   - ""github_issue_number"" / ""github_issue_url""
-    persist D1 **VoiceNote.githubIssueNumber/Url**
+    speichern D1 **VoiceNote.githubIssueNumber/Url**
 
-  ""metadata"" JSON keys per type (snake_case at the
-  storage layer; camelCase in D2.7):
+  JSON-Schlüssel von ""metadata"" je Typ (snake_case in
+  der Speicherschicht; camelCase in D2.7):
   - youtube:  { youtube_url }
   - diary:    { entry_date }
   - obsidian: { vault }
@@ -77,26 +77,26 @@ note right of voice_notes
 end note
 
 note bottom of users
-  Maps D1 **Operator**.
-  Single-user system — at most one row.
-  Enforced by SQLite trigger ""enforce_users_singleton""
-  (BEFORE INSERT, RAISE ABORT when count >= 1).
+  Bildet D1 **Operator** ab.
+  Einzelbenutzersystem — höchstens eine Zeile.
+  Erzwungen durch den SQLite-Trigger ""enforce_users_singleton""
+  (BEFORE INSERT, RAISE ABORT bei count >= 1).
 
-  Authentication is **API key + TOTP**:
-  - ""api_key_hash"" persists D1 **Operator.apiKeyHash**
-    (SHA-256, constant-time compare)
-  - ""totp_secret"" persists D1 **Operator.totpSecret**
-    (Laravel cast ""encrypted"")
-  - ""totp_confirmed_at"" persists D1 **Operator.totpConfirmedAt**
-  - ""totp_last_counter"" persists D1 **Operator.totpLastAcceptedStep**
-    (claimed by a conditional UPDATE; codes at or
-    below it are rejected — no replay)
+  Authentifizierung erfolgt über **API-Schlüssel + TOTP**:
+  - ""api_key_hash"" speichert D1 **Operator.apiKeyHash**
+    (SHA-256, Vergleich in konstanter Zeit)
+  - ""totp_secret"" speichert D1 **Operator.totpSecret**
+    (Laravel-Cast ""encrypted"")
+  - ""totp_confirmed_at"" speichert D1 **Operator.totpConfirmedAt**
+  - ""totp_last_counter"" speichert D1 **Operator.totpLastAcceptedStep**
+    (beansprucht durch ein bedingtes UPDATE; Codes bis
+    einschließlich dieses Werts werden abgelehnt — kein Replay)
 
-  Framework columns ""password"", ""remember_token"" and
-  ""email_verified_at"" exist in the migration but are
-  not part of D1's auth model — Herold does not verify
-  passwords and does not use Laravel's remember-me or
-  email-verification flows. They are omitted here.
+  Die Framework-Spalten ""password"", ""remember_token"" und
+  ""email_verified_at"" existieren in der Migration, gehören aber
+  nicht zum Authentifizierungsmodell von D1 — Herold prüft keine
+  Passwörter und nutzt weder Remember-me noch die
+  E-Mail-Verifizierung von Laravel. Sie sind hier weggelassen.
 end note
 
 @enduml

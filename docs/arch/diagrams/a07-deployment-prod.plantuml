@@ -1,60 +1,60 @@
 @startuml a07-deployment-prod
 !theme plain
 
-title Deployment View — Production (shared hosting)
+title Verteilungssicht — Produktion (Shared Hosting)
 
-node "Operator device\n(desktop / smartphone)" as device {
-  artifact "Browser\nUI Shell (built JS/CSS assets)\nMediaRecorder" as browser
+node "Gerät des Anwenders\n(Desktop / Smartphone)" as device {
+  artifact "Browser\nBrowser-Oberfläche (gebaute JS-/CSS-Assets)\nMediaRecorder" as browser
 }
 
-cloud "Hosting provider edge" as edge {
-  [HTTPS termination] as tls
+cloud "Edge des Hosting-Anbieters" as edge {
+  [HTTPS-Terminierung] as tls
 }
 
-node "Shared host" as host {
+node "Shared Host" as host {
   node "Apache + PHP 8.5\n(DocumentRoot → public/)" as apache {
-    artifact "Release artefact\napp/ bootstrap/ config/ database/migrations/\npublic/ (+ public/build/) resources/ routes/\nvendor/ .htaccess" as code
+    artifact "Release-Artefakt\napp/ bootstrap/ config/ database/migrations/\npublic/ (+ public/build/) resources/ routes/\nvendor/ .htaccess" as code
   }
 
-  folder "Persistent surfaces\n(never overwritten by deployment)" as persist {
+  folder "Persistente Bereiche\n(vom Deployment nie überschrieben)" as persist {
     database "database/data/\ndatabase.sqlite" as sqlite
-    folder "storage/app/private/\naudio/{ulid}.{webm|ogg|m4a}\n.herold-recovery (transient)" as audio
-    folder "storage/logs/\n(redacted app log)" as logs
+    folder "storage/app/private/\naudio/{ulid}.{webm|ogg|m4a}\n.herold-recovery (temporär)" as audio
+    folder "storage/logs/\n(geschwärztes Anwendungslog)" as logs
     file ".env\n(HEROLD_API_KEY, OPENAI_API_KEY,\nHEROLD_GITHUB_TOKEN, GITHUB_OWNER/REPO)" as env
-    file ".herold-deploy-root\n(deploy target marker)" as marker
+    file ".herold-deploy-root\n(Markierung des Deployment-Ziels)" as marker
   }
 }
 
 cloud "OpenAI API\napi.openai.com" as openai
 cloud "GitHub API\napi.github.com" as github
 
-node "GitHub Actions runner\n(deploy workflow)" as ci
-node "Operator via SSH\n(one-off maintenance)" as ssh
+node "GitHub-Actions-Runner\n(Deploy-Workflow)" as ci
+node "Anwender per SSH\n(einmalige Wartung)" as ssh
 
 browser --> tls : HTTPS
-tls --> apache : HTTP (provider-internal)
+tls --> apache : HTTP (anbieterintern)
 code --> sqlite : PDO sqlite
-code --> audio : Storage 'local' disk
-code --> logs : Monolog (redaction tap)
-code ..> env : config at request time
-apache --> openai : HTTPS egress\n(transcribe, chat)
-apache --> github : HTTPS egress\n(createIssue)
+code --> audio : Storage-Disk 'local'
+code --> logs : Monolog (Schwärzungs-Tap)
+code ..> env : Konfiguration zur Request-Zeit
+apache --> openai : ausgehendes HTTPS\n(transcribe, chat)
+apache --> github : ausgehendes HTTPS\n(createIssue)
 ci --> host : FTPS — lftp mirror\n~-~-reverse ~-~-delete
-ssh --> host : php artisan migrate --force\n(manual, out-of-band)
+ssh --> host : php artisan migrate --force\n(manuell, Out-of-Band)
 
 note bottom of persist
-  Excluded from every FTPS mirror:
+  Von jedem FTPS-Mirror ausgenommen:
   .env, database/data/, storage/app/private/,
-  storage/logs/, framework session/cache dirs.
-  The mirror aborts unless .herold-deploy-root
-  exists at the target.
+  storage/logs/, Session-/Cache-Verzeichnisse des Frameworks.
+  Der Mirror bricht ab, sofern .herold-deploy-root
+  am Ziel nicht existiert.
 end note
 
 note right of apache
-  No cron, no queue worker,
-  no container runtime (CON-3b-01).
-  All processing synchronous
-  per HTTP request (ADR-002).
+  Kein Cron, kein Queue-Worker,
+  keine Container-Laufzeit (CON-3b-01).
+  Sämtliche Verarbeitung synchron
+  je HTTP-Request (ADR-002).
 end note
 
 @enduml

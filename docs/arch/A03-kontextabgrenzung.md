@@ -1,65 +1,65 @@
-# 3 Context and Scope
+# 3 Kontextabgrenzung
 
-Where [chapter 2](A02-architecture-constraints.md) enumerated the *constraints* that bind the architecture, chapter 3 places the system in its surroundings. It answers two questions in turn:
+[Kapitel 2](A02-randbedingungen.md) hat die *Randbedingungen* aufgezählt, an die die Architektur gebunden ist; Kapitel 3 ordnet das System in seine Umgebung ein. Es beantwortet nacheinander zwei Fragen:
 
-- **Business context** — *who* or *what* does Herold exchange information with, and what does the information *mean*?
-- **Technical context** — *how* (over which channels, with which protocols and credentials) is each exchange carried out?
+- **Fachlicher Kontext** — mit *wem* oder *was* tauscht Herold Informationen aus, und was *bedeuten* diese Informationen?
+- **Technischer Kontext** — *wie* (über welche Kanäle, mit welchen Protokollen und Zugangsdaten) wird jeder dieser Austausche abgewickelt?
 
-The business context was already fixed, implementation-free, in the spec block [`P2 — Architecture Overview`](../spec/P2-architekturueberblick.md) and detailed in [`S1 — Neighbouring System Interfaces`](../spec/S1-nachbarsysteme.md). This chapter reproduces the result and adds the technical bindings the spec deliberately omits.
+Der fachliche Kontext ist bereits implementierungsfrei im Spezifikationsbaustein [`P2 — Architekturüberblick`](../spec/P2-architekturueberblick.md) festgelegt und in [`S1 — Nachbarsysteme`](../spec/S1-nachbarsysteme.md) ausgearbeitet. Dieses Kapitel gibt das Ergebnis wieder und ergänzt die technischen Bindungen, die die Spezifikation bewusst auslässt.
 
 ---
 
-## 3.1 Business Context
+## 3.1 Fachlicher Kontext
 
-The business-level system context is canonical at spec level. Reproduced here for orientation:
+Der fachliche Systemkontext ist auf Spezifikationsebene maßgeblich festgelegt. Zur Orientierung hier wiedergegeben:
 
-![System Context — Herold](../spec/diagrams-png/p2-system-context.png)
+![Systemkontext — Herold](../spec/diagrams-png/p2-system-context.png)
 
-*Source: [`../spec/diagrams/p2-system-context.plantuml`](../spec/diagrams/p2-system-context.plantuml).*
+*Quelle: [`../spec/diagrams/p2-system-context.plantuml`](../spec/diagrams/p2-system-context.plantuml).*
 
-Inventory (canonical at [`P2.2`](../spec/P2-architekturueberblick.md#p22-neighbouring-systems); detailed interface contracts in [`S1`](../spec/S1-nachbarsysteme.md)):
+Bestandsaufnahme (maßgeblich in [`P2.2`](../spec/P2-architekturueberblick.md#p22-nachbarsysteme); detaillierte Schnittstellenverträge in [`S1`](../spec/S1-nachbarsysteme.md)):
 
-| Neighbour | Information flowing in / out | Business event |
+| Nachbar | Eingehende / ausgehende Informationen | Fachliches Ereignis |
 |-----------|------------------------------|----------------|
-| **Operator browser** (NB-01) | Voice recording, message-type selection, optional metadata, edits | Operator captures, reviews, dispatches a voice note |
-| **OpenAI Whisper API** (NB-02) | Audio → transcript text | Operator triggers `Process` on a recorded note |
-| **OpenAI Chat Completion API** (NB-03) | Prompt + transcript → title, Markdown body, optional extras | Operator triggers `Process` on a recorded note |
-| **GitHub Issues API** (NB-04) | Title, sanitised body, single type label → issue number + URL | Operator triggers `Send` on a processed note |
-| **Local AI agents** (NB-05) | Read, comment, close, possibly open further issues — *on GitHub* | Indirect; outside Herold's request path |
+| **Browser des Anwenders** (NB-01) | Sprachaufnahme, Auswahl des Nachrichtentyps, optionale Metadaten, Bearbeitungen | Anwender nimmt eine Sprachnotiz auf, prüft sie und versendet sie |
+| **OpenAI Whisper API** (NB-02) | Audio → Transkripttext | Anwender löst `Process` für eine aufgenommene Notiz aus |
+| **OpenAI Chat Completion API** (NB-03) | Prompt + Transkript → Titel, Markdown-Body, optionale Zusatzfelder | Anwender löst `Process` für eine aufgenommene Notiz aus |
+| **GitHub Issues API** (NB-04) | Titel, bereinigter Body, genau ein Typ-Label → Issue-Nummer + URL | Anwender löst `Send` für eine verarbeitete Notiz aus |
+| **Lokale KI-Agenten** (NB-05) | Lesen, kommentieren, schließen, ggf. weitere Issues anlegen — *auf GitHub* | Indirekt; außerhalb des Request-Pfads von Herold |
 
-Herold has **no** further neighbours. There is no email gateway, no scheduler, no monitoring back-end, no peer enterprise system, no agent-facing API.
+Herold hat **keine** weiteren Nachbarn. Es gibt kein E-Mail-Gateway, keinen Scheduler, kein Monitoring-Backend, kein gleichrangiges Unternehmenssystem und keine API für Agenten.
 
 ---
 
-## 3.2 Technical Context
+## 3.2 Technischer Kontext
 
-The same five neighbours, mapped to the concrete channels Herold uses to talk to each. The architectural commitments enforced at this boundary are:
+Dieselben fünf Nachbarn, abgebildet auf die konkreten Kanäle, über die Herold mit jedem von ihnen kommuniziert. An dieser Grenze gelten folgende architektonische Festlegungen:
 
-1. **Every outbound channel terminates on the server.** Third-party credentials never reach the browser ([NFR-15b-01](../spec/N1-nichtfunktional.md#15b-integrity-requirements)).
-2. **Every inbound channel terminates at the same Apache/PHP process.** No separate ingress for agents — they are indirect via GitHub ([ADR-003](A09-architecture-decisions.md#adr-003-github-issues-as-sole-ticket-store)).
-3. **Every outbound channel blocks the operator's HTTP request.** No queue, no scheduled retry, no background worker ([ADR-002](A09-architecture-decisions.md#adr-002-devprod-parity----apache--synchronous-processing)).
+1. **Jeder ausgehende Kanal endet auf dem Server.** Zugangsdaten Dritter gelangen nie in den Browser ([NFR-15b-01](../spec/N1-nichtfunktional.md#15b-integritätsanforderungen)).
+2. **Jeder eingehende Kanal endet im selben Apache/PHP-Prozess.** Es gibt keinen separaten Eingang für Agenten — sie sind nur indirekt über GitHub angebunden ([ADR-003](A09-architekturentscheidungen.md#adr-003-github-issues-als-einzige-ticket-ablage)).
+3. **Jeder ausgehende Kanal blockiert den HTTP-Request des Anwenders.** Keine Queue, kein zeitgesteuerter Wiederholungsversuch, kein Hintergrund-Worker ([ADR-002](A09-architekturentscheidungen.md#adr-002-parität-von-entwicklung-und-produktion----apache--synchrone-verarbeitung)).
 
-![Technical Context — Herold](diagrams-png/a03-technical-context.png)
+![Technischer Kontext — Herold](diagrams-png/a03-technical-context.png)
 
-*Source: [`diagrams/a03-technical-context.plantuml`](diagrams/a03-technical-context.plantuml).*
+*Quelle: [`diagrams/a03-technical-context.plantuml`](diagrams/a03-technical-context.plantuml).*
 
-| Channel | Transport | Payload | Authentication |
+| Kanal | Transport | Nutzdaten | Authentifizierung |
 |---------|-----------|---------|----------------|
-| Operator → Herold *(app shell / pages)* | HTTPS at the hosting edge | Inertia.js page payloads (JSON-over-HTML hydration) | Laravel session cookie, set after API key + TOTP verification ([ADR-010](A09-architecture-decisions.md#adr-010-home-rolled-totp-instead-of-a-library)) |
-| Operator → Herold *(audio upload)* | HTTPS, `multipart/form-data` | Browser-encoded audio blob from `MediaRecorder` | Same session as above; payload validated per [NFR-15a-03](../spec/N1-nichtfunktional.md#15a-access-requirements) |
-| Herold → OpenAI Whisper *(NB-02)* | HTTPS, `multipart/form-data` | Audio bytes + model identifier (hard-coded in the adapter — risk [R-07](A11-risks-and-technical-debts.md#111-risks)) | OpenAI API key from server-only env |
-| Herold → OpenAI Chat *(NB-03)* | HTTPS, `application/json` | Per-type preprocessing prompt + transcript; optional extra-field schema | OpenAI API key (same credential as NB-02) |
-| Herold → GitHub Issues *(NB-04)* | HTTPS, `application/json` | Title, sanitised Markdown body, exactly one type label | Fine-grained GitHub PAT (`Issues: Read & Write`), server-only |
-| Local AI agents → GitHub | `gh` CLI / GitHub REST | Issue read, comment, close, possibly open new issues | Agent's own GitHub credentials — **not** a Herold channel |
+| Anwender → Herold *(App-Shell / Seiten)* | HTTPS, vom Hosting-Anbieter bereitgestellt | Inertia.js-Seitennutzdaten (JSON-über-HTML-Hydration) | Laravel-Session-Cookie, gesetzt nach Prüfung von API-Schlüssel + TOTP ([ADR-010](A09-architekturentscheidungen.md#adr-010-selbst-implementiertes-totp-statt-einer-bibliothek)) |
+| Anwender → Herold *(Audio-Upload)* | HTTPS, `multipart/form-data` | Vom Browser codierter Audio-Blob aus `MediaRecorder` | Dieselbe Session wie oben; Nutzdaten validiert gemäß [NFR-15a-03](../spec/N1-nichtfunktional.md#15a-zugriffsanforderungen) |
+| Herold → OpenAI Whisper *(NB-02)* | HTTPS, `multipart/form-data` | Audio-Bytes + Modellkennung (im Adapter fest codiert — Risiko [R-07](A11-risiken-und-technische-schulden.md#111-risiken)) | OpenAI-API-Schlüssel aus der ausschließlich serverseitigen Umgebung |
+| Herold → OpenAI Chat *(NB-03)* | HTTPS, `application/json` | Typspezifischer Vorverarbeitungs-Prompt + Transkript; optionales Schema der Zusatzfelder | OpenAI-API-Schlüssel (dieselben Zugangsdaten wie NB-02) |
+| Herold → GitHub Issues *(NB-04)* | HTTPS, `application/json` | Titel, bereinigter Markdown-Body, genau ein Typ-Label | Fine-grained GitHub PAT (`Issues: Read & Write`), ausschließlich serverseitig |
+| Lokale KI-Agenten → GitHub | `gh` CLI / GitHub REST | Issues lesen, kommentieren, schließen, ggf. neue Issues anlegen | Eigene GitHub-Zugangsdaten des Agenten — **kein** Kanal von Herold |
 
-### 3.2.1 Channel-level invariants
+### 3.2.1 Invarianten auf Kanalebene
 
-The following hold for NB-02, NB-03, and NB-04 alike, regardless of which use case opens the channel:
+Für NB-02, NB-03 und NB-04 gilt gleichermaßen — unabhängig davon, welcher Anwendungsfall den Kanal öffnet:
 
-- **Synchronous and blocking** per [NFR-12a-01](../spec/N1-nichtfunktional.md#12a-speed-and-latency-requirements). The pipeline waits on every response.
-- **Status does not advance on failure.** A failed call leaves `voice_notes.status` untouched and populates `error_message`; the operator retries explicitly. Strategy: [N2.5](../spec/N2-querschnittskonzepte.md#n25-failure-handling).
-- **Server-only credentials.** Every outbound call carries a host-supplied secret retrieved from server environment, never round-tripped through the browser. Strategy: [N2.8](../spec/N2-querschnittskonzepte.md#n28-secret-handling).
-- **Redacted in logs.** No log entry leaving the application carries an API key, PAT, session value, the operator's TOTP secret, or operator-derived content. Strategy: [N2.6](../spec/N2-querschnittskonzepte.md#n26-logging).
-- **Provider portability.** Transcription (NB-02) and generation (NB-03) are each isolated behind one integration seam, so replacing the provider is a local change. Driven by [NFR-14c-01](../spec/N1-nichtfunktional.md#14c-adaptability-requirements) and quality goal [QG-04](A01-introduction-and-goals.md#12-quality-goals).
+- **Synchron und blockierend** gemäß [NFR-12a-01](../spec/N1-nichtfunktional.md#12a-anforderungen-an-geschwindigkeit-und-latenz). Die Pipeline wartet auf jede Antwort.
+- **Kein Statuswechsel bei Fehlern.** Ein fehlgeschlagener Aufruf lässt `voice_notes.status` unverändert und befüllt `error_message`; der Anwender wiederholt den Schritt ausdrücklich. Strategie: [N2.5](../spec/N2-querschnittskonzepte.md#n25-fehlerbehandlung).
+- **Zugangsdaten nur auf dem Server.** Jeder ausgehende Aufruf trägt ein vom Host bereitgestelltes Geheimnis aus der Serverumgebung, das nie über den Browser läuft. Strategie: [N2.8](../spec/N2-querschnittskonzepte.md#n28-umgang-mit-geheimnissen).
+- **Geschwärzt in Logs.** Kein Log-Eintrag, der die Anwendung verlässt, enthält einen API-Schlüssel, ein PAT, einen Session-Wert, das TOTP-Geheimnis des Anwenders oder vom Anwender stammende Inhalte. Strategie: [N2.6](../spec/N2-querschnittskonzepte.md#n26-logging).
+- **Anbieterportabilität.** Transkription (NB-02) und Generierung (NB-03) sind jeweils hinter einer eigenen Integrations-Nahtstelle isoliert, sodass ein Anbieterwechsel eine lokale Änderung bleibt. Getrieben durch [NFR-14c-01](../spec/N1-nichtfunktional.md#14c-anforderungen-an-die-anpassbarkeit) und das Qualitätsziel [QG-04](A01-einfuehrung-und-ziele.md#12-qualitätsziele).
 
-Internal persistence (SQLite, audio file store) is deliberately left inside the Herold black box at this level. It is detailed in [chapter 7 — Deployment View](A07-deployment-view.md) and informs the data lifecycle covered in [chapter 8 — Cross-cutting Concepts](A08-cross-cutting-concepts.md).
+Die interne Persistenz (SQLite, Audio-Dateiablage) bleibt auf dieser Ebene bewusst innerhalb der Blackbox Herold. Sie wird in [Kapitel 7 — Verteilungssicht](A07-verteilungssicht.md) beschrieben und prägt den Datenlebenszyklus, den [Kapitel 8 — Querschnittliche Konzepte](A08-querschnittliche-konzepte.md) behandelt.

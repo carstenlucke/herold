@@ -4,16 +4,16 @@ skinparam defaultTextAlignment center
 skinparam ranksep 50
 skinparam nodesep 30
 
-title Building Block View — decomposition overview (refinement levels 0 → 3)
+title Bausteinsicht — Zerlegungsübersicht (Verfeinerungsebenen 0 → 3)
 
 ' ---------- Level 0: context (blackbox Herold) ----------
-rectangle "Level 0 — system context (chapter 3)" as L0 {
-  actor "Operator\n(NB-01)" as op
+rectangle "Ebene 0 — Systemkontext (Kapitel 3)" as L0 {
+  actor "Anwender\n(NB-01)" as op
   folder "Herold" as sys0 #DDDDDD
   folder "OpenAI\nTranscription API\n(NB-02)" as nb02
   folder "OpenAI\nChat Completion API\n(NB-03)" as nb03
   folder "GitHub\nIssues API\n(NB-04)" as nb04
-  folder "Local AI agents\n(NB-05)" as nb05
+  folder "Lokale KI-Agenten\n(NB-05)" as nb05
 
   op <-r-> sys0
   sys0 --> nb02
@@ -26,13 +26,13 @@ rectangle "Level 0 — system context (chapter 3)" as L0 {
 }
 
 ' ---------- Level 1: whitebox Herold ----------
-package "Level 1 — Herold (whitebox, § 5.1)" as L1 {
-  folder "UI Shell" as ui1 #DDDDDD
-  folder "Web Edge" as edge1 #DDDDDD
-  folder "Domain\nServices" as dom1 #DDDDDD
-  folder "Integration\nAdapters" as ad1 #DDDDDD
-  folder "Persistence" as per1 #DDDDDD
-  folder "Log\nRedaction" as log1 #DDDDDD
+package "Ebene 1 — Herold (Whitebox, § 5.1)" as L1 {
+  folder "Browser-\nOberfläche" as ui1 #DDDDDD
+  folder "Web-Schicht" as edge1 #DDDDDD
+  folder "Fachdienste" as dom1 #DDDDDD
+  folder "Integrations-\nadapter" as ad1 #DDDDDD
+  folder "Persistenz" as per1 #DDDDDD
+  folder "Log-\nSchwärzung" as log1 #DDDDDD
 
   ui1 -r-> edge1
   edge1 -r-> dom1
@@ -43,10 +43,10 @@ package "Level 1 — Herold (whitebox, § 5.1)" as L1 {
   per1 -[hidden]r-> log1
 }
 
-sys0 -[dashed]d-> L1 : refined
+sys0 -[dashed]d-> L1 : verfeinert
 
 ' ---------- Level 2: one whitebox per opened level-1 blackbox ----------
-package "Level 2 — UI Shell\n(whitebox, § 5.2.1)" as L2ui {
+package "Ebene 2 — Browser-Oberfläche\n(Whitebox, § 5.2.1)" as L2ui {
   folder "app.ts" as f_app #DDDDDD
   folder "Layouts (×1)" as f_layout #DDDDDD
   folder "Pages (×10)" as f_pages #DDDDDD
@@ -61,7 +61,7 @@ package "Level 2 — UI Shell\n(whitebox, § 5.2.1)" as L2ui {
   f_compo -[hidden]d-> f_types
 }
 
-package "Level 2 — Web Edge\n(whitebox, § 5.2.2)" as L2edge {
+package "Ebene 2 — Web-Schicht\n(Whitebox, § 5.2.2)" as L2edge {
   folder "routes/web.php" as f_routes #DDDDDD
   folder "Controllers (×4)" as f_ctrl #DDDDDD
   folder "Requests (×1)" as f_req #DDDDDD
@@ -72,7 +72,7 @@ package "Level 2 — Web Edge\n(whitebox, § 5.2.2)" as L2edge {
   f_req -[hidden]d-> f_mw
 }
 
-package "Level 2 — Domain Services\n(whitebox, § 5.2.3)" as L2dom {
+package "Ebene 2 — Fachdienste\n(Whitebox, § 5.2.3)" as L2dom {
   folder "PreprocessingService" as f_prep #DDDDDD
   folder "IssueContentSanitizer" as f_sani #DDDDDD
   folder "MessageTypeRegistry" as f_reg #DDDDDD
@@ -83,7 +83,7 @@ package "Level 2 — Domain Services\n(whitebox, § 5.2.3)" as L2dom {
   f_reg -[hidden]d-> f_totp
 }
 
-package "Level 2 — Integration Adapters\n(whitebox, § 5.2.4)" as L2ad {
+package "Ebene 2 — Integrationsadapter\n(Whitebox, § 5.2.4)" as L2ad {
   folder "AIService" as f_ai #DDDDDD
   folder "GitHubService" as f_gh #DDDDDD
 
@@ -100,16 +100,16 @@ per1 -[hidden]d-> L2edge
 log1 -[hidden]d-> L2dom
 log1 -[hidden]d-> L2ad
 
-ui1 -[dashed]d-> L2ui : refined
-edge1 -[dashed]d-> L2edge : refined
-dom1 -[dashed]d-> L2dom : refined
-ad1 -[dashed]d-> L2ad : refined
+ui1 -[dashed]d-> L2ui : verfeinert
+edge1 -[dashed]d-> L2edge : verfeinert
+dom1 -[dashed]d-> L2dom : verfeinert
+ad1 -[dashed]d-> L2ad : verfeinert
 
 ' ---------- Level 3: the AI seams ----------
-package "Level 3 — AIService\n(whitebox, § 5.3.1)" as L3 {
-  folder "Transcription seam\ntranscribe()" as f_tseam #DDDDDD
-  folder "Generation seam\nchat()" as f_gseam #DDDDDD
-  folder "Shared plumbing" as f_shared #DDDDDD
+package "Ebene 3 — AIService\n(Whitebox, § 5.3.1)" as L3 {
+  folder "Nahtstelle Transkription\ntranscribe()" as f_tseam #DDDDDD
+  folder "Nahtstelle Generierung\nchat()" as f_gseam #DDDDDD
+  folder "Gemeinsame Infrastruktur" as f_shared #DDDDDD
 
   f_tseam -[hidden]r-> f_gseam
   f_tseam -[dashed]d-> f_shared
@@ -117,6 +117,6 @@ package "Level 3 — AIService\n(whitebox, § 5.3.1)" as L3 {
 }
 
 f_gh -[hidden]d-> L3
-f_ai -[dashed]d-> L3 : refined
+f_ai -[dashed]d-> L3 : verfeinert
 
 @enduml

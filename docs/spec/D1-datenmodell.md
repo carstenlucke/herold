@@ -1,141 +1,141 @@
-# D1 — Data Model
+# D1 — Datenmodell
 
-> **Status: draft.** Block boundaries follow the Siedersleben building plan; details may shift as F2/F3 settle.
+> **Status: Entwurf.** Die Bausteingrenzen folgen dem Bauplan nach Siedersleben; Details können sich noch verschieben, während sich F2/F3 festigen.
 
-D1 captures the *information* Herold orchestrates, irrespective of where that information physically lives. The model spans two data stores:
+D1 erfasst die *Information*, die Herold orchestriert — unabhängig davon, wo diese Information physisch liegt. Das Modell umfasst zwei Datenbestände:
 
-- **Herold data** — information held inside Herold. Most of it lives in the local database; audio recordings live in the local file store and are referenced by `VoiceNote.audioPath`; the `RecoveryToken` lives as a single transient artefact in the local file store and is the only entity placed by the operator out-of-band.
-- **Ticket data** — information owned by a neighbouring system (GitHub Issues) that Herold writes to and references back.
+- **Herold-Daten** — Information, die Herold selbst hält. Der größte Teil liegt in der lokalen Datenbank; Audioaufnahmen liegen in der lokalen Dateiablage und werden über `VoiceNote.audioPath` referenziert; das `RecoveryToken` liegt als einzelnes, flüchtiges Artefakt in der lokalen Dateiablage und ist die einzige Entität, die der Anwender Out-of-Band ablegt.
+- **Ticket-Daten** — Information, die einem Nachbarsystem (GitHub Issues) gehört, in die Herold schreibt und auf die Herold zurückverweist.
 
-Configuration parameters supplied by the host operator out-of-band (per-type prompt and extra-field shape, GitHub credentials and target repository, OpenAI model identifiers) are **not** modelled as D1 entities. They are spec-level constants of the running system, inspected via UC-12.
+Konfigurationsparameter, die der Host-Betreiber Out-of-Band bereitstellt (Prompt und Zusatzfeld-Struktur je Typ, GitHub-Zugangsdaten und Ziel-Repository, OpenAI-Modellkennungen), sind **nicht** als D1-Entitäten modelliert. Sie sind Konstanten des laufenden Systems auf Spezifikationsebene und werden über UC-12 eingesehen.
 
-The diagram and tables below show **entity types only**. Non-trivial domain data types referenced as attribute types — e.g., `Identifier`, `OpaqueSecret`, `NoteStatusDT`, `IssueStateDT`, `MessageTypeDT`, `TypeSpecificData` — are catalogued in [D2](D2-datentypen.md). Trivial types (`Text`, `Integer`, `Boolean`, `Date`, `Email`, `URL`, `Timestamp`, `Markdown`) are used at face value and not separately defined. Storage decisions and the physical schema live in the architecture layer — see [A08 § 8.1, Domain model and persistence](../arch/A08-cross-cutting-concepts.md#81-domain-model-and-persistence) — and in code, not here.
+Das Diagramm und die Tabellen unten zeigen **ausschließlich Entitätstypen**. Nichttriviale fachliche Datentypen, die als Attributtypen referenziert werden — z. B. `Identifier`, `OpaqueSecret`, `NoteStatusDT`, `IssueStateDT`, `MessageTypeDT`, `TypeSpecificData` — sind in [D2](D2-datentypen.md) katalogisiert. Triviale Typen (`Text`, `Integer`, `Boolean`, `Date`, `Email`, `URL`, `Timestamp`, `Markdown`) werden in ihrer üblichen Bedeutung verwendet und nicht gesondert definiert. Speicherentscheidungen und das physische Schema gehören in die Architekturebene — siehe [A08 § 8.1, Domänenmodell und Persistenz](../arch/A08-querschnittliche-konzepte.md#81-domänenmodell-und-persistenz) — und in den Code, nicht hierher.
 
-![D1 Information Model](diagrams-png/d1-information-model.png)
+![D1 Informationsmodell](diagrams-png/d1-information-model.png)
 
 ---
 
-## D1.1 Herold data
+## D1.1 Herold-Daten
 
-Information Herold itself owns and persists.
+Information, die Herold selbst besitzt und persistiert.
 
 ### VoiceNote
 
-The central entity. One instance per captured voice note from recording through dispatch.
+Die zentrale Entität. Eine Instanz je aufgenommener Sprachnotiz, von der Aufnahme bis zum Versand.
 
-| Attribute | Type | Notes |
+| Attribut | Typ | Anmerkungen |
 |-----------|------|-------|
-| `id` | Identifier | Stable, time-sortable. |
-| `type` | MessageTypeDT | The bound message type. See [D2.4](D2-datentypen.md#d24-messagetypedt). |
-| `status` | NoteStatusDT | See [D2.5](D2-datentypen.md#d25-notestatusdt). |
-| `audioPath` | Text [0..1] | Locator into the local audio store. Set on capture; removed together with the note by UC-11. Subject to [NFR-15a-03](N1-nichtfunktional.md) *Audio Upload Validation*. |
-| `transcript` | Text [0..1] | Set after [S1.3](S1-nachbarsysteme.md#s13-nb-02--openai-whisper-api) returns. Length-bounded per [N2.3](N2-querschnittskonzepte.md#n23-validation). |
-| `processedTitle` | Text [0..1] | Set after [S1.4](S1-nachbarsysteme.md#s14-nb-03--openai-chat-completion-api) returns; editable in [UC-07](F2-anwendungsfaelle.md#uc-07--edit-generated-content). Length-bounded per [N2.3](N2-querschnittskonzepte.md#n23-validation). |
-| `processedBody` | Markdown [0..1] | Set after [S1.4](S1-nachbarsysteme.md#s14-nb-03--openai-chat-completion-api) returns; editable in [UC-07](F2-anwendungsfaelle.md#uc-07--edit-generated-content); sanitised per [NFR-15b-04](N1-nichtfunktional.md); length-bounded per [N2.3](N2-querschnittskonzepte.md#n23-validation). |
-| `metadata` | TypeSpecificData [0..1] | Per-`MessageTypeDT` named-slot record. Slot inventory and slot types are declared at spec level — see [D2.7](D2-datentypen.md#d27-typespecificdata). Validated at [UC-05](F2-anwendungsfaelle.md#uc-05--capture-voice-note) and [UC-07](F2-anwendungsfaelle.md#uc-07--edit-generated-content) per [N2](N2-querschnittskonzepte.md) *Validation*. |
-| `githubIssueNumber` | Integer [0..1] | Refers to `GitHubIssue.number`. Repository-scoped. Populated together with `githubIssueUrl` when the note reaches `sent`. |
-| `githubIssueUrl` | URL [0..1] | Refers to `GitHubIssue.url`. Stable navigable URL of the dispatched issue. |
-| `errorMessage` | Text [0..1] | Last failure reason; cleared on successful retry. |
+| `id` | Identifier | Stabil, zeitlich sortierbar. |
+| `type` | MessageTypeDT | Der gebundene Nachrichtentyp. Siehe [D2.4](D2-datentypen.md#d24-messagetypedt). |
+| `status` | NoteStatusDT | Siehe [D2.5](D2-datentypen.md#d25-notestatusdt). |
+| `audioPath` | Text [0..1] | Verweis in die lokale Audioablage. Wird bei der Aufnahme gesetzt; wird zusammen mit der Notiz durch UC-11 entfernt. Unterliegt [NFR-15a-03](N1-nichtfunktional.md) *Validierung des Audio-Uploads*. |
+| `transcript` | Text [0..1] | Wird gesetzt, sobald [S1.3](S1-nachbarsysteme.md#s13-nb-02--openai-whisper-api) antwortet. Längenbegrenzt gemäß [N2.3](N2-querschnittskonzepte.md#n23-validierung). |
+| `processedTitle` | Text [0..1] | Wird gesetzt, sobald [S1.4](S1-nachbarsysteme.md#s14-nb-03--openai-chat-completion-api) antwortet; bearbeitbar in [UC-07](F2-anwendungsfaelle.md#uc-07--generierten-inhalt-bearbeiten). Längenbegrenzt gemäß [N2.3](N2-querschnittskonzepte.md#n23-validierung). |
+| `processedBody` | Markdown [0..1] | Wird gesetzt, sobald [S1.4](S1-nachbarsysteme.md#s14-nb-03--openai-chat-completion-api) antwortet; bearbeitbar in [UC-07](F2-anwendungsfaelle.md#uc-07--generierten-inhalt-bearbeiten); bereinigt gemäß [NFR-15b-04](N1-nichtfunktional.md); längenbegrenzt gemäß [N2.3](N2-querschnittskonzepte.md#n23-validierung). |
+| `metadata` | TypeSpecificData [0..1] | Datensatz aus benannten Slots je `MessageTypeDT`. Slot-Bestand und Slot-Typen sind auf Spezifikationsebene festgelegt — siehe [D2.7](D2-datentypen.md#d27-typespecificdata). Validiert in [UC-05](F2-anwendungsfaelle.md#uc-05--sprachnotiz-aufnehmen) und [UC-07](F2-anwendungsfaelle.md#uc-07--generierten-inhalt-bearbeiten) gemäß [N2](N2-querschnittskonzepte.md) *Validierung*. |
+| `githubIssueNumber` | Integer [0..1] | Verweist auf `GitHubIssue.number`. Je Repository eindeutig. Wird zusammen mit `githubIssueUrl` befüllt, wenn die Notiz `sent` erreicht. |
+| `githubIssueUrl` | URL [0..1] | Verweist auf `GitHubIssue.url`. Stabile, aufrufbare URL des versendeten Issues. |
+| `errorMessage` | Text [0..1] | Letzte Fehlerursache; wird bei erfolgreicher Wiederholung geleert. |
 | `createdAt` | Timestamp | |
 | `updatedAt` | Timestamp | |
 
-**Associations:**
-- `..> GitHubIssue` — `githubIssueNumber` (→ `number`) and `githubIssueUrl` (→ `url`) reference an issue at GitHub once the note has been dispatched.
+**Assoziationen:**
+- `..> GitHubIssue` — `githubIssueNumber` (→ `number`) und `githubIssueUrl` (→ `url`) verweisen auf ein Issue bei GitHub, sobald die Notiz versendet wurde.
 
-**Status invariants.** Allowed status values and their reachable transitions are defined in [D2.5](D2-datentypen.md#d25-notestatusdt) *NoteStatusDT*. The status is advanced only on successful completion of the corresponding [UC-05](F2-anwendungsfaelle.md#uc-05--capture-voice-note) / [UC-06](F2-anwendungsfaelle.md#uc-06--process-voice-note) / [UC-08](F2-anwendungsfaelle.md#uc-08--dispatch-voice-note) action; failures populate `errorMessage` and leave the status unchanged.
+**Statusinvarianten.** Zulässige Statuswerte und ihre erreichbaren Übergänge sind in [D2.5](D2-datentypen.md#d25-notestatusdt) *NoteStatusDT* definiert. Der Status wird nur bei erfolgreichem Abschluss der zugehörigen Aktion aus [UC-05](F2-anwendungsfaelle.md#uc-05--sprachnotiz-aufnehmen) / [UC-06](F2-anwendungsfaelle.md#uc-06--sprachnotiz-verarbeiten) / [UC-08](F2-anwendungsfaelle.md#uc-08--sprachnotiz-versenden) weitergeschaltet; Fehler befüllen `errorMessage` und lassen den Status unverändert.
 
-**Audio document invariants.**
+**Invarianten des Audiodokuments.**
 
-- `audioPath` is set on capture ([UC-05](F2-anwendungsfaelle.md#uc-05--capture-voice-note)) and bound to the note for its entire lifetime; the audio can be played back for that whole lifetime ([UC-10](F2-anwendungsfaelle.md#uc-10--view-a-voice-note)).
-- There is no scheduled pruning, no retention timer, and no `processed`-triggered cleanup. Format and size constraints at the upload boundary are governed by [NFR-15a-03](N1-nichtfunktional.md) *Audio Upload Validation*.
-- The audio is removed together with the note by [UC-11](F2-anwendungsfaelle.md#uc-11--delete-a-voice-note) as one all-or-nothing step: either both are gone or neither is. Removal is irreversible.
-- The audio never exists without its owning `VoiceNote`, and a `VoiceNote` without its audio document is never observable.
+- `audioPath` wird bei der Aufnahme ([UC-05](F2-anwendungsfaelle.md#uc-05--sprachnotiz-aufnehmen)) gesetzt und bleibt für die gesamte Lebensdauer an die Notiz gebunden; die Aufnahme lässt sich während dieser gesamten Lebensdauer abspielen ([UC-10](F2-anwendungsfaelle.md#uc-10--sprachnotiz-ansehen)).
+- Es gibt kein zeitgesteuertes Aufräumen, keine Aufbewahrungsfrist und kein durch `processed` ausgelöstes Löschen. Format- und Größenbeschränkungen an der Upload-Grenze regelt [NFR-15a-03](N1-nichtfunktional.md) *Validierung des Audio-Uploads*.
+- Die Aufnahme wird zusammen mit der Notiz durch [UC-11](F2-anwendungsfaelle.md#uc-11--sprachnotiz-löschen) in einem einzigen Alles-oder-nichts-Schritt entfernt: Entweder sind beide weg oder keines von beiden. Das Entfernen ist unumkehrbar.
+- Die Aufnahme existiert nie ohne ihre zugehörige `VoiceNote`, und eine `VoiceNote` ohne ihr Audiodokument ist nie beobachtbar.
 
-![D1 Audio document — lifecycle](diagrams-png/d1-audio-lifecycle-states.png)
+![D1 Audiodokument — Lebenszyklus](diagrams-png/d1-audio-lifecycle-states.png)
 
 ### Operator
 
-The single human user. Per [CON-3a-04](P1-constraints.md) *Single-User System* there is at most one operator instance.
+Der einzige menschliche Benutzer. Gemäß [CON-3a-04](P1-randbedingungen.md) *Einzelbenutzersystem* gibt es höchstens eine Anwender-Instanz.
 
-Authentication ([NFR-15a-01](N1-nichtfunktional.md) *Two-Factor Browser Authentication*) is **API key + TOTP**. The first factor is the API key whose hash is held in `apiKeyHash`; the second factor is the TOTP whose shared secret is held in `totpSecret`.
+Die Authentifizierung ([NFR-15a-01](N1-nichtfunktional.md) *Zwei-Faktor-Authentifizierung im Browser*) erfolgt über **API-Schlüssel + TOTP**. Der erste Faktor ist der API-Schlüssel, dessen Hash in `apiKeyHash` gehalten wird; der zweite Faktor ist das TOTP, dessen gemeinsames Geheimnis in `totpSecret` gehalten wird.
 
-| Attribute | Type | Notes |
+| Attribut | Typ | Anmerkungen |
 |-----------|------|-------|
 | `id` | Identifier | |
 | `name` | Text | |
 | `email` | Email | |
-| `apiKeyHash` | OpaqueSecret [0..1] | First-factor verifier. The operator presents the raw API key at sign-in (UC-01); the system compares its hash in constant time per [D2.6](D2-datentypen.md#d26-opaquesecret). Initially populated from the host configuration on first install; rotated by UC-03. |
-| `totpSecret` | OpaqueSecret [0..1] | Second-factor shared secret. Bound provisionally in UC-02 step 1 and confirmed in step 5; cleared by UC-03. |
-| `totpConfirmedAt` | Timestamp [0..1] | Marks UC-02 completion. While unset, UC-01 cannot succeed. |
-| `totpLastAcceptedStep` | Integer [0..1] | Time step of the last accepted second-factor code (UC-01 step 5, UC-02 step 5). A code whose time step is at or below this value is rejected, so every code completes at most one sign-in ([NFR-15a-01](N1-nichtfunktional.md)). Only ever increases; UC-03 leaves it in place, because time steps grow monotonically and the value stays valid for a re-enrolled secret. |
+| `apiKeyHash` | OpaqueSecret [0..1] | Prüfwert für den ersten Faktor. Der Anwender legt bei der Anmeldung (UC-01) den API-Schlüssel im Klartext vor; das System vergleicht dessen Hash in konstanter Zeit gemäß [D2.6](D2-datentypen.md#d26-opaquesecret). Wird bei der Erstinstallation aus der Host-Konfiguration befüllt; durch UC-03 erneuert. |
+| `totpSecret` | OpaqueSecret [0..1] | Gemeinsames Geheimnis des zweiten Faktors. Wird in UC-02 Schritt 1 vorläufig gebunden und in Schritt 5 bestätigt; durch UC-03 geleert. |
+| `totpConfirmedAt` | Timestamp [0..1] | Markiert den Abschluss von UC-02. Solange nicht gesetzt, kann UC-01 nicht erfolgreich abschließen. |
+| `totpLastAcceptedStep` | Integer [0..1] | Zeitschritt des zuletzt akzeptierten Codes für den zweiten Faktor (UC-01 Schritt 5, UC-02 Schritt 5). Ein Code, dessen Zeitschritt kleiner oder gleich diesem Wert ist, wird abgewiesen; so schließt jeder Code höchstens eine Anmeldung ab ([NFR-15a-01](N1-nichtfunktional.md)). Der Wert steigt nur; UC-03 lässt ihn unverändert, weil Zeitschritte monoton wachsen und der Wert auch für ein neu eingerichtetes Geheimnis gültig bleibt. |
 
 ### RecoveryToken
 
-A single transient artefact in the local file store, placed by the operator out-of-band when locked out (UC-03 precondition). Modelled as its own entity because, unlike all other Herold-data entities, it is *operator-placed* rather than system-created and lives in the file store rather than the database.
+Ein einzelnes, flüchtiges Artefakt in der lokalen Dateiablage, das der Anwender Out-of-Band ablegt, wenn er ausgesperrt ist (Vorbedingung von UC-03). Es ist als eigene Entität modelliert, weil es — anders als alle übrigen Entitäten der Herold-Daten — *vom Anwender abgelegt* statt vom System erzeugt wird und in der Dateiablage statt in der Datenbank liegt.
 
-| Attribute | Type | Notes |
+| Attribut | Typ | Anmerkungen |
 |-----------|------|-------|
-| `token` | OpaqueSecret | Operator-chosen secret string; the entire artefact's content. Verified in constant time on redemption per [D2.6](D2-datentypen.md#d26-opaquesecret). |
-| `placedAt` | Timestamp | Time the artefact was created in the file store; basis for the time-to-live enforced by [NFR-15a-04](N1-nichtfunktional.md) *Recovery Token Expiry*. |
+| `token` | OpaqueSecret | Vom Anwender gewählte geheime Zeichenkette; der gesamte Inhalt des Artefakts. Wird bei der Einlösung in konstanter Zeit gemäß [D2.6](D2-datentypen.md#d26-opaquesecret) geprüft. |
+| `placedAt` | Timestamp | Zeitpunkt, zu dem das Artefakt in der Dateiablage angelegt wurde; Grundlage für die Gültigkeitsdauer, die [NFR-15a-04](N1-nichtfunktional.md) *Ablauf des Wiederherstellungs-Tokens* durchsetzt. |
 
-**Multiplicity.** At most one `RecoveryToken` exists at any time. Subsequent placements overwrite the previous one.
+**Multiplizität.** Es existiert zu jedem Zeitpunkt höchstens ein `RecoveryToken`. Spätere Ablagen überschreiben das vorherige.
 
-**Lifetime.**
-- Created by the operator out-of-band (direct write access to the host file store).
-- Expires 60 minutes after `placedAt` per [NFR-15a-04](N1-nichtfunktional.md).
-- Deleted by the system on successful redemption in UC-03 step 4.
-- A missing token, an expired token, and a token whose secret does not match the entered string all surface to the operator as the same generic rejection per [NFR-15a-04](N1-nichtfunktional.md).
+**Lebensdauer.**
+- Wird vom Anwender Out-of-Band angelegt (direkter Schreibzugriff auf die Dateiablage des Hosts).
+- Läuft gemäß [NFR-15a-04](N1-nichtfunktional.md) 60 Minuten nach `placedAt` ab.
+- Wird vom System bei erfolgreicher Einlösung in UC-03 Schritt 4 gelöscht.
+- Ein fehlendes Token, ein abgelaufenes Token und ein Token, dessen Geheimnis nicht mit der eingegebenen Zeichenkette übereinstimmt, erscheinen dem Anwender gemäß [NFR-15a-04](N1-nichtfunktional.md) alle als dieselbe generische Abweisung.
 
-**Redemption side effects (UC-03):** Deleting the `RecoveryToken` triggers, in one step, (a) clearing `Operator.totpSecret` and `Operator.totpConfirmedAt`, (b) generating a fresh API key, persisting its hash into `Operator.apiKeyHash`, and surfacing the raw new API key to the operator exactly once.
+**Nebenwirkungen der Einlösung (UC-03):** Das Löschen des `RecoveryToken` löst in einem Schritt aus: (a) Leeren von `Operator.totpSecret` und `Operator.totpConfirmedAt`, (b) Erzeugen eines neuen API-Schlüssels, Persistieren seines Hashes in `Operator.apiKeyHash` und genau einmalige Anzeige des neuen API-Schlüssels im Klartext für den Anwender.
 
 ---
 
-## D1.2 Ticket data
+## D1.2 Ticket-Daten
 
-Information owned by a neighbouring system. Herold *writes* it on dispatch and *navigates back* via the persisted reference, but does not maintain its lifecycle (cf. P1 non-goal [NG-03](P1-ziele-rahmenbedingungen.md) *Local ticket lifecycle*).
+Information, die einem Nachbarsystem gehört. Herold *schreibt* sie beim Versand und *navigiert* über die persistierte Referenz *zurück*, pflegt aber nicht ihren Lebenszyklus (vgl. P1-Nicht-Ziel [NG-03](P1-ziele-rahmenbedingungen.md) *Lokaler Ticket-Lebenszyklus*).
 
 ### GitHubIssue
 
-| Attribute | Type | Notes |
+| Attribut | Typ | Anmerkungen |
 |-----------|------|-------|
-| `number` | Integer | Per repository. |
+| `number` | Integer | Je Repository. |
 | `url` | URL | |
-| `title` | Text | Composed in UC-08 from `VoiceNote.processedTitle`. |
-| `body` | Markdown | Composed in UC-08 from `VoiceNote.processedBody` (sanitised). |
-| `labels` | Set<Text> | Includes a per-`MessageTypeDT` label declared by host configuration. |
-| `state` | IssueStateDT | See [D2.3](D2-datentypen.md#d23-issuestatedt). Read-only from Herold's perspective. |
+| `title` | Text | Wird in UC-08 aus `VoiceNote.processedTitle` zusammengesetzt. |
+| `body` | Markdown | Wird in UC-08 aus `VoiceNote.processedBody` (bereinigt) zusammengesetzt. |
+| `labels` | Set<Text> | Enthält ein Label je `MessageTypeDT`, das die Host-Konfiguration festlegt. |
+| `state` | IssueStateDT | Siehe [D2.3](D2-datentypen.md#d23-issuestatedt). Aus Sicht von Herold nur lesbar. |
 
 ### GitHubRepository
 
-| Attribute | Type | Notes |
+| Attribut | Typ | Anmerkungen |
 |-----------|------|-------|
 | `owner` | Text | |
 | `name` | Text | |
 
-The repository is fixed at the host level by configuration. Issues live within their repository.
+Das Repository ist auf Host-Ebene per Konfiguration festgelegt. Issues liegen innerhalb ihres Repositorys.
 
 ---
 
-## D1.3 Out of Scope for D1
+## D1.3 Außerhalb des Umfangs von D1
 
-- **Physical schema** — table layouts, column types, indexes, migrations: architecture concern documented in [A08 § 8.1, Domain model and persistence](../arch/A08-cross-cutting-concepts.md#81-domain-model-and-persistence), not D1.
-- **Session and framework-internal storage** — sessions, jobs queue, cache: not domain information.
-- **Host configuration** — per-type prompt and extra-field shape, GitHub credentials and target repository, OpenAI model identifiers: spec-level constants of the running system, not D1 entities. Inspected via UC-12.
-- **Transient API payloads** to OpenAI — request/response are transformations, not entities; their *outputs* enter `VoiceNote` (transcript, processed content) and that is where they are modelled.
-- **GitHub-side state changes after dispatch** — comments, label changes, closure, deletion: outside Herold's scope ([NG-03](P1-ziele-rahmenbedingungen.md)).
+- **Physisches Schema** — Tabellenaufbau, Spaltentypen, Indizes, Migrationen: Architekturthema, dokumentiert in [A08 § 8.1, Domänenmodell und Persistenz](../arch/A08-querschnittliche-konzepte.md#81-domänenmodell-und-persistenz), nicht in D1.
+- **Session- und frameworkinterne Speicherung** — Sessions, Job-Queue, Cache: keine fachliche Information.
+- **Host-Konfiguration** — Prompt und Zusatzfeld-Struktur je Typ, GitHub-Zugangsdaten und Ziel-Repository, OpenAI-Modellkennungen: Konstanten des laufenden Systems auf Spezifikationsebene, keine D1-Entitäten. Einsehbar über UC-12.
+- **Flüchtige API-Nutzdaten** an OpenAI — Anfrage und Antwort sind Transformationen, keine Entitäten; ihre *Ergebnisse* gehen in `VoiceNote` ein (Transkript, verarbeiteter Inhalt) und sind dort modelliert.
+- **Zustandsänderungen auf GitHub-Seite nach dem Versand** — Kommentare, Label-Änderungen, Schließen, Löschen: außerhalb des Umfangs von Herold ([NG-03](P1-ziele-rahmenbedingungen.md)).
 
 ---
 
-## D1.4 Cross-references
+## D1.4 Querverweise
 
-| Block | Relevance to D1 |
+| Baustein | Bedeutung für D1 |
 |-------|-----------------|
-| [F1](F1-geschaeftsprozesse.md) | Activities A3, A6, A7, A8 write to `VoiceNote`; A8 populates `githubIssueNumber` / `githubIssueUrl` and creates the `GitHubIssue`. |
-| [F2](F2-anwendungsfaelle.md) | Every UC reads or writes one or more entities here. UC-11 is the only deleter. |
-| [F3](F3-anwendungsfunktionen.md) | [AF-03](F3-anwendungsfunktionen.md#af-03--markdown-sanitisation) sanitises `processedBody` before persistence and before dispatch. |
-| [S1](S1-nachbarsysteme.md) | [S1.3](S1-nachbarsysteme.md#s13-nb-02--openai-whisper-api) populates `transcript`; [S1.4](S1-nachbarsysteme.md#s14-nb-03--openai-chat-completion-api) populates `processedTitle` / `processedBody` / `metadata`; [S1.5](S1-nachbarsysteme.md#s15-nb-04--github-issues-api) populates `githubIssueNumber` / `githubIssueUrl`. |
-| [N2](N2-querschnittskonzepte.md) | [N2.2](N2-querschnittskonzepte.md#n22-type-driven-configuration) governs the message-type bindings consumed by `VoiceNote`; [N2.3](N2-querschnittskonzepte.md#n23-validation) governs how `metadata` is checked at the boundaries that write it; [N2.4](N2-querschnittskonzepte.md#n24-authentication-and-session) and [N2.8](N2-querschnittskonzepte.md#n28-secret-handling) govern `Operator` and `RecoveryToken`; [N2.5](N2-querschnittskonzepte.md#n25-failure-handling) governs `errorMessage`; [N2.7](N2-querschnittskonzepte.md#n27-content-sanitisation) governs `processedBody`. |
-| [N1](N1-nichtfunktional.md) | Two-factor authentication scheme on `Operator` ([NFR-15a-01](N1-nichtfunktional.md)); audio size limits ([NFR-15a-03](N1-nichtfunktional.md)); content sanitisation for `processedBody` and the dispatched body ([NFR-15b-04](N1-nichtfunktional.md)); time-to-live for `RecoveryToken` ([NFR-15a-04](N1-nichtfunktional.md)). |
-| [P1](P1-constraints.md) | [CON-3a-04](P1-constraints.md) *Single-User System* limits `Operator` to one instance; [NG-03](P1-ziele-rahmenbedingungen.md) excludes GitHub-side lifecycle from this model. |
-| [P2](P2-architekturueberblick.md) | Identifies the storage realms (local DB, audio store, GitHub) the two D1 data stores correspond to. |
-| [E2](E2-glossar.md) | Definitions for *message type*, *fine-grained PAT*, *voice note*. |
+| [F1](F1-geschaeftsprozesse.md) | Die Aktivitäten A3, A6, A7, A8 schreiben in `VoiceNote`; A8 befüllt `githubIssueNumber` / `githubIssueUrl` und legt das `GitHubIssue` an. |
+| [F2](F2-anwendungsfaelle.md) | Jeder Anwendungsfall liest oder schreibt eine oder mehrere der hier beschriebenen Entitäten. UC-11 ist der einzige, der löscht. |
+| [F3](F3-anwendungsfunktionen.md) | [AF-03](F3-anwendungsfunktionen.md#af-03--markdown-bereinigung) bereinigt `processedBody` vor der Persistierung und vor dem Versand. |
+| [S1](S1-nachbarsysteme.md) | [S1.3](S1-nachbarsysteme.md#s13-nb-02--openai-whisper-api) befüllt `transcript`; [S1.4](S1-nachbarsysteme.md#s14-nb-03--openai-chat-completion-api) befüllt `processedTitle` / `processedBody` / `metadata`; [S1.5](S1-nachbarsysteme.md#s15-nb-04--github-issues-api) befüllt `githubIssueNumber` / `githubIssueUrl`. |
+| [N2](N2-querschnittskonzepte.md) | [N2.2](N2-querschnittskonzepte.md#n22-typgesteuerte-konfiguration) regelt die Nachrichtentyp-Bindungen, die `VoiceNote` nutzt; [N2.3](N2-querschnittskonzepte.md#n23-validierung) regelt, wie `metadata` an den schreibenden Grenzen geprüft wird; [N2.4](N2-querschnittskonzepte.md#n24-authentifizierung-und-session) und [N2.8](N2-querschnittskonzepte.md#n28-umgang-mit-geheimnissen) regeln `Operator` und `RecoveryToken`; [N2.5](N2-querschnittskonzepte.md#n25-fehlerbehandlung) regelt `errorMessage`; [N2.7](N2-querschnittskonzepte.md#n27-inhaltsbereinigung) regelt `processedBody`. |
+| [N1](N1-nichtfunktional.md) | Zwei-Faktor-Authentifizierungsverfahren für `Operator` ([NFR-15a-01](N1-nichtfunktional.md)); Größengrenzen für Audio ([NFR-15a-03](N1-nichtfunktional.md)); Inhaltsbereinigung für `processedBody` und den versendeten Body ([NFR-15b-04](N1-nichtfunktional.md)); Gültigkeitsdauer des `RecoveryToken` ([NFR-15a-04](N1-nichtfunktional.md)). |
+| [P1](P1-randbedingungen.md) | [CON-3a-04](P1-randbedingungen.md) *Einzelbenutzersystem* beschränkt `Operator` auf eine Instanz; [NG-03](P1-ziele-rahmenbedingungen.md) schließt den Lebenszyklus auf GitHub-Seite aus diesem Modell aus. |
+| [P2](P2-architekturueberblick.md) | Benennt die Speicherbereiche (lokale Datenbank, Audioablage, GitHub), denen die beiden D1-Datenbestände entsprechen. |
+| [E2](E2-glossar.md) | Definitionen für *Nachrichtentyp*, *Fine-grained PAT*, *Sprachnotiz*. |

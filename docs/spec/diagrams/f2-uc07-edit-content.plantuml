@@ -8,18 +8,18 @@ skinparam SequenceParticipantBackgroundColor #F5F5F5
 skinparam SequenceReferenceBackgroundColor #F0E8FF
 skinparam SequenceGroupBodyBackgroundColor transparent
 
-title Herold — UC-07 Edit generated content (main scenario)
+title Herold — UC-07 Generierten Inhalt bearbeiten (Hauptszenario)
 
-actor    "Operator" as OP
+actor    "Anwender" as OP
 participant "Herold"  as SYS
 
-OP  ->  SYS : open note detail view //(UC-10)//
-SYS --> OP  : current title, body, extra fields
+OP  ->  SYS : Notizdetailansicht öffnen //(UC-10)//
+SYS --> OP  : aktueller Titel, Body, Zusatzfelder
 
-OP  ->  OP  : edit title, body, or extra fields
-OP  ->  SYS : save changes
-SYS ->  SYS : sanitise edited markdown //(AF-03)//\nrevalidate extra fields //(D2.7)//
-SYS ->  SYS : persist changes\n(status stays ""processed"")
-SYS --> OP  : confirmation
+OP  ->  OP  : Titel, Body oder Zusatzfelder bearbeiten
+OP  ->  SYS : Änderungen speichern
+SYS ->  SYS : bearbeitetes Markdown bereinigen //(AF-03)//\nZusatzfelder erneut validieren //(D2.7)//
+SYS ->  SYS : Änderungen persistieren\n(Status bleibt ""processed"")
+SYS --> OP  : Bestätigung
 
 @enduml

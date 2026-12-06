@@ -2,7 +2,7 @@
 
 Struktur einer Spezifikation nach dem Modell von **Johannes Siedersleben** (oft im Kontext der SD&M-Methodik verwendet). Die Spezifikation ist in funktionale Blöcke, Daten, Schnittstellen und übergreifende Aspekte unterteilt.
 
-**Quelle:** SIEDERSLEBEN, J. (ed.) 2003. *Softwaretechnik — Praxiswissen für Softwareingenieure.* München: Carl Hanser Verlag. Kapitel 4 „Bausteine der Spezifikation" (Krug & Siedersleben).
+**Quelle:** SIEDERSLEBEN, J. (Hrsg.) 2003. *Softwaretechnik — Praxiswissen für Softwareingenieure.* München: Carl Hanser Verlag. Kapitel 4 „Bausteine der Spezifikation" (Krug & Siedersleben).
 
 Hier ist die systematische Aufstellung der Bestandteile:
 
@@ -62,8 +62,8 @@ Bewertung der Relevanz jedes Bausteins für das Projekt Herold inklusive Quelle 
 
 | Baustein | Relevant | Quelle | Zieldatei |
 |----------|----------|--------|-----------|
-| **P1 – Ziele und Rahmenbedingungen** | Ja | ursprüngliche Projektspezifikation (Zielsetzung) | `P1-ziele-rahmenbedingungen.md` (+ Anhang `P1-constraints.md`) |
-| **P2 – Architekturüberblick** | Ja | `CLAUDE.md` (Architecture), `docs/arch/A09-architecture-decisions.md` | `P2-architekturueberblick.md` |
+| **P1 – Ziele und Rahmenbedingungen** | Ja | ursprüngliche Projektspezifikation (Zielsetzung) | `P1-ziele-rahmenbedingungen.md` (+ Anhang `P1-randbedingungen.md`) |
+| **P2 – Architekturüberblick** | Ja | `CLAUDE.md` (Architecture), `docs/arch/A09-architekturentscheidungen.md` | `P2-architekturueberblick.md` |
 
 ### 2. Abläufe und Funktionen
 
@@ -92,7 +92,7 @@ Bewertung der Relevanz jedes Bausteins für das Projekt Herold inklusive Quelle 
 
 | Baustein | Relevant | Quelle | Zieldatei |
 |----------|----------|--------|-----------|
-| **S1 – Nachbarsystem-Schnittstellen** | Ja | OpenAI (STT + Generation), GitHub Issues API | `S1-nachbarsysteme.md` |
+| **S1 – Nachbarsystem-Schnittstellen** | Ja | OpenAI (Spracherkennung + Generierung), GitHub Issues API | `S1-nachbarsysteme.md` |
 | **S2 – Datenmigration** | Nein — Greenfield, kein Altdatenbestand | — | im Wurzeldokument als „nicht anwendbar" markieren |
 | **S3 – Inbetriebnahme** | Ja | `FTP_DEPLOYMENT.md`, `CLAUDE.md` (Production Environment) | `S3-inbetriebnahme.md` |
 
@@ -101,7 +101,7 @@ Bewertung der Relevanz jedes Bausteins für das Projekt Herold inklusive Quelle 
 | Baustein | Relevant | Quelle | Zieldatei |
 |----------|----------|--------|-----------|
 | **N1 – Nichtfunktionale Anforderungen** | Ja | bestehend (umbenannt) | `N1-nichtfunktional.md` |
-| **N2 – Querschnittskonzepte** | Ja (Auth/2FA, Logging, Fehlerbehandlung, Sanitization, Secret-Handling) | Code, `config/`, `app/Http/Middleware/` | `N2-querschnittskonzepte.md` |
+| **N2 – Querschnittskonzepte** | Ja (Auth/2FA, Logging, Fehlerbehandlung, Inhaltsbereinigung, Umgang mit Geheimnissen) | Code, `config/`, `app/Http/Middleware/` | `N2-querschnittskonzepte.md` |
 
 ### 7. Ergänzende Bausteine
 
@@ -118,7 +118,7 @@ Bewertung der Relevanz jedes Bausteins für das Projekt Herold inklusive Quelle 
 docs/spec/
   README.md                       (Wurzeldokument, Orchestrator + E1 Leseanleitung)
   P1-ziele-rahmenbedingungen.md
-  P1-constraints.md               (Anhang zu P1, Volere Section 3)
+  P1-randbedingungen.md               (Anhang zu P1, Volere Section 3)
   P2-architekturueberblick.md
   F1-geschaeftsprozesse.md
   F2-anwendungsfaelle.md
@@ -142,5 +142,5 @@ docs/spec/
 ## Offene Entscheidungen
 
 1. **Umbenennung vorhandener Dateien** in das `Bx-…`-Schema (`DATA_MODEL.md`, `GLOSSARY.md`, `non-functional-requirements.md`, `constraints.md`) — oder belassen und nur aus dem Wurzeldokument verlinken?
-2. **Sprache der Bausteindokumente** — Deutsch (passt zu Siedersleben und zur ursprünglichen Projektspezifikation) oder Englisch (passt zu CLAUDE.md-Regel „Documentation in English")?
+2. **Sprache der Bausteindokumente** — Deutsch (passt zu Siedersleben und zur ursprünglichen Projektspezifikation) oder Englisch (passt zu CLAUDE.md-Regel „Documentation in English")? — *Entschieden: Deutsch; die gesamte Dokumentation unter `docs/` wurde im Dezember 2026 übersetzt (siehe NFR-16a-01).*
 3. **Bausteinauswahl** oben — Zustimmung, Streichungen oder Ergänzungen?

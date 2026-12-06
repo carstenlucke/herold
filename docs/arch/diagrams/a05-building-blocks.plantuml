@@ -9,39 +9,39 @@ UpdateElementStyle("person", $bgColor="#3B7A57", $fontColor="#FFFFFF", $borderCo
 
 HIDE_STEREOTYPE()
 
-title Building Block View — Level 1 (whitebox Herold, one deployable)
+title Bausteinsicht — Ebene 1 (Whitebox Herold, eine Deployment-Einheit)
 
-Person(operator, "Operator", "Browser on desktop or mobile")
+Person(operator, "Anwender", "Browser auf Desktop oder Mobilgerät")
 
-System_Boundary(herold, "Herold — Laravel monolith") {
-  Component(ui, "UI Shell", "Vue 3 + Inertia + Vuetify", "resources/js/ — entry point (app.ts), layout, pages, components, composables, shared types; runs in the operator's browser, served by the same deployable")
-  Component(edge, "Web Edge", "Laravel routing + HTTP layer", "routes/web.php, app/Http/ — controllers, form request validation, middleware, session auth gate, rate limits")
-  Component(domain, "Domain Services", "Plain PHP services", "app/Services/ — PreprocessingService, IssueContentSanitizer, MessageTypeRegistry, TotpService")
-  Component(adapters, "Integration Adapters", "Http facade, one seam per neighbour", "app/Services/ — AIService (transcribe, chat), GitHubService (createIssue)")
-  Component(persistence, "Persistence", "Eloquent on SQLite + file store", "app/Models/ (VoiceNote, User), app/Enums/NoteStatus, database/migrations/, storage/app/private/audio/")
-  Component(logging, "Log Redaction", "Monolog tap", "app/Logging/ — RedactSecrets installs SecretRedactionProcessor on every log channel")
+System_Boundary(herold, "Herold — Laravel-Monolith") {
+  Component(ui, "Browser-Oberfläche", "Vue 3 + Inertia + Vuetify", "resources/js/ — Einstiegspunkt (app.ts), Layout, Seiten, Komponenten, Composables, gemeinsame Typen; läuft im Browser des Anwenders, ausgeliefert von derselben Deployment-Einheit")
+  Component(edge, "Web-Schicht", "Laravel-Routing + HTTP-Schicht", "routes/web.php, app/Http/ — Controller, Validierung per Form Request, Middleware, Session-basierte Authentifizierungsschranke, Ratenbegrenzungen")
+  Component(domain, "Fachdienste", "Einfache PHP-Dienste", "app/Services/ — PreprocessingService, IssueContentSanitizer, MessageTypeRegistry, TotpService")
+  Component(adapters, "Integrationsadapter", "Http-Facade, eine Nahtstelle pro Nachbar", "app/Services/ — AIService (transcribe, chat), GitHubService (createIssue)")
+  Component(persistence, "Persistenz", "Eloquent auf SQLite + Dateiablage", "app/Models/ (VoiceNote, User), app/Enums/NoteStatus, database/migrations/, storage/app/private/audio/")
+  Component(logging, "Log-Schwärzung", "Monolog-Tap", "app/Logging/ — RedactSecrets installiert SecretRedactionProcessor auf jedem Log-Kanal")
 }
 
 System_Ext(whisper, "OpenAI Transcription API (NB-02)", "audio/transcriptions")
 System_Ext(chat, "OpenAI Chat Completion API (NB-03)", "chat/completions")
 System_Ext(github, "GitHub Issues API (NB-04)", "repos/{owner}/{repo}/issues")
 
-Rel(operator, ui, "Records, reviews, dispatches", "HTTPS")
-Rel(ui, edge, "Inertia page visits, form posts,\nmultipart audio upload, audio streaming", "HTTPS")
-Rel(edge, domain, "Orchestrates per request", "method calls")
-Rel(edge, adapters, "transcribe(), createIssue()", "method calls")
-Rel(domain, adapters, "chat()", "method calls")
-Rel(edge, persistence, "Reads/writes notes, user, audio", "Eloquent / Storage")
-Rel(domain, persistence, "Updates processed content", "Eloquent")
-Rel(adapters, whisper, "Audio bytes → transcript", "HTTPS, multipart")
-Rel(adapters, chat, "Prompt + transcript → title/body JSON", "HTTPS, JSON")
-Rel(adapters, github, "Title, sanitised body, label → number/url", "HTTPS, JSON")
+Rel(operator, ui, "Nimmt auf, prüft, versendet", "HTTPS")
+Rel(ui, edge, "Inertia-Seitenaufrufe, Formular-Posts,\nMultipart-Audio-Upload, Audio-Streaming", "HTTPS")
+Rel(edge, domain, "Orchestriert pro Request", "Methodenaufrufe")
+Rel(edge, adapters, "transcribe(), createIssue()", "Methodenaufrufe")
+Rel(domain, adapters, "chat()", "Methodenaufrufe")
+Rel(edge, persistence, "Liest/schreibt Notizen, Benutzer, Audio", "Eloquent / Storage")
+Rel(domain, persistence, "Aktualisiert verarbeitete Inhalte", "Eloquent")
+Rel(adapters, whisper, "Audio-Bytes → Transkript", "HTTPS, multipart")
+Rel(adapters, chat, "Prompt + Transkript → Titel/Body-JSON", "HTTPS, JSON")
+Rel(adapters, github, "Titel, bereinigter Body, Label → Nummer/URL", "HTTPS, JSON")
 
 note right of logging
-  Passive building block: taps the
-  ""single""/""daily""/""stderr"" channels
-  (config/logging.php) and masks secrets
-  in every entry emitted by the others.
+  Passiver Baustein: klinkt sich in die Kanäle
+  ""single""/""daily""/""stderr"" ein
+  (config/logging.php) und maskiert Geheimnisse
+  in jedem Eintrag der übrigen Bausteine.
 end note
 
 @enduml

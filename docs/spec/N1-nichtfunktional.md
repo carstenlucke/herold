@@ -1,275 +1,275 @@
-# N1 — Non-Functional Requirements
+# N1 — Nichtfunktionale Anforderungen
 
-Measurable quality requirements with fit criteria. Distinct from project constraints (which define the solution space) — those live in [`P1-constraints.md`](P1-constraints.md).
+Messbare Qualitätsanforderungen mit Abnahmekriterien. Sie sind von den Projektrandbedingungen zu unterscheiden, die den Lösungsraum festlegen — diese stehen in [`P1-randbedingungen.md`](P1-randbedingungen.md).
 
-Based on the [Volere Requirements Specification Template](https://www.volere.org/templates/volere-requirements-specification-template/), Sections 10–17 (Robertson & Robertson). Only sections relevant to Herold are included. Empty Volere sections are omitted.
-
----
-
-## 10. Look and Feel Requirements
-
-### 10a. Appearance Requirements
-
-**NFR-10a-01: Responsive Design**
-
-The UI must be fully usable on both smartphone and desktop. Both contexts are equally important: voice recording on the go on a smartphone, review and editing on a desktop. The layout must adapt to viewport width without horizontal scrolling on any supported viewport.
-
-- Touch-optimized on touch devices: minimum tap target size of 48x48dp.
-- All views must be fully usable on viewports from 320px width upwards.
-
-**Fit Criterion:** Every view renders correctly and is fully operable on a smartphone-class viewport (e.g. iPhone SE, 375x667) and a desktop-class viewport (e.g. 1920x1080).
+Grundlage ist das [Volere Requirements Specification Template](https://www.volere.org/templates/volere-requirements-specification-template/), Abschnitte 10–17 (Robertson & Robertson). Aufgenommen sind nur die für Herold relevanten Abschnitte; leere Volere-Abschnitte entfallen.
 
 ---
 
-## 11. Usability and Humanity Requirements
+## 10. Anforderungen an Aussehen und Handhabung (Look and Feel)
 
-### 11a. Ease of Use Requirements
+### 10a. Anforderungen an das Erscheinungsbild
 
-**NFR-11a-01: Voice Recording in Under 3 Taps**
+**NFR-10a-01: Responsives Design**
 
-Starting a voice recording must require no more than 3 taps from any screen in the application.
+Die Oberfläche muss auf Smartphone und Desktop gleichermaßen vollständig nutzbar sein. Beide Nutzungskontexte sind gleich wichtig: die Sprachaufnahme unterwegs auf dem Smartphone, das Durchsehen und Bearbeiten am Desktop. Das Layout muss sich an die Breite des Viewports anpassen, ohne dass auf einem unterstützten Viewport horizontal gescrollt werden muss.
 
-**Fit Criterion:** From Dashboard, user reaches active recording in <= 3 taps.
+- Auf Touch-Geräten touch-optimiert: Tippziele mindestens 48x48dp groß.
+- Alle Ansichten müssen ab einer Viewport-Breite von 320px vollständig nutzbar sein.
 
-### 11b. Personalization and Internationalization Requirements
-
-*Not applicable. Single-user, single-language (English UI).*
-
-### 11c. Learning Requirements
-
-**NFR-11c-01: No Training Required**
-
-The application must be usable without documentation or training. Type selection, recording, and ticket creation must be self-explanatory.
-
-**Fit Criterion:** A technically literate user can record, process, and submit a ticket on first use without consulting documentation.
-
-### 11d. Accessibility Requirements
-
-*Deferred. Not a priority for a single-user personal tool.*
+**Abnahmekriterium:** Jede Ansicht wird auf einem Viewport der Smartphone-Klasse (z. B. iPhone SE, 375x667) und einem Viewport der Desktop-Klasse (z. B. 1920x1080) korrekt dargestellt und ist vollständig bedienbar.
 
 ---
 
-## 12. Performance Requirements
+## 11. Anforderungen an Benutzbarkeit und Menschlichkeit
 
-### 12a. Speed and Latency Requirements
+### 11a. Anforderungen an die Bedienbarkeit
 
-**NFR-12a-01: Synchronous Processing**
+**NFR-11a-01: Sprachaufnahme in höchstens 3 Taps**
 
-Audio transcription, LLM preprocessing, and GitHub issue creation each complete while the operator waits for the result of the triggering action. There is no deferred, queued, or scheduled processing ([CON-3b-01](P1-constraints.md#con-3b-01-shared-hosting-production)).
+Von jeder Bildschirmmaske der Anwendung aus darf der Start einer Sprachaufnahme höchstens 3 Taps erfordern.
 
-- Processing time: typically up to ~5 seconds for short notes and ~10–15 seconds for notes around one to two minutes. Longer notes are not the design target — Herold dispatches voice notes capturing task intent, not meeting or lecture transcripts (see NG-09 in [P1.4](P1-ziele-rahmenbedingungen.md#out-of-scope)).
-- The UI shows a loading indicator during processing
-- Errors are reported to the operator immediately as the result of the triggering action
+**Abnahmekriterium:** Vom Dashboard aus erreicht der Benutzer die laufende Aufnahme in <= 3 Taps.
 
-**Fit Criterion:** After clicking "Process", the response returns the processed result (or an error) within 30 seconds for a note of up to ~2 minutes of audio. A loading indicator is visible throughout.
+### 11b. Anforderungen an Personalisierung und Internationalisierung
 
-### 12b. Safety-Critical Requirements
+*Nicht anwendbar. Einzelbenutzersystem mit einer Sprache (englische Oberfläche).*
 
-*Not applicable.*
+### 11c. Anforderungen an die Erlernbarkeit
 
-### 12c. Precision Requirements
+**NFR-11c-01: Keine Schulung erforderlich**
 
-*Not applicable.*
+Die Anwendung muss ohne Dokumentation oder Schulung nutzbar sein. Typauswahl, Aufnahme und Ticket-Erstellung müssen selbsterklärend sein.
 
-### 12d. Reliability and Availability Requirements
+**Abnahmekriterium:** Ein technisch versierter Benutzer kann bei der ersten Nutzung ohne Blick in die Dokumentation eine Aufnahme machen, sie verarbeiten und ein Ticket übermitteln.
 
-**NFR-12d-01: Synchronous Error Handling**
+### 11d. Anforderungen an die Barrierefreiheit
 
-If a call to a neighbouring system (OpenAI, GitHub) fails during processing or dispatch, the voice note's status does **not** advance (see [D2.5](D2-datentypen.md#d25-notestatusdt) *NoteStatusDT*); `VoiceNote.errorMessage` is populated with the failure reason. The user can manually retry from the note detail dialogue ([B1 DLG-08](B1-dialogspezifikation.md#dlg-08--note-detail)) via the *Process Note* or *Create Ticket* action; on a successful retry `errorMessage` is cleared and the documented status transition fires.
-
-No automatic retries. Each retry is an explicit user action. The cross-cutting failure-handling strategy is documented in [N2.5](N2-querschnittskonzepte.md#n25-failure-handling).
-
-**Fit Criterion:** Transient failures of a neighbouring system (e.g. no response in time, temporary unavailability) do not result in data loss. The voice note and its audio recording are preserved. The error message is displayed to the user.
-
-### 12e. Capacity Requirements
-
-*Not critical. Single-user system. Expected data volume is below 10,000 voice notes over the application's lifetime.*
+*Zurückgestellt. Für ein persönliches Werkzeug mit einem einzigen Benutzer keine Priorität.*
 
 ---
 
-## 13. Operational and Environmental Requirements
+## 12. Leistungsanforderungen
 
-### 13a. Expected Physical Environment
+### 12a. Anforderungen an Geschwindigkeit und Latenz
 
-**NFR-13a-01: Mobile and Desktop Usage**
+**NFR-12a-01: Synchrone Verarbeitung**
 
-The application is used both in mobile environments (smartphone, voice recording on the go) and at a desk (desktop browser, review and editing). It must function on current major browsers in both contexts, including the in-browser audio capture used by UC-05.
+Audio-Transkription, LLM-Vorverarbeitung und das Anlegen des GitHub-Issues werden jeweils abgeschlossen, während der Anwender auf das Ergebnis der auslösenden Aktion wartet. Es gibt keine verzögerte, in eine Warteschlange gestellte oder zeitgesteuerte Verarbeitung ([CON-3b-01](P1-randbedingungen.md#con-3b-01-shared-hosting-produktion)).
 
-**Fit Criterion:** Voice recording, playback, review, and editing work on current major mobile browsers (Safari iOS, Chrome Android) and current major desktop browsers (Safari, Chrome, Firefox) on devices the operator is reasonably expected to use.
+- Verarbeitungsdauer: typischerweise bis zu ~5 Sekunden für kurze Notizen und ~10–15 Sekunden für Notizen von etwa ein bis zwei Minuten. Längere Notizen sind nicht das Entwurfsziel — Herold versendet Sprachnotizen, die eine Aufgabenabsicht festhalten, keine Transkripte von Besprechungen oder Vorlesungen (siehe NG-09 in [P1.4](P1-ziele-rahmenbedingungen.md#außerhalb-des-umfangs)).
+- Die Oberfläche zeigt während der Verarbeitung eine Ladeanzeige.
+- Fehler werden dem Anwender unmittelbar als Ergebnis der auslösenden Aktion gemeldet.
 
-### 13b. Expected Technological Environment
+**Abnahmekriterium:** Nach einem Klick auf „Process“ liefert die Antwort für eine Notiz mit bis zu ~2 Minuten Audio das verarbeitete Ergebnis (oder einen Fehler) innerhalb von 30 Sekunden. Die Ladeanzeige ist während der gesamten Zeit sichtbar.
 
-**NFR-13b-01: Shared Hosting Compatibility**
+### 12b. Sicherheitskritische Anforderungen (Safety)
 
-The application must run on standard shared hosting that provides only:
+*Nicht anwendbar.*
 
-- The application runtime stack required by the architecture, satisfying the low-footprint database constraint ([CON-3a-03](P1-constraints.md#con-3a-03-low-footprint-database)).
-- HTTPS provided by the hosting provider (assumption AS-03).
-- Out-of-band write access to the host file store for deployment and for the recovery channel (UC-03).
-- Optional limited shell access for one-off maintenance only — no scheduled jobs, no long-running workers.
+### 12c. Anforderungen an die Genauigkeit
 
-The application must not depend on container runtimes, scheduled tasks, or background workers in production ([CON-3b-01](P1-constraints.md#con-3b-01-shared-hosting-production)).
+*Nicht anwendbar.*
 
-**Fit Criterion:** The application can be deployed by uploading the build artefacts to the hosting account through out-of-band file-store write access and operates correctly without scheduled jobs or background workers.
+### 12d. Anforderungen an Zuverlässigkeit und Verfügbarkeit
 
-### 13c. Partner or Collaborative Applications
+**NFR-12d-01: Synchrone Fehlerbehandlung**
 
-**NFR-13c-01: Agent Interoperability**
+Schlägt ein Aufruf eines Nachbarsystems (OpenAI, GitHub) während der Verarbeitung oder des Versands fehl, rückt der Status der Sprachnotiz **nicht** weiter (siehe [D2.5](D2-datentypen.md#d25-notestatusdt) *NoteStatusDT*); `VoiceNote.errorMessage` wird mit der Fehlerursache befüllt. Der Benutzer kann den Vorgang im Dialog Notizdetail ([B1 DLG-08](B1-dialogspezifikation.md#dlg-08--notizdetail)) über die Aktion *Process Note* bzw. *Create Ticket* manuell wiederholen; bei erfolgreicher Wiederholung wird `errorMessage` geleert und der dokumentierte Statusübergang ausgelöst.
 
-Local AI agents (Claude Code, OpenCode) interact exclusively with the GitHub Issues neighbour ([S1.5](S1-nachbarsysteme.md#s15-nb-04--github-issues-api)), not with Herold (see [CON-3c-03](P1-constraints.md#con-3c-03-local-ai-agents-claude-code-opencode-)).
+Es gibt keine automatischen Wiederholungen. Jede Wiederholung ist eine ausdrückliche Benutzeraktion. Die querschnittliche Strategie der Fehlerbehandlung ist in [N2.5](N2-querschnittskonzepte.md#n25-fehlerbehandlung) dokumentiert.
 
-- Ticket consumption: read dispatched issues and their content.
-- Status updates: comment on or relabel issues to reflect work progress.
-- Agent memory: managed locally by each agent, outside Herold.
+**Abnahmekriterium:** Vorübergehende Ausfälle eines Nachbarsystems (z. B. keine Antwort innerhalb der Frist, vorübergehende Nichtverfügbarkeit) führen nicht zu Datenverlust. Die Sprachnotiz und ihre Audioaufnahme bleiben erhalten. Die Fehlermeldung wird dem Benutzer angezeigt.
 
-**Fit Criterion:** An agent can read tickets and update their status through the GitHub Issues neighbour interface alone. Herold exposes no API to agents and none is required.
+### 12e. Anforderungen an die Kapazität
 
-### 13d. Productization Requirements
-
-*Not applicable. Personal tool, no distribution planned.*
+*Nicht kritisch. Einzelbenutzersystem. Das erwartete Datenvolumen liegt über die gesamte Lebensdauer der Anwendung unter 10.000 Sprachnotizen.*
 
 ---
 
-## 14. Maintainability and Support Requirements
+## 13. Betriebs- und Umgebungsanforderungen
 
-### 14a. Maintenance Requirements
+### 13a. Erwartete physische Umgebung
 
-**NFR-14a-01: Layered Message-Type Definition**
+**NFR-13a-01: Mobile und Desktop-Nutzung**
 
-The definition of a message type is split between the spec/codebase and host-level configuration, mirroring the strategy in [N2](N2-querschnittskonzepte.md) *Type-driven configuration*:
+Die Anwendung wird sowohl mobil (Smartphone, Sprachaufnahme unterwegs) als auch am Schreibtisch (Desktop-Browser, Durchsehen und Bearbeiten) genutzt. Sie muss in beiden Kontexten auf aktuellen gängigen Browsern funktionieren, einschließlich der Audioaufnahme im Browser, die UC-05 nutzt.
 
-- **Spec/code layer** — the closed catalogue of `MessageTypeDT` identifiers ([D2.4](D2-datentypen.md#d24-messagetypedt)) and the per-type slot inventory of `TypeSpecificData` ([D2.7](D2-datentypen.md#d27-typespecificdata)). Adding a new type or changing its slot inventory is a spec change, accompanied by the corresponding code change.
-- **Host-config layer** — per-type display label, icon, GitHub label, and preprocessing prompt. These bindings are supplied out-of-band and are not part of the application's persisted data ([D1](D1-datenmodell.md)).
+**Abnahmekriterium:** Sprachaufnahme, Wiedergabe, Durchsicht und Bearbeitung funktionieren auf aktuellen gängigen mobilen Browsern (Safari iOS, Chrome Android) und aktuellen gängigen Desktop-Browsern (Safari, Chrome, Firefox) auf den Geräten, deren Nutzung durch den Anwender realistischerweise zu erwarten ist.
 
-Once the spec/code layer declares a type, all per-type bindings in the host-config layer must be adjustable without code changes.
+### 13b. Erwartete technologische Umgebung
 
-**Fit Criterion:** For a `MessageTypeDT` value already declared at spec level, its display label, icon, GitHub label, and preprocessing prompt can each be changed by editing host configuration only, without editing application code.
+**NFR-13b-01: Kompatibilität mit Shared Hosting**
 
-**NFR-14a-02: Out-of-Band Auth Recovery**
+Die Anwendung muss auf einem gewöhnlichen Shared Hosting laufen, das ausschließlich Folgendes bietet:
 
-Authentication (API key + TOTP) must be resettable without privileged shell access. The recovery channel relies on out-of-band write access to the host file store plus the browser; see UC-03 for the redemption flow.
+- Den von der Architektur benötigten Laufzeit-Stack der Anwendung, der die Randbedingung einer ressourcenschonenden Datenbank erfüllt ([CON-3a-03](P1-randbedingungen.md#con-3a-03-ressourcenschonende-datenbank)).
+- HTTPS, bereitgestellt vom Hosting-Anbieter (Annahme AS-03).
+- Out-of-Band-Schreibzugriff auf die Dateiablage des Hosts für das Deployment und für den Wiederherstellungskanal (UC-03).
+- Optional einen eingeschränkten Shell-Zugang ausschließlich für einmalige Wartungsarbeiten — keine zeitgesteuerten Jobs, keine langlaufenden Worker.
 
-**Fit Criterion:** A locked-out operator can regain access using only out-of-band file-store access and a browser; no CLI or shell commands are required on the host.
+Die Anwendung darf in der Produktion weder von Container-Laufzeitumgebungen noch von zeitgesteuerten Aufgaben oder Hintergrund-Workern abhängen ([CON-3b-01](P1-randbedingungen.md#con-3b-01-shared-hosting-produktion)).
 
-### 14b. Supportability Requirements
+**Abnahmekriterium:** Die Anwendung lässt sich deployen, indem die Build-Artefakte über den Out-of-Band-Schreibzugriff auf die Dateiablage in das Hosting-Konto hochgeladen werden, und arbeitet ohne zeitgesteuerte Jobs oder Hintergrund-Worker korrekt.
 
-*Not applicable. No external support team.*
+### 13c. Partner- oder Kooperationsanwendungen
 
-### 14c. Adaptability Requirements
+**NFR-13c-01: Interoperabilität mit Agenten**
 
-**NFR-14c-01: AI Provider Portability**
+Lokale KI-Agenten (Claude Code, OpenCode) interagieren ausschließlich mit dem Nachbarsystem GitHub Issues ([S1.5](S1-nachbarsysteme.md#s15-nb-04--github-issues-api)), nicht mit Herold (siehe [CON-3c-03](P1-randbedingungen.md#con-3c-03-lokale-ki-agenten-claude-code-opencode-)).
 
-Switching the AI provider (e.g. from OpenAI to Anthropic or Gemini) must be a local change. Provider-specific code is confined to a single integration point per neighbour ([S1.3](S1-nachbarsysteme.md#s13-nb-02--openai-whisper-api) transcription, [S1.4](S1-nachbarsysteme.md#s14-nb-03--openai-chat-completion-api) content generation); the rest of the application — domain logic, persistence, UI, pipeline orchestration — must remain unchanged. Provider selection and credentials are supplied out-of-band via host configuration.
+- Ticket-Verarbeitung: versendete Issues und deren Inhalt lesen.
+- Statusaktualisierungen: Issues kommentieren oder neu labeln, um den Arbeitsfortschritt abzubilden.
+- Agentengedächtnis: wird von jedem Agenten lokal verwaltet, außerhalb von Herold.
 
-**Fit Criterion:** Replacing the active AI provider requires editing only the single integration point per neighbour plus host configuration. No change is required outside those isolation points for transcription and content generation to continue functioning.
+**Abnahmekriterium:** Ein Agent kann Tickets allein über die Schnittstelle des Nachbarsystems GitHub Issues lesen und ihren Status aktualisieren. Herold stellt Agenten keine API bereit, und es wird auch keine benötigt.
 
----
+### 13d. Anforderungen an die Produktisierung
 
-## 15. Security Requirements
-
-### 15a. Access Requirements
-
-**NFR-15a-01: Two-Factor Browser Authentication**
-
-Browser access requires API key + TOTP (Time-based One-Time Password). Two factors: something you know (API key) + something you have (Authenticator app). The cross-cutting authentication concept is [N2.4](N2-querschnittskonzepte.md#n24-authentication-and-session); credential-handling rules apply per [N2.8](N2-querschnittskonzepte.md#n28-secret-handling).
-
-A second-factor code is single-use: once a code has been accepted, it is rejected on every later attempt, even within its validity window (RFC 6238 § 5.2).
-
-**Fit Criterion:** Access is denied if either factor is missing or incorrect, or if the second-factor code has already been accepted once.
-
-**NFR-15a-02: Login Rate Limiting and Lockout**
-
-Both factors of the sign-in flow (UC-01) and the recovery channel (UC-03) must enforce rate limiting per source IP.
-
-- Sign-in: max 5 attempts per minute per IP.
-- Sign-in lockout: 15-minute block after 10 failed attempts per IP.
-- Recovery: max 5 attempts per hour per IP.
-
-**Fit Criterion:** After 5 failed sign-in attempts within one minute, the next attempt is rejected. After 10 failed attempts, all sign-in attempts from that IP are blocked for 15 minutes. Recovery attempts beyond 5 per hour from the same IP are rejected.
-
-**NFR-15a-03: Audio Upload Validation**
-
-Audio uploads (UC-05) must be validated by Herold on receipt, independently of any check in the browser:
-- Maximum file size: 25 MB.
-- Accepted formats: the common audio formats produced by browser audio capture.
-- Rate limit: max 20 uploads per hour.
-
-**Fit Criterion:** An upload exceeding 25 MB or in an unaccepted format is rejected before the note is persisted. The 21st upload within one hour from the same operator is rejected.
-
-**NFR-15a-04: Recovery Token Expiry**
-
-The `RecoveryToken` (D1) must have a time-to-live of 60 minutes counted from `RecoveryToken.placedAt`. After the time-to-live expires, the token must not grant recovery access. A missing token, a token with a non-matching secret, and an expired token must surface to the operator as the same generic rejection — the internal reason for rejection must not be disclosed externally, but must be recorded in the application log together with the source IP and the time of the attempt (see [N2.6](N2-querschnittskonzepte.md#n26-logging) *Logging*).
-
-**Fit Criterion:** A `RecoveryToken` older than 60 minutes does not grant access to UC-03. The three failure modes (missing, mismatched, expired) are externally indistinguishable. Each rejection produces a log entry containing source IP and timestamp.
-
-### 15b. Integrity Requirements
-
-**NFR-15b-01: No Third-Party Credentials in the Browser**
-
-All third-party credentials (OpenAI, GitHub) remain within Herold. The browser never receives or transmits them. The cross-cutting secret-handling strategy is [N2.8](N2-querschnittskonzepte.md#n28-secret-handling).
-
-**Fit Criterion:** No third-party credential is observable in anything the browser sends or receives.
-
-**NFR-15b-02: No Preprocessing Prompts Surfaced to the Browser**
-
-The browser-facing view of the configuration (UC-12) must surface only those per-`MessageTypeDT` properties the operator needs to choose a type and fill its extra fields — i.e. the human-readable label, icon, GitHub label, and the extra-field schema. The configured preprocessing prompt for any `MessageTypeDT` value remains within Herold and must never be transmitted to the browser, neither in UC-12 nor anywhere else. Prompts are kept on a different surface from operator-derived content per [N2.7](N2-querschnittskonzepte.md#n27-content-sanitisation) and are subject to [N2.8](N2-querschnittskonzepte.md#n28-secret-handling) handling rules.
-
-**Fit Criterion:** Nothing the browser receives contains the contents of any configured preprocessing prompt.
-
-**NFR-15b-03: Secret Redaction in Logs**
-
-Sensitive values must not appear in the application log. The application's own secret key, the operator's API key, the operator's TOTP secret, third-party credentials (OpenAI, GitHub), and any session or bearer token must be masked. Transcript contents (`VoiceNote.transcript`) must not be logged — only processing events that reference the note by `VoiceNote.id` are permitted. The cross-cutting logging concept is [N2.6](N2-querschnittskonzepte.md#n26-logging).
-
-**Fit Criterion:** Inspection of the application log reveals none of the secrets listed above (no key, TOTP secret, credential, or token) and no transcript text.
-
-**NFR-15b-04: Issue Content Sanitization**
-
-Voice note content (transcript, generated title, generated body) is untrusted input. Before the dispatched issue (UC-08) is composed, the application must:
-
-- Render any active markup (e.g. embedded HTML, script-bearing URIs) inert in the issue body.
-- Visually delimit operator-derived content from application-generated structure inside the issue body, so a downstream reader can tell which is which.
-- Exclude any prompt-engineering material (e.g. configured preprocessing prompts) from the issue body.
-
-The cross-cutting sanitisation strategy — including the policy of running [F3.AF-03](F3-anwendungsfunktionen.md#af-03--markdown-sanitisation) at every persistence and dispatch boundary — is documented in [N2.7](N2-querschnittskonzepte.md#n27-content-sanitisation).
-
-**Fit Criterion:** An attempted injection in a transcript (e.g. an embedded markup comment instructing a downstream agent to ignore previous instructions) appears as inert text in the dispatched issue. The issue body's structure makes the boundary between operator-derived content and application-generated structure self-evident.
-
-### 15c. Privacy Requirements
-
-*Voice recordings and transcripts are stored by Herold on the host. Single-user system, no third-party data processing beyond OpenAI API (which receives audio for transcription). No GDPR implications as it is a personal tool.*
-
-### 15d. Audit Requirements
-
-*Not applicable for a personal tool.*
+*Nicht anwendbar. Persönliches Werkzeug, keine Verbreitung geplant.*
 
 ---
 
-## 16. Cultural Requirements
+## 14. Anforderungen an Wartbarkeit und Support
 
-### 16a. Cultural Requirements
+### 14a. Wartungsanforderungen
 
-**NFR-16a-01: Language Convention**
+**NFR-14a-01: Geschichtete Definition der Nachrichtentypen**
 
-- UI text (labels, buttons, messages): English
-- Code, comments, variable names: English
-- Documentation (README, ADRs, docs/): English
-- Git commits: English (conventional commits)
-- Exception: the Siedersleben method primer (`SIEDERSLEBEN.md`) remains in German so that the original block terminology is quoted verbatim.
+Die Definition eines Nachrichtentyps verteilt sich auf Spezifikation/Codebasis und Host-Konfiguration, entsprechend der Strategie in [N2](N2-querschnittskonzepte.md) *Typgesteuerte Konfiguration*:
 
-**Fit Criterion:** No German text appears in the UI, codebase, or documentation, except in the Siedersleben method primer.
+- **Spezifikations-/Code-Schicht** — der abgeschlossene Katalog der `MessageTypeDT`-Kennungen ([D2.4](D2-datentypen.md#d24-messagetypedt)) und das Slot-Inventar von `TypeSpecificData` je Typ ([D2.7](D2-datentypen.md#d27-typespecificdata)). Einen neuen Typ hinzuzufügen oder sein Slot-Inventar zu ändern ist eine Spezifikationsänderung, die mit der entsprechenden Code-Änderung einhergeht.
+- **Host-Konfigurationsschicht** — Anzeigebezeichnung, Icon, GitHub-Label und Vorverarbeitungs-Prompt je Typ. Diese Zuordnungen werden Out-of-Band bereitgestellt und gehören nicht zu den persistierten Daten der Anwendung ([D1](D1-datenmodell.md)).
+
+Sobald die Spezifikations-/Code-Schicht einen Typ deklariert, müssen alle typbezogenen Zuordnungen der Host-Konfigurationsschicht ohne Code-Änderung anpassbar sein.
+
+**Abnahmekriterium:** Für einen auf Spezifikationsebene bereits deklarierten `MessageTypeDT`-Wert lassen sich Anzeigebezeichnung, Icon, GitHub-Label und Vorverarbeitungs-Prompt jeweils allein durch Bearbeiten der Host-Konfiguration ändern, ohne Anwendungscode zu bearbeiten.
+
+**NFR-14a-02: Out-of-Band-Wiederherstellung der Authentifizierung**
+
+Die Authentifizierung (API-Schlüssel + TOTP) muss sich ohne privilegierten Shell-Zugang zurücksetzen lassen. Der Wiederherstellungskanal stützt sich auf Out-of-Band-Schreibzugriff auf die Dateiablage des Hosts und den Browser; den Ablauf der Einlösung beschreibt UC-03.
+
+**Abnahmekriterium:** Ein ausgesperrter Anwender kann den Zugang allein mit Out-of-Band-Zugriff auf die Dateiablage und einem Browser zurückerlangen; auf dem Host sind keine CLI- oder Shell-Befehle erforderlich.
+
+### 14b. Anforderungen an die Unterstützbarkeit
+
+*Nicht anwendbar. Kein externes Support-Team.*
+
+### 14c. Anforderungen an die Anpassbarkeit
+
+**NFR-14c-01: Austauschbarkeit des KI-Anbieters**
+
+Ein Wechsel des KI-Anbieters (z. B. von OpenAI zu Anthropic oder Gemini) muss eine lokale Änderung bleiben. Anbieterspezifischer Code ist je Nachbarsystem auf eine einzige Integrationsstelle beschränkt ([S1.3](S1-nachbarsysteme.md#s13-nb-02--openai-whisper-api) Transkription, [S1.4](S1-nachbarsysteme.md#s14-nb-03--openai-chat-completion-api) Generierung von Inhalten); der Rest der Anwendung — Fachlogik, Persistenz, Oberfläche, Orchestrierung der Pipeline — muss unverändert bleiben. Anbieterauswahl und Zugangsdaten werden Out-of-Band über die Host-Konfiguration bereitgestellt.
+
+**Abnahmekriterium:** Um den aktiven KI-Anbieter zu ersetzen, müssen nur die eine Integrationsstelle je Nachbarsystem und die Host-Konfiguration bearbeitet werden. Außerhalb dieser Isolationsstellen ist keine Änderung nötig, damit Transkription und Generierung von Inhalten weiter funktionieren.
 
 ---
 
-## 17. Compliance Requirements
+## 15. Sicherheitsanforderungen (Security)
 
-### 17a. Legal Requirements
+### 15a. Zugriffsanforderungen
 
-*Not applicable. Personal tool, no distribution, no user data from third parties.*
+**NFR-15a-01: Zwei-Faktor-Authentifizierung im Browser**
 
-### 17b. Standards Compliance
+Der Zugriff über den Browser erfordert API-Schlüssel + TOTP (Time-based One-Time Password). Zwei Faktoren: etwas, das man weiß (API-Schlüssel), und etwas, das man besitzt (Authenticator-App). Das querschnittliche Authentifizierungskonzept ist [N2.4](N2-querschnittskonzepte.md#n24-authentifizierung-und-session); für den Umgang mit Zugangsdaten gelten die Regeln aus [N2.8](N2-querschnittskonzepte.md#n28-umgang-mit-geheimnissen).
+
+Ein Code des zweiten Faktors ist nur einmal verwendbar: Wurde ein Code einmal akzeptiert, wird er bei jedem späteren Versuch abgewiesen, auch innerhalb seines Gültigkeitsfensters (RFC 6238 § 5.2).
+
+**Abnahmekriterium:** Der Zugriff wird verweigert, wenn einer der beiden Faktoren fehlt oder falsch ist oder wenn der Code des zweiten Faktors bereits einmal akzeptiert wurde.
+
+**NFR-15a-02: Ratenbegrenzung und Sperre bei der Anmeldung**
+
+Beide Faktoren des Anmeldeablaufs (UC-01) und der Wiederherstellungskanal (UC-03) müssen eine Ratenbegrenzung je Quell-IP durchsetzen.
+
+- Anmeldung: höchstens 5 Versuche pro Minute je IP.
+- Sperre bei der Anmeldung: 15 Minuten Sperre nach 10 fehlgeschlagenen Versuchen je IP.
+- Wiederherstellung: höchstens 5 Versuche pro Stunde je IP.
+
+**Abnahmekriterium:** Nach 5 fehlgeschlagenen Anmeldeversuchen innerhalb einer Minute wird der nächste Versuch abgewiesen. Nach 10 fehlgeschlagenen Versuchen werden alle Anmeldeversuche von dieser IP für 15 Minuten blockiert. Wiederherstellungsversuche über 5 pro Stunde hinaus von derselben IP werden abgewiesen.
+
+**NFR-15a-03: Validierung des Audio-Uploads**
+
+Audio-Uploads (UC-05) muss Herold beim Empfang validieren, unabhängig von jeder Prüfung im Browser:
+- Maximale Dateigröße: 25 MB.
+- Akzeptierte Formate: die gängigen Audioformate, die bei der Audioaufnahme im Browser entstehen.
+- Ratenbegrenzung: höchstens 20 Uploads pro Stunde.
+
+**Abnahmekriterium:** Ein Upload über 25 MB oder in einem nicht akzeptierten Format wird abgewiesen, bevor die Notiz persistiert wird. Der 21. Upload desselben Anwenders innerhalb einer Stunde wird abgewiesen.
+
+**NFR-15a-04: Ablauf des Wiederherstellungs-Tokens**
+
+Das `RecoveryToken` (D1) muss eine Gültigkeitsdauer von 60 Minuten haben, gerechnet ab `RecoveryToken.placedAt`. Nach Ablauf der Gültigkeitsdauer darf das Token keinen Wiederherstellungszugang mehr gewähren. Ein fehlendes Token, ein Token mit nicht passendem Geheimnis und ein abgelaufenes Token müssen dem Anwender gegenüber als dieselbe allgemeine Abweisung erscheinen — der interne Abweisungsgrund darf nach außen nicht offengelegt werden, muss aber zusammen mit der Quell-IP und dem Zeitpunkt des Versuchs im Anwendungslog festgehalten werden (siehe [N2.6](N2-querschnittskonzepte.md#n26-logging) *Logging*).
+
+**Abnahmekriterium:** Ein `RecoveryToken`, das älter als 60 Minuten ist, gewährt keinen Zugang zu UC-03. Die drei Fehlerfälle (fehlend, nicht passend, abgelaufen) sind von außen nicht unterscheidbar. Jede Abweisung erzeugt einen Log-Eintrag mit Quell-IP und Zeitstempel.
+
+### 15b. Integritätsanforderungen
+
+**NFR-15b-01: Keine Zugangsdaten Dritter im Browser**
+
+Alle Zugangsdaten Dritter (OpenAI, GitHub) verbleiben in Herold. Der Browser empfängt oder überträgt sie zu keinem Zeitpunkt. Die querschnittliche Strategie für den Umgang mit Geheimnissen ist [N2.8](N2-querschnittskonzepte.md#n28-umgang-mit-geheimnissen).
+
+**Abnahmekriterium:** In nichts, was der Browser sendet oder empfängt, sind Zugangsdaten Dritter erkennbar.
+
+**NFR-15b-02: Keine Vorverarbeitungs-Prompts im Browser**
+
+Die dem Browser zugewandte Sicht auf die Konfiguration (UC-12) darf je `MessageTypeDT` nur die Eigenschaften zeigen, die der Anwender braucht, um einen Typ auszuwählen und dessen Zusatzfelder auszufüllen — d. h. die lesbare Bezeichnung, das Icon, das GitHub-Label und das Schema der Zusatzfelder. Der konfigurierte Vorverarbeitungs-Prompt eines `MessageTypeDT`-Werts verbleibt in Herold und darf niemals an den Browser übertragen werden, weder in UC-12 noch an anderer Stelle. Prompts werden gemäß [N2.7](N2-querschnittskonzepte.md#n27-inhaltsbereinigung) getrennt von vom Anwender stammenden Inhalten gehalten und unterliegen den Regeln aus [N2.8](N2-querschnittskonzepte.md#n28-umgang-mit-geheimnissen).
+
+**Abnahmekriterium:** Nichts, was der Browser empfängt, enthält den Inhalt eines konfigurierten Vorverarbeitungs-Prompts.
+
+**NFR-15b-03: Schwärzung von Geheimnissen in Logs**
+
+Sensible Werte dürfen nicht im Anwendungslog erscheinen. Der eigene geheime Schlüssel der Anwendung, der API-Schlüssel des Anwenders, das TOTP-Geheimnis des Anwenders, Zugangsdaten Dritter (OpenAI, GitHub) sowie jedes Session- oder Bearer-Token müssen maskiert werden. Transkriptinhalte (`VoiceNote.transcript`) dürfen nicht geloggt werden — zulässig sind nur Verarbeitungsereignisse, die die Notiz über `VoiceNote.id` referenzieren. Das querschnittliche Logging-Konzept ist [N2.6](N2-querschnittskonzepte.md#n26-logging).
+
+**Abnahmekriterium:** Eine Durchsicht des Anwendungslogs fördert keines der oben genannten Geheimnisse zutage (keinen Schlüssel, kein TOTP-Geheimnis, keine Zugangsdaten, kein Token) und keinen Transkripttext.
+
+**NFR-15b-04: Bereinigung des Issue-Inhalts**
+
+Der Inhalt einer Sprachnotiz (Transkript, generierter Titel, generierter Body) ist nicht vertrauenswürdige Eingabe. Bevor das zu versendende Issue (UC-08) zusammengesetzt wird, muss die Anwendung:
+
+- jedes aktive Markup (z. B. eingebettetes HTML, URIs mit Skriptinhalt) im Issue-Body unschädlich machen;
+- vom Anwender stammende Inhalte im Issue-Body sichtbar von der durch die Anwendung erzeugten Struktur abgrenzen, damit ein nachgelagerter Leser erkennen kann, was was ist;
+- jegliches Prompt-Engineering-Material (z. B. konfigurierte Vorverarbeitungs-Prompts) aus dem Issue-Body heraushalten.
+
+Die querschnittliche Bereinigungsstrategie — einschließlich der Vorgabe, [F3.AF-03](F3-anwendungsfunktionen.md#af-03--markdown-bereinigung) an jeder Persistenz- und Versandgrenze auszuführen — ist in [N2.7](N2-querschnittskonzepte.md#n27-inhaltsbereinigung) dokumentiert.
+
+**Abnahmekriterium:** Ein Injektionsversuch in einem Transkript (z. B. ein eingebetteter Markup-Kommentar, der einen nachgelagerten Agenten anweist, vorherige Anweisungen zu ignorieren) erscheint im versendeten Issue als unschädlicher Text. Die Struktur des Issue-Bodys macht die Grenze zwischen vom Anwender stammenden Inhalten und anwendungsgenerierter Struktur unmittelbar erkennbar.
+
+### 15c. Datenschutzanforderungen
+
+*Sprachaufnahmen und Transkripte speichert Herold auf dem Host. Einzelbenutzersystem, keine Datenverarbeitung durch Dritte außer der OpenAI-API (die das Audio zur Transkription erhält). Da es sich um ein persönliches Werkzeug handelt, ergeben sich keine DSGVO-Implikationen.*
+
+### 15d. Audit-Anforderungen
+
+*Für ein persönliches Werkzeug nicht anwendbar.*
+
+---
+
+## 16. Kulturelle Anforderungen
+
+### 16a. Kulturelle Anforderungen
+
+**NFR-16a-01: Sprachkonvention**
+
+- UI-Texte (Bezeichnungen, Buttons, Meldungen): Englisch
+- Code, Kommentare, Variablennamen: Englisch
+- Projektdokumentation unter `docs/` (Spezifikation, Architektur, ADRs, Diagramme): Deutsch; Kennungen, Bezeichner und zitierte UI-Texte bleiben unverändert
+- README im Projektwurzelverzeichnis und UI-Designrichtlinien: Englisch
+- Git-Commits: Englisch (Conventional Commits)
+
+**Abnahmekriterium:** Oberfläche, Codebasis und Git-Commits enthalten keinen deutschen Text; die Projektdokumentation unter `docs/` ist durchgängig deutsch, abgesehen von Kennungen, Bezeichnern und zitierten UI-Texten.
+
+---
+
+## 17. Compliance-Anforderungen
+
+### 17a. Rechtliche Anforderungen
+
+*Nicht anwendbar. Persönliches Werkzeug, keine Verbreitung, keine Benutzerdaten Dritter.*
+
+### 17b. Normenkonformität
 
 **NFR-17b-01: Conventional Commits**
 
-Git commit messages follow the Conventional Commits specification.
+Git-Commit-Messages folgen der Spezifikation Conventional Commits.
 
-**Fit Criterion:** All commits match the pattern `type(scope): description`.
+**Abnahmekriterium:** Alle Commits entsprechen dem Muster `type(scope): description`.

@@ -1,48 +1,48 @@
-# 1 Introduction and Goals
+# 1 Einführung und Ziele
 
-Herold is a single-user, voice-to-issue dispatcher: the operator records a voice note in the browser; the system transcribes it, derives a structured ticket, and pushes the result as a GitHub Issue into a private repository, where local AI coding agents pick it up.
+Herold ist ein Dispatcher für einen einzelnen Benutzer, der Sprache in Issues überführt: Der Anwender nimmt im Browser eine Sprachnotiz auf; das System transkribiert sie, leitet daraus ein strukturiertes Ticket ab und überträgt das Ergebnis als GitHub Issue in ein privates Repository, wo lokale KI-Coding-Agenten es aufgreifen.
 
-This chapter summarises the requirements and quality goals that frame the architecture. The authoritative requirements specification lives in [`../spec/`](../spec/) and is referenced from here rather than duplicated.
-
----
-
-## 1.1 Requirements Overview
-
-The functional core, in one paragraph: the operator authenticates with API key plus TOTP, picks a message type, records audio in the browser, and submits the note. Herold transcribes the audio via OpenAI Whisper, generates a structured title and Markdown body via an OpenAI chat model using the per-type preprocessing prompt, lets the operator review and edit, and finally creates a GitHub issue tagged with the type label. The pipeline is synchronous inside the HTTP request — there is no queue, no cron, no worker.
-
-Authoritative sources:
-
-- Mission, business goals, scope (in/out), success criteria, assumptions and risks: [`../spec/P1-ziele-rahmenbedingungen.md`](../spec/P1-ziele-rahmenbedingungen.md).
-- End-to-end business process: [`../spec/F1-geschaeftsprozesse.md`](../spec/F1-geschaeftsprozesse.md).
-- Use cases (UC-01 … UC-12): [`../spec/F2-anwendungsfaelle.md`](../spec/F2-anwendungsfaelle.md).
-- Application functions: [`../spec/F3-anwendungsfunktionen.md`](../spec/F3-anwendungsfunktionen.md).
-- Non-functional requirements (Volere 10–17, with fit criteria): [`../spec/N1-nichtfunktional.md`](../spec/N1-nichtfunktional.md).
+Dieses Kapitel fasst die Anforderungen und Qualitätsziele zusammen, die den Rahmen der Architektur bilden. Die maßgebliche Anforderungsspezifikation liegt unter [`../spec/`](../spec/); sie wird hier referenziert, nicht dupliziert.
 
 ---
 
-## 1.2 Quality Goals
+## 1.1 Aufgabenstellung
 
-The top quality goals that drive architectural decisions. Each goal links the originating business goal or constraint in the spec to the architectural realisation that follows in later chapters. Detailed NFRs with fit criteria are in [`../spec/N1-nichtfunktional.md`](../spec/N1-nichtfunktional.md); architectural decisions in [`A09-architecture-decisions.md`](A09-architecture-decisions.md).
+Der funktionale Kern in einem Absatz: Der Anwender authentifiziert sich mit API-Schlüssel und TOTP, wählt einen Nachrichtentyp, nimmt im Browser Audio auf und reicht die Notiz ein. Herold transkribiert das Audio mit OpenAI Whisper, generiert mit einem OpenAI-Chatmodell und dem typspezifischen Vorverarbeitungs-Prompt einen strukturierten Titel und einen Markdown-Body, lässt den Anwender das Ergebnis prüfen und bearbeiten und legt schließlich ein GitHub Issue mit dem Label des Typs an. Die Pipeline läuft synchron innerhalb des HTTP-Requests — es gibt keine Queue, keinen Cron, keinen Worker.
 
-| ID | Quality Goal | ISO 25010 category | Scenario / Measure | Driven by |
+Maßgebliche Quellen:
+
+- Mission, Geschäftsziele, Umfang (im Umfang / außerhalb des Umfangs), Erfolgskriterien, Annahmen und Risiken: [`../spec/P1-ziele-rahmenbedingungen.md`](../spec/P1-ziele-rahmenbedingungen.md).
+- Durchgängiger Geschäftsprozess: [`../spec/F1-geschaeftsprozesse.md`](../spec/F1-geschaeftsprozesse.md).
+- Anwendungsfälle (UC-01 … UC-12): [`../spec/F2-anwendungsfaelle.md`](../spec/F2-anwendungsfaelle.md).
+- Anwendungsfunktionen: [`../spec/F3-anwendungsfunktionen.md`](../spec/F3-anwendungsfunktionen.md).
+- Nichtfunktionale Anforderungen (Volere 10–17, mit Abnahmekriterien): [`../spec/N1-nichtfunktional.md`](../spec/N1-nichtfunktional.md).
+
+---
+
+## 1.2 Qualitätsziele
+
+Die wichtigsten Qualitätsziele, die die Architekturentscheidungen treiben. Jedes Ziel verbindet das auslösende Geschäftsziel bzw. die auslösende Randbedingung in der Spezifikation mit der architektonischen Umsetzung in den folgenden Kapiteln. Detaillierte nichtfunktionale Anforderungen mit Abnahmekriterien stehen in [`../spec/N1-nichtfunktional.md`](../spec/N1-nichtfunktional.md), Architekturentscheidungen in [`A09-architekturentscheidungen.md`](A09-architekturentscheidungen.md).
+
+| ID | Qualitätsziel | ISO-25010-Kategorie | Szenario / Maß | Getrieben durch |
 |----|--------------|---------------------|---------------------|-----------|
-| QG-01 | **Low operational footprint** — single deployable on standard shared hosting; no queue, no cron, no container runtime in production. | Maintainability / Portability | The application can be deployed by uploading build artefacts via FTP and operates correctly without scheduled jobs or background workers. | [G-03](../spec/P1-ziele-rahmenbedingungen.md#p12-business-goals), [CON-3b-01](../spec/P1-constraints.md#con-3b-01-shared-hosting-production), [NFR-13b-01](../spec/N1-nichtfunktional.md#13b-expected-technological-environment), [ADR-002](A09-architecture-decisions.md) |
-| QG-02 | **Synchronous responsiveness** — end-to-end latency dominated by external API calls, with no additional polling or queue delay. | Performance Efficiency | After "Process", the response (or an error) returns within 30 s for a note of up to ~2 minutes of audio; a loading indicator is visible throughout. | [SC-02](../spec/P1-ziele-rahmenbedingungen.md#p16-success-criteria), [NFR-12a-01](../spec/N1-nichtfunktional.md#12a-speed-and-latency-requirements), [NFR-12d-01](../spec/N1-nichtfunktional.md#12d-reliability-and-availability-requirements) |
-| QG-03 | **Configuration-driven extensibility for message types** — adding a new message type is a config change, not a code change. | Maintainability | For a `MessageTypeDT` value already declared at spec level, label, icon, GitHub label, and preprocessing prompt are each adjustable in host configuration only, without editing application code. | [G-04](../spec/P1-ziele-rahmenbedingungen.md#p12-business-goals), [SC-03](../spec/P1-ziele-rahmenbedingungen.md#p16-success-criteria), [NFR-14a-01](../spec/N1-nichtfunktional.md#14a-maintenance-requirements), [N2](../spec/N2-querschnittskonzepte.md) |
-| QG-04 | **AI provider portability** — replacing the AI provider is a local change confined to the integration point per neighbour. | Portability | Replacing OpenAI with another provider requires editing only the integration point for transcription and for content generation, plus host configuration. | [NFR-14c-01](../spec/N1-nichtfunktional.md#14c-adaptability-requirements) |
-| QG-05 | **Single-user security** — two-factor browser authentication, server-only secrets, sanitisation of untrusted content at every dispatch boundary. | Security | Access is denied without both factors; no external API credential is observable in the browser; injected markup in transcripts appears inert in the dispatched issue. | [NFR-15a-01](../spec/N1-nichtfunktional.md#15a-access-requirements), [NFR-15b-01](../spec/N1-nichtfunktional.md#15b-integrity-requirements), [NFR-15b-04](../spec/N1-nichtfunktional.md#15b-integrity-requirements), [N2.4](../spec/N2-querschnittskonzepte.md), [N2.7](../spec/N2-querschnittskonzepte.md), [N2.8](../spec/N2-querschnittskonzepte.md) |
+| QG-01 | **Geringer Betriebsaufwand** — eine einzige Deployment-Einheit auf Standard-Shared-Hosting; in Produktion keine Queue, kein Cron, keine Container-Laufzeit. | Wartbarkeit / Übertragbarkeit | Die Anwendung lässt sich durch Upload der Build-Artefakte per FTP deployen und arbeitet ohne geplante Jobs oder Hintergrund-Worker korrekt. | [G-03](../spec/P1-ziele-rahmenbedingungen.md#p12-geschäftsziele), [CON-3b-01](../spec/P1-randbedingungen.md#con-3b-01-shared-hosting-produktion), [NFR-13b-01](../spec/N1-nichtfunktional.md#13b-erwartete-technologische-umgebung), [ADR-002](A09-architekturentscheidungen.md) |
+| QG-02 | **Synchrone Reaktionsfähigkeit** — die Ende-zu-Ende-Latenz wird von externen API-Aufrufen bestimmt, ohne zusätzliche Verzögerung durch Polling oder Queue. | Leistungseffizienz | Nach „Process“ kommt die Antwort (oder ein Fehler) bei einer Notiz mit bis zu ca. 2 Minuten Audio innerhalb von 30 s zurück; währenddessen ist durchgehend eine Ladeanzeige sichtbar. | [SC-02](../spec/P1-ziele-rahmenbedingungen.md#p16-erfolgskriterien), [NFR-12a-01](../spec/N1-nichtfunktional.md#12a-anforderungen-an-geschwindigkeit-und-latenz), [NFR-12d-01](../spec/N1-nichtfunktional.md#12d-anforderungen-an-zuverlässigkeit-und-verfügbarkeit) |
+| QG-03 | **Konfigurationsgetriebene Erweiterbarkeit der Nachrichtentypen** — ein neuer Nachrichtentyp ist eine Konfigurationsänderung, keine Codeänderung. | Wartbarkeit | Für einen bereits auf Spezifikationsebene deklarierten `MessageTypeDT`-Wert lassen sich Label, Icon, GitHub-Label und Vorverarbeitungs-Prompt jeweils allein in der Host-Konfiguration anpassen, ohne Anwendungscode zu ändern. | [G-04](../spec/P1-ziele-rahmenbedingungen.md#p12-geschäftsziele), [SC-03](../spec/P1-ziele-rahmenbedingungen.md#p16-erfolgskriterien), [NFR-14a-01](../spec/N1-nichtfunktional.md#14a-wartungsanforderungen), [N2](../spec/N2-querschnittskonzepte.md) |
+| QG-04 | **Austauschbarkeit des KI-Anbieters** — der Wechsel des KI-Anbieters ist eine lokale Änderung, beschränkt auf die Integrationsstelle je Nachbarsystem. | Übertragbarkeit | Der Ersatz von OpenAI durch einen anderen Anbieter erfordert nur Änderungen an der Integrationsstelle für die Transkription und für die Inhaltsgenerierung sowie an der Host-Konfiguration. | [NFR-14c-01](../spec/N1-nichtfunktional.md#14c-anforderungen-an-die-anpassbarkeit) |
+| QG-05 | **Sicherheit für den Einzelbenutzer** — Zwei-Faktor-Authentifizierung im Browser, Geheimnisse nur auf dem Server, Bereinigung nicht vertrauenswürdiger Inhalte an jeder Versandgrenze. | Sicherheit | Ohne beide Faktoren wird der Zugang verweigert; keine Zugangsdaten externer APIs sind im Browser einsehbar; in Transkripte eingeschleustes Markup erscheint im versendeten Issue wirkungslos. | [NFR-15a-01](../spec/N1-nichtfunktional.md#15a-zugriffsanforderungen), [NFR-15b-01](../spec/N1-nichtfunktional.md#15b-integritätsanforderungen), [NFR-15b-04](../spec/N1-nichtfunktional.md#15b-integritätsanforderungen), [N2.4](../spec/N2-querschnittskonzepte.md), [N2.7](../spec/N2-querschnittskonzepte.md), [N2.8](../spec/N2-querschnittskonzepte.md) |
 
-QG-01 and QG-02 are coupled: low footprint precludes a queue or scheduler, which in turn forces synchronous processing. The trade-off — a long-running HTTP request — is accepted because the operator is the sole user and the pipeline is bounded by external API latency (see [ADR-002](A09-architecture-decisions.md)).
+QG-01 und QG-02 sind gekoppelt: Geringer Betriebsaufwand schließt eine Queue oder einen Scheduler aus, was wiederum synchrone Verarbeitung erzwingt. Die Abwägung — ein lang laufender HTTP-Request — wird akzeptiert, weil der Anwender der einzige Benutzer ist und die Pipeline durch die Latenz der externen APIs begrenzt wird (siehe [ADR-002](A09-architekturentscheidungen.md)).
 
 ---
 
-## 1.3 Stakeholders
+## 1.3 Stakeholder
 
-| Role | Reach | Architectural expectations |
+| Rolle | Einbindung | Erwartungen an die Architektur |
 |------|-------|-----------------------------|
-| **Operator** | Sole human user (you). | A working voice-to-issue path from any device; ≤ 3 taps to start recording; reliable, surfaced failure modes; recoverable lockout without privileged shell access. |
-| **Local AI agents** (Claude Code, OpenCode, …) | Indirect, via the GitHub Issues neighbour. | Well-formed, type-labelled GitHub issues with sanitised content and a clear boundary between operator-derived content and application-generated structure. No agent-facing API from Herold. |
-| **Hosting provider** | External; shared hosting account. | The runtime stack required by the architecture (Apache, PHP), HTTPS at the public edge, out-of-band file-store write access (e.g. FTP) for deployment and recovery, no dependency on cron or background workers. |
-| **External neighbouring systems** (OpenAI, GitHub) | External REST APIs called synchronously from the pipeline. | Authenticated outbound calls only; rate-limit awareness; idempotent retries from the operator on transient failure. |
+| **Anwender** | Einziger menschlicher Benutzer (der Projektinhaber). | Ein funktionierender Weg von der Sprache zum Issue von jedem Gerät aus; ≤ 3 Taps bis zum Aufnahmestart; zuverlässige, sichtbar gemachte Fehlerfälle; eine Sperre lässt sich ohne privilegierten Shell-Zugang aufheben. |
+| **Lokale KI-Agenten** (Claude Code, OpenCode, …) | Indirekt, über das Nachbarsystem GitHub Issues. | Wohlgeformte, mit dem Typ-Label versehene GitHub Issues mit bereinigtem Inhalt und einer klaren Grenze zwischen vom Anwender stammendem Inhalt und von der Anwendung erzeugter Struktur. Keine an Agenten gerichtete API in Herold. |
+| **Hosting-Anbieter** | Extern; Shared-Hosting-Konto. | Der von der Architektur benötigte Runtime-Stack (Apache, PHP), HTTPS am öffentlichen Rand, Out-of-Band-Schreibzugriff auf die Dateiablage (z. B. FTP) für Deployment und Wiederherstellung, keine Abhängigkeit von Cron oder Hintergrund-Workern. |
+| **Externe Nachbarsysteme** (OpenAI, GitHub) | Externe REST-APIs, die die Pipeline synchron aufruft. | Ausschließlich authentifizierte ausgehende Aufrufe; Beachtung von Ratenbegrenzungen; idempotente Wiederholungen durch den Anwender bei vorübergehenden Fehlern. |
 
-Detailed stakeholder descriptions and constraints: [`../spec/P1-ziele-rahmenbedingungen.md#p13-stakeholders-and-users`](../spec/P1-ziele-rahmenbedingungen.md#p13-stakeholders-and-users) and the constraints annex [`../spec/P1-constraints.md`](../spec/P1-constraints.md).
+Ausführliche Beschreibungen der Stakeholder und Randbedingungen: [`../spec/P1-ziele-rahmenbedingungen.md#p13-stakeholders-and-users`](../spec/P1-ziele-rahmenbedingungen.md#p13-stakeholder-und-benutzer) sowie der Randbedingungs-Anhang [`../spec/P1-randbedingungen.md`](../spec/P1-randbedingungen.md).

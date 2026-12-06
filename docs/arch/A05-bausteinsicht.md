@@ -1,336 +1,336 @@
-# 5 Building Block View
+# 5 Bausteinsicht
 
-The building block view refines the system top-down, alternating black boxes and white boxes per refinement level (Starke/Hruschka, *SW-Arch kompakt*, ch. 5):
+Die Bausteinsicht verfeinert das System von oben nach unten und wechselt dabei je Verfeinerungsebene zwischen Blackboxes und Whiteboxes (Starke/Hruschka, *SW-Arch kompakt*, Kap. 5):
 
-- **Level 0** is the context view of [chapter 3](A03-context-and-scope.md) — Herold as one black box among its neighbours.
-- **Level 1** ([§ 5.1](#51-whitebox-overall-system)) opens that black box: the whitebox *Herold* and, as [§ 5.1.1](#511-blackbox-ui-shell)–[§ 5.1.6](#516-blackbox-log-redaction), the black-box descriptions of its six contained building blocks.
-- **Level 2** ([§ 5.2](#52-level-2)) opens four of those six blocks as whiteboxes, each with its own diagram; the contained elements appear as black boxes.
-- **Level 3** ([§ 5.3](#53-level-3)) opens one level-2 black box — `AIService` — whose inner seam structure carries an architectural decision of its own.
+- **Ebene 0** ist die Kontextsicht aus [Kapitel 3](A03-kontextabgrenzung.md) — Herold als eine Blackbox unter seinen Nachbarn.
+- **Ebene 1** ([§ 5.1](#51-whitebox-gesamtsystem)) öffnet diese Blackbox: die Whitebox *Herold* und, als [§ 5.1.1](#511-blackbox-browser-oberfläche)–[§ 5.1.6](#516-blackbox-log-schwärzung), die Blackbox-Beschreibungen ihrer sechs lokalen Bausteine.
+- **Ebene 2** ([§ 5.2](#52-ebene-2)) öffnet vier dieser sechs Bausteine als Whiteboxes, jede mit eigenem Diagramm; die enthaltenen Elemente erscheinen dort als Blackboxes.
+- **Ebene 3** ([§ 5.3](#53-ebene-3)) öffnet eine Blackbox der Ebene 2 — `AIService` —, deren innere Nahtstellenstruktur eine eigene Architekturentscheidung trägt.
 
-Every block maps to a concrete directory, class, file, or method in the source tree; nothing is aspirational. Refinement is deliberately asymmetric: a branch ends as soon as further decomposition would only restate code (justifications at the end of each level).
+Jeder Baustein entspricht einem konkreten Verzeichnis, einer Klasse, einer Datei oder einer Methode im Quellbaum; nichts davon ist bloß angestrebt. Die Verfeinerung ist bewusst asymmetrisch: Ein Zweig endet, sobald eine weitere Zerlegung nur noch den Code wiederholen würde (Begründungen jeweils am Ende jeder Ebene).
 
-**Description templates.** Blocks are described with the templates of Starke/Hruschka (*SW-Arch kompakt*, p. 35 blackbox, p. 39 whitebox), which are the richer variant of the fields [arc42 v8](https://docs.arc42.org/section-5/) asks for here:
+**Beschreibungsvorlagen.** Die Bausteine werden mit den Vorlagen von Starke/Hruschka beschrieben (*SW-Arch kompakt*, S. 35 Blackbox, S. 39 Whitebox); sie sind die ausführlichere Variante der Felder, die [arc42 v8](https://docs.arc42.org/section-5/) an dieser Stelle verlangt:
 
-| Template | Rows |
+| Vorlage | Zeilen |
 |----------|------|
-| **Blackbox** (§§ 5.1.1–5.1.6) | Purpose/Responsibility · Interface(s) provided · Interface(s) required · Quality/performance · Dependencies · Code artefacts · Fulfilled requirements · Variability · Tests · Open issues · Refined in |
-| **Whitebox** (§ 5.1, §§ 5.2.1–5.2.4, § 5.3.1) | Whitebox of · Overview diagram · Contained building blocks · Local relationships · Design decisions · Rejected alternatives · References · Open issues |
+| **Blackbox** (§§ 5.1.1–5.1.6) | Zweck/Verantwortlichkeit · Bereitgestellte Schnittstelle(n) · Benötigte Schnittstelle(n) · Qualitäts-/Leistungsmerkmale · Abhängigkeiten · Code-Artefakte · Erfüllte Anforderungen · Variabilität · Tests · Offene Punkte · Verfeinert in |
+| **Whitebox** (§ 5.1, §§ 5.2.1–5.2.4, § 5.3.1) | Whitebox zu · Übersichtsdiagramm · Lokale Bausteine · Lokale Beziehungen und Abhängigkeiten · Entwurfsentscheidungen · Verworfene Entwurfsalternativen · Verweise · Offene Punkte |
 
-Three deviations, all deliberate: the two list-valued whitebox rows are rendered as separate tables below the template table; the local black boxes of levels 2 and 3 use the tabular short form both sources permit, because a full template per file would only restate code; *Refined in* is added as a navigation row. Global decisions stay in [chapter 9](A09-architecture-decisions.md) and are referenced, not repeated (book, p. 40).
+Drei Abweichungen, alle beabsichtigt: Die beiden listenwertigen Whitebox-Zeilen werden als eigene Tabellen unterhalb der Vorlagentabelle dargestellt; die lokalen Blackboxes der Ebenen 2 und 3 verwenden die tabellarische Kurzform, die beide Quellen zulassen, weil eine vollständige Vorlage pro Datei nur den Code wiederholen würde; *Verfeinert in* ist als Navigationszeile ergänzt. Übergreifende Entscheidungen bleiben in [Kapitel 9](A09-architekturentscheidungen.md) und werden referenziert, nicht wiederholt (Buch, S. 40).
 
-The figure below shows the complete decomposition at a glance — the refinement schema of the book applied to Herold. Grey folders are black boxes, framed packages are the whiteboxes that open them, and each dashed *refined* edge connects a black box on level *n* to its whitebox on level *n + 1*:
+Die folgende Abbildung zeigt die vollständige Zerlegung auf einen Blick — das Verfeinerungsschema des Buches, angewandt auf Herold. Graue Ordner sind Blackboxes, umrahmte Pakete die Whiteboxes, die sie öffnen, und jede gestrichelte Kante *verfeinert* verbindet eine Blackbox auf Ebene *n* mit ihrer Whitebox auf Ebene *n + 1*:
 
-![Building Block View — decomposition overview](diagrams-png/a05-decomposition-overview.png)
+![Bausteinsicht — Zerlegungsübersicht](diagrams-png/a05-decomposition-overview.png)
 
-*Source: [`diagrams/a05-decomposition-overview.plantuml`](diagrams/a05-decomposition-overview.plantuml). This overview shows structure only; the relations inside each whitebox are drawn in the per-whitebox diagrams of [§ 5.1](#51-whitebox-overall-system)–[§ 5.3](#53-level-3).*
+*Quelle: [`diagrams/a05-decomposition-overview.plantuml`](diagrams/a05-decomposition-overview.plantuml). Diese Übersicht zeigt nur die Struktur; die Beziehungen innerhalb jeder Whitebox sind in den Diagrammen der einzelnen Whiteboxes in [§ 5.1](#51-whitebox-gesamtsystem)–[§ 5.3](#53-ebene-3) dargestellt.*
 
 ---
 
-## 5.1 Whitebox Overall System
+## 5.1 Whitebox Gesamtsystem
 
-![Building Block View — Level 1](diagrams-png/a05-building-blocks.png)
+![Bausteinsicht — Ebene 1](diagrams-png/a05-building-blocks.png)
 
-| Whitebox | Content |
+| Whitebox | Inhalt |
 |----------|---------|
-| **Whitebox of** | **Herold** — the level-0 black box of [chapter 3](A03-context-and-scope.md). |
-| **Overview diagram** | Figure above; source [`diagrams/a05-building-blocks.plantuml`](diagrams/a05-building-blocks.plantuml). |
-| **Contained building blocks** | Six blocks — table below, described as black boxes in §§ 5.1.1–5.1.6. |
-| **Local relationships** | The cross-block interfaces — table below. |
-| **Design decisions** | One Laravel monolith, one deployable ([ADR-004](A09-architecture-decisions.md#adr-004-laravel-monolith-as-a-single-deployable-application-platform)); Inertia separates browser-executed from server-executed code without introducing an API tier ([ADR-001](A09-architecture-decisions.md#adr-001-inertiajs-as-frontend-bridge-no-separate-api-layer-for-the-browser-ui)). The cut lines inside the monolith follow the four-layer strategy of [§ 4.2](A04-solution-strategy.md#42-top-level-decomposition) and one integration seam per external neighbour ([S1](../spec/S1-nachbarsysteme.md)); for the AI provider these seams are also the portability boundary demanded by [QG-04](A01-introduction-and-goals.md#12-quality-goals). |
-| **Rejected alternatives** | SPA against a separate JSON API tier, Blade + Alpine ([ADR-001](A09-architecture-decisions.md#adr-001-inertiajs-as-frontend-bridge-no-separate-api-layer-for-the-browser-ui)); queue/cron-based processing ([ADR-002](A09-architecture-decisions.md#adr-002-devprod-parity----apache--synchronous-processing)); local ticket store plus agent memory ([ADR-003](A09-architecture-decisions.md#adr-003-github-issues-as-sole-ticket-store)). |
-| **References** | Runtime: [chapter 6](A06-runtime-view.md). Deployment: [chapter 7](A07-deployment-view.md). Cross-cutting rules: [chapter 8](A08-cross-cutting-concepts.md). |
-| **Open issues** | `Middleware/VerifyApiKey` belongs to no block's behaviour — [D-06](A11-risks-and-technical-debts.md#112-technical-debts). |
+| **Whitebox zu** | **Herold** — die Blackbox der Ebene 0 aus [Kapitel 3](A03-kontextabgrenzung.md). |
+| **Übersichtsdiagramm** | Abbildung oben; Quelle [`diagrams/a05-building-blocks.plantuml`](diagrams/a05-building-blocks.plantuml). |
+| **Lokale Bausteine** | Sechs Bausteine — Tabelle unten, als Blackboxes beschrieben in §§ 5.1.1–5.1.6. |
+| **Lokale Beziehungen und Abhängigkeiten** | Die bausteinübergreifenden Schnittstellen — Tabelle unten. |
+| **Entwurfsentscheidungen** | Ein Laravel-Monolith, eine Deployment-Einheit ([ADR-004](A09-architekturentscheidungen.md#adr-004-laravel-monolith-als-anwendungsplattform-mit-einer-einzigen-deployment-einheit)); Inertia trennt im Browser ausgeführten von auf dem Server ausgeführtem Code, ohne eine API-Schicht einzuführen ([ADR-001](A09-architekturentscheidungen.md#adr-001-inertiajs-als-frontend-brücke-keine-separate-api-schicht-für-die-browser-oberfläche)). Die Schnittlinien innerhalb des Monolithen folgen der Vier-Schichten-Strategie aus [§ 4.2](A04-loesungsstrategie.md#42-zerlegung-auf-oberster-ebene) und dem Grundsatz einer Integrations-Nahtstelle pro externem Nachbarn ([S1](../spec/S1-nachbarsysteme.md)); für den KI-Anbieter sind diese Nahtstellen zugleich die Portabilitätsgrenze, die [QG-04](A01-einfuehrung-und-ziele.md#12-qualitätsziele) verlangt. |
+| **Verworfene Entwurfsalternativen** | SPA gegen eine separate JSON-API-Schicht, Blade + Alpine ([ADR-001](A09-architekturentscheidungen.md#adr-001-inertiajs-als-frontend-brücke-keine-separate-api-schicht-für-die-browser-oberfläche)); Queue-/Cron-basierte Verarbeitung ([ADR-002](A09-architekturentscheidungen.md#adr-002-parität-von-entwicklung-und-produktion----apache--synchrone-verarbeitung)); lokale Ticket-Ablage plus Agentengedächtnis ([ADR-003](A09-architekturentscheidungen.md#adr-003-github-issues-als-einzige-ticket-ablage)). |
+| **Verweise** | Laufzeit: [Kapitel 6](A06-laufzeitsicht.md). Verteilung: [Kapitel 7](A07-verteilungssicht.md). Querschnittliche Regeln: [Kapitel 8](A08-querschnittliche-konzepte.md). |
+| **Offene Punkte** | `Middleware/VerifyApiKey` gehört zum Verhalten keines Bausteins — [D-06](A11-risiken-und-technische-schulden.md#112-technische-schulden). |
 
-**Contained building blocks** (black boxes at this level; described in §§ 5.1.1–5.1.6):
+**Lokale Bausteine** (auf dieser Ebene Blackboxes; beschrieben in §§ 5.1.1–5.1.6):
 
-| # | Block | Code artefacts | Responsibility (one line) |
+| # | Baustein | Code-Artefakte | Verantwortlichkeit (in einer Zeile) |
 |---|-------|----------------|---------------------------|
-| [5.1.1](#511-blackbox-ui-shell) | **UI Shell** | `resources/js/` | Everything executed in the operator's browser. |
-| [5.1.2](#512-blackbox-web-edge) | **Web Edge** | `routes/web.php`, `app/Http/` | HTTP boundary, auth gate, validation — and the pipeline orchestration. |
-| [5.1.3](#513-blackbox-domain-services) | **Domain Services** | `app/Services/` | Herold-owned logic between edge and adapters. |
-| [5.1.4](#514-blackbox-integration-adapters) | **Integration Adapters** | `app/Services/` | The only code knowing external endpoints and credentials. |
-| [5.1.5](#515-blackbox-persistence) | **Persistence** | `app/Models/`, `app/Enums/`, `storage/` | Eloquent models, SQLite schema, audio file store. |
-| [5.1.6](#516-blackbox-log-redaction) | **Log Redaction** | `app/Logging/` | Secret masking on every log channel. |
+| [5.1.1](#511-blackbox-browser-oberfläche) | **Browser-Oberfläche** | `resources/js/` | Alles, was im Browser des Anwenders ausgeführt wird. |
+| [5.1.2](#512-blackbox-web-schicht) | **Web-Schicht** | `routes/web.php`, `app/Http/` | HTTP-Grenze, Authentifizierungsschranke, Validierung — und die Orchestrierung der Pipeline. |
+| [5.1.3](#513-blackbox-fachdienste) | **Fachdienste** | `app/Services/` | Herold-eigene Logik zwischen Web-Schicht und Adaptern. |
+| [5.1.4](#514-blackbox-integrationsadapter) | **Integrationsadapter** | `app/Services/` | Der einzige Code, der externe Endpunkte und Zugangsdaten kennt. |
+| [5.1.5](#515-blackbox-persistenz) | **Persistenz** | `app/Models/`, `app/Enums/`, `storage/` | Eloquent-Modelle, SQLite-Schema, Audio-Dateiablage. |
+| [5.1.6](#516-blackbox-log-schwärzung) | **Log-Schwärzung** | `app/Logging/` | Maskierung von Geheimnissen auf jedem Log-Kanal. |
 
-**Local relationships** (cross-block interfaces; each is detailed in the whitebox that owns it):
+**Lokale Beziehungen und Abhängigkeiten** (bausteinübergreifende Schnittstellen; jede wird in der Whitebox ausgeführt, zu der sie gehört):
 
-| Interface | Between | Contract |
+| Schnittstelle | Zwischen | Vertrag |
 |-----------|---------|----------|
-| Inertia page protocol | UI Shell ↔ Web Edge | Server-driven page props over HTTPS; no separate JSON API for the browser (ADR-001). Two deliberate exceptions: `GET /types` (prompt-stripped type catalogue as JSON) and `GET /notes/{note}/audio` (audio streaming). |
-| Audio upload | UI Shell → Web Edge | `POST /notes` as `multipart/form-data` (`audio` blob + `type` + `metadata`), validated by `StoreVoiceNoteRequest` ([§ 8.3](A08-cross-cutting-concepts.md#83-validation)). |
-| AI seam | Web Edge / Domain Services → Integration Adapters | `transcribe(string $audioPath): string` and `chat(string $systemPrompt, string $userMessage, float $temperature): array` — the application-owned boundary of [ADR-007](A09-architecture-decisions.md#adr-007-application-owned-ai-adapter-over-laravel-http), behind which the AI provider is replaceable; refined in [§ 5.3.1](#531-whitebox-aiservice). |
-| Ticket seam | Web Edge → Integration Adapters | `createIssue(string $title, string $body, array $labels): array{number, html_url}` — the one-way push of [S1.5](../spec/S1-nachbarsysteme.md#s15-nb-04--github-issues-api). |
-| Persistence access | Web Edge, Domain Services → Persistence | Eloquent model API and the `local` storage disk; no other block writes durable state. |
-| Type catalogue | all server-side blocks → `config/herold.php` | Per-type bindings (label, icon, `github_label`, `extra_fields`, `preprocessing_prompt`); the single resolution point of [N2.2](../spec/N2-querschnittskonzepte.md#n22-type-driven-configuration), detailed in [§ 8.2](A08-cross-cutting-concepts.md#82-type-driven-configuration). |
-| Log stream | all server-side blocks → Log Redaction | Not called but intercepted: every record on the `single`, `daily`, and `stderr` channels ([§ 8.7](A08-cross-cutting-concepts.md#87-logging)). |
+| Inertia-Seitenprotokoll | Browser-Oberfläche ↔ Web-Schicht | Serverseitig gesteuerte Seiten-Props über HTTPS; keine separate JSON-API für den Browser (ADR-001). Zwei bewusste Ausnahmen: `GET /types` (Typkatalog ohne Prompts als JSON) und `GET /notes/{note}/audio` (Audio-Streaming). |
+| Audio-Upload | Browser-Oberfläche → Web-Schicht | `POST /notes` als `multipart/form-data` (`audio`-Blob + `type` + `metadata`), validiert durch `StoreVoiceNoteRequest` ([§ 8.3](A08-querschnittliche-konzepte.md#83-validierung)). |
+| KI-Nahtstelle | Web-Schicht / Fachdienste → Integrationsadapter | `transcribe(string $audioPath): string` und `chat(string $systemPrompt, string $userMessage, float $temperature): array` — die anwendungseigene Grenze aus [ADR-007](A09-architekturentscheidungen.md#adr-007-anwendungseigener-ki-adapter-über-laravel-http), hinter der der KI-Anbieter austauschbar ist; verfeinert in [§ 5.3.1](#531-whitebox-aiservice). |
+| Ticket-Nahtstelle | Web-Schicht → Integrationsadapter | `createIssue(string $title, string $body, array $labels): array{number, html_url}` — der Einweg-Push aus [S1.5](../spec/S1-nachbarsysteme.md#s15-nb-04--github-issues-api). |
+| Persistenzzugriff | Web-Schicht, Fachdienste → Persistenz | Eloquent-Modell-API und die Storage-Disk `local`; kein anderer Baustein schreibt dauerhaften Zustand. |
+| Typkatalog | alle serverseitigen Bausteine → `config/herold.php` | Typspezifische Bindungen (Label, Icon, `github_label`, `extra_fields`, `preprocessing_prompt`); die zentrale Auflösungsstelle aus [N2.2](../spec/N2-querschnittskonzepte.md#n22-typgesteuerte-konfiguration), ausgeführt in [§ 8.2](A08-querschnittliche-konzepte.md#82-typgesteuerte-konfiguration). |
+| Log-Strom | alle serverseitigen Bausteine → Log-Schwärzung | Nicht aufgerufen, sondern abgefangen: jeder Datensatz auf den Kanälen `single`, `daily` und `stderr` ([§ 8.7](A08-querschnittliche-konzepte.md#87-logging)). |
 
-The UI Shell is *served by* the deployable but *executes in* the browser; the deployment consequences of that split are covered in [chapter 7](A07-deployment-view.md). The runtime interplay of the blocks is traced per scenario in [chapter 6](A06-runtime-view.md).
+Die Browser-Oberfläche wird von der Deployment-Einheit *ausgeliefert*, aber im Browser *ausgeführt*; die Folgen dieser Trennung für das Deployment behandelt [Kapitel 7](A07-verteilungssicht.md). Das Zusammenspiel der Bausteine zur Laufzeit wird je Szenario in [Kapitel 6](A06-laufzeitsicht.md) nachgezeichnet.
 
-### 5.1.1 Blackbox UI Shell
+### 5.1.1 Blackbox Browser-Oberfläche
 
-| Blackbox | Content |
+| Blackbox | Inhalt |
 |----------|---------|
-| **Purpose/Responsibility** | Renders the dialogues of [B1](../spec/B1-dialogspezifikation.md), captures audio in-browser, holds transient form state. No business rules, no secrets, no direct calls to external systems. |
-| **Interface(s) provided** | The operator-facing UI. |
-| **Interface(s) required** | The Inertia page protocol, the audio upload, and the two JSON/streaming endpoints of the Web Edge — nothing else; every server contact goes through the Web Edge. |
-| **Quality/performance** | One codebase for desktop and mobile ([NFR-10a-01](../spec/N1-nichtfunktional.md#10a-appearance-requirements)); no client store — every mutation round-trips ([§ 8.10](A08-cross-cutting-concepts.md#810-ui-architecture)). |
-| **Dependencies** | Browser with `MediaRecorder`/`getUserMedia` on an HTTPS origin ([NFR-13a-01](../spec/N1-nichtfunktional.md#13a-expected-physical-environment)); Vite/Node at build time only ([ADR-006](A09-architecture-decisions.md#adr-006-off-host-frontend-build-with-vite)). |
-| **Code artefacts** | `resources/js/` (built into `public/build/` at release time). |
-| **Fulfilled requirements** | [NFR-10a-01](../spec/N1-nichtfunktional.md#10a-appearance-requirements), [NFR-11a-01](../spec/N1-nichtfunktional.md#11a-ease-of-use-requirements), [NFR-13a-01](../spec/N1-nichtfunktional.md#13a-expected-physical-environment). |
-| **Variability** | New dialogue = one page plus its route; new message types need no UI change, because label, icon, and extra fields arrive from the type catalogue; two switchable Vuetify themes. |
-| **Tests** | Vitest component specs, run locally (no CI job runs them); the frontend build is the CI gate ([§ 8.11](A08-cross-cutting-concepts.md#811-development-and-test-concept)). |
-| **Open issues** | The codec preference chain is browser-dependent and only manually verified. |
-| **Refined in** | [§ 5.2.1](#521-whitebox-ui-shell). |
+| **Zweck/Verantwortlichkeit** | Rendert die Dialoge aus [B1](../spec/B1-dialogspezifikation.md), nimmt Audio im Browser auf und hält flüchtigen Formularzustand. Keine Geschäftsregeln, keine Geheimnisse, keine direkten Aufrufe externer Systeme. |
+| **Bereitgestellte Schnittstelle(n)** | Die Benutzeroberfläche für den Anwender. |
+| **Benötigte Schnittstelle(n)** | Das Inertia-Seitenprotokoll, der Audio-Upload und die beiden JSON-/Streaming-Endpunkte der Web-Schicht — sonst nichts; jeder Serverkontakt läuft über die Web-Schicht. |
+| **Qualitäts-/Leistungsmerkmale** | Eine Codebasis für Desktop und Mobilgeräte ([NFR-10a-01](../spec/N1-nichtfunktional.md#10a-anforderungen-an-das-erscheinungsbild)); kein Client-Store — jede Änderung geht über den Server ([§ 8.10](A08-querschnittliche-konzepte.md#810-ui-architektur)). |
+| **Abhängigkeiten** | Browser mit `MediaRecorder`/`getUserMedia` auf einem HTTPS-Origin ([NFR-13a-01](../spec/N1-nichtfunktional.md#13a-erwartete-physische-umgebung)); Vite/Node nur zur Build-Zeit ([ADR-006](A09-architekturentscheidungen.md#adr-006-frontend-build-mit-vite-außerhalb-des-hosts)). |
+| **Code-Artefakte** | `resources/js/` (beim Release nach `public/build/` gebaut). |
+| **Erfüllte Anforderungen** | [NFR-10a-01](../spec/N1-nichtfunktional.md#10a-anforderungen-an-das-erscheinungsbild), [NFR-11a-01](../spec/N1-nichtfunktional.md#11a-anforderungen-an-die-bedienbarkeit), [NFR-13a-01](../spec/N1-nichtfunktional.md#13a-erwartete-physische-umgebung). |
+| **Variabilität** | Ein neuer Dialog ist eine Seite plus ihre Route; neue Nachrichtentypen erfordern keine UI-Änderung, weil Label, Icon und Zusatzfelder aus dem Typkatalog kommen; zwei umschaltbare Vuetify-Themes. |
+| **Tests** | Vitest-Komponententests, lokal ausgeführt (kein CI-Job führt sie aus); der Frontend-Build ist die CI-Hürde ([§ 8.11](A08-querschnittliche-konzepte.md#811-entwicklungs--und-testkonzept)). |
+| **Offene Punkte** | Die Präferenzkette der Codecs ist browserabhängig und nur manuell geprüft. |
+| **Verfeinert in** | [§ 5.2.1](#521-whitebox-browser-oberfläche). |
 
-### 5.1.2 Blackbox Web Edge
+### 5.1.2 Blackbox Web-Schicht
 
-| Blackbox | Content |
+| Blackbox | Inhalt |
 |----------|---------|
-| **Purpose/Responsibility** | Terminates every HTTP request: route table, session auth gate, rate limits, form-request validation, security headers — and the **pipeline orchestration**: the `process`/`send` controller actions drive the synchronous pipeline of [ADR-002](A09-architecture-decisions.md#adr-002-devprod-parity----apache--synchronous-processing). |
-| **Interface(s) provided** | All HTTP routes: public auth/recovery routes; session-guarded application routes. |
-| **Interface(s) required** | Method calls into Domain Services, Integration Adapters, and Persistence; the type catalogue. |
-| **Quality/performance** | Owns the latency budget of [NFR-12a-01](../spec/N1-nichtfunktional.md#12a-speed-and-latency-requirements): `process`/`send` block for the provider calls, bounded by the host's execution limit ([R-02](A11-risks-and-technical-debts.md#111-risks)). |
-| **Dependencies** | Laravel session, `auth` guard, and `throttle` infrastructure; middleware wiring in `bootstrap/app.php`. |
-| **Code artefacts** | `routes/web.php`, `app/Http/`, wiring in `bootstrap/app.php`. |
-| **Fulfilled requirements** | [NFR-15a-01](../spec/N1-nichtfunktional.md#15a-access-requirements)–[NFR-15a-04](../spec/N1-nichtfunktional.md#15a-access-requirements), [NFR-12a-01](../spec/N1-nichtfunktional.md#12a-speed-and-latency-requirements), [NFR-12d-01](../spec/N1-nichtfunktional.md#12d-reliability-and-availability-requirements). |
-| **Variability** | A new use case is one controller action plus one route; rate limits are per-route parameters; security headers are set once for the whole `web` group. |
-| **Tests** | The bulk of the acceptance suite runs through this block — auth, recovery, upload validation, headers, pipeline ([§ 8.11](A08-cross-cutting-concepts.md#811-development-and-test-concept)). |
-| **Open issues** | Blocking long requests as an accepted ADR-002 consequence ([R-01](A11-risks-and-technical-debts.md#111-risks)); unwired `VerifyApiKey` ([D-06](A11-risks-and-technical-debts.md#112-technical-debts)); upload throttle deviates from spec ([D-07](A11-risks-and-technical-debts.md#112-technical-debts)(c)). |
-| **Refined in** | [§ 5.2.2](#522-whitebox-web-edge). |
+| **Zweck/Verantwortlichkeit** | Nimmt jeden HTTP-Request entgegen: Routentabelle, Session-basierte Authentifizierungsschranke, Ratenbegrenzungen, Validierung per Form Request, Sicherheits-Header — und die **Orchestrierung der Pipeline**: Die Controller-Aktionen `process`/`send` steuern die synchrone Pipeline aus [ADR-002](A09-architekturentscheidungen.md#adr-002-parität-von-entwicklung-und-produktion----apache--synchrone-verarbeitung). |
+| **Bereitgestellte Schnittstelle(n)** | Alle HTTP-Routen: öffentliche Routen für Anmeldung und Wiederherstellung; durch die Session geschützte Anwendungsrouten. |
+| **Benötigte Schnittstelle(n)** | Methodenaufrufe in Fachdienste, Integrationsadapter und Persistenz; der Typkatalog. |
+| **Qualitäts-/Leistungsmerkmale** | Verantwortet das Latenzbudget aus [NFR-12a-01](../spec/N1-nichtfunktional.md#12a-anforderungen-an-geschwindigkeit-und-latenz): `process`/`send` blockieren für die Anbieteraufrufe, begrenzt durch das Ausführungslimit des Hosts ([R-02](A11-risiken-und-technische-schulden.md#111-risiken)). |
+| **Abhängigkeiten** | Session, `auth`-Guard und `throttle`-Infrastruktur von Laravel; Middleware-Verdrahtung in `bootstrap/app.php`. |
+| **Code-Artefakte** | `routes/web.php`, `app/Http/`, Verdrahtung in `bootstrap/app.php`. |
+| **Erfüllte Anforderungen** | [NFR-15a-01](../spec/N1-nichtfunktional.md#15a-zugriffsanforderungen)–[NFR-15a-04](../spec/N1-nichtfunktional.md#15a-zugriffsanforderungen), [NFR-12a-01](../spec/N1-nichtfunktional.md#12a-anforderungen-an-geschwindigkeit-und-latenz), [NFR-12d-01](../spec/N1-nichtfunktional.md#12d-anforderungen-an-zuverlässigkeit-und-verfügbarkeit). |
+| **Variabilität** | Ein neuer Anwendungsfall ist eine Controller-Aktion plus eine Route; Ratenbegrenzungen sind Parameter pro Route; Sicherheits-Header werden einmal für die gesamte `web`-Gruppe gesetzt. |
+| **Tests** | Der Großteil der Akzeptanztest-Suite läuft durch diesen Baustein — Anmeldung, Wiederherstellung, Upload-Validierung, Header, Pipeline ([§ 8.11](A08-querschnittliche-konzepte.md#811-entwicklungs--und-testkonzept)). |
+| **Offene Punkte** | Blockierende lange Requests als akzeptierte Konsequenz aus ADR-002 ([R-01](A11-risiken-und-technische-schulden.md#111-risiken)); nicht verdrahtetes `VerifyApiKey` ([D-06](A11-risiken-und-technische-schulden.md#112-technische-schulden)); Upload-Drosselung weicht von der Spezifikation ab ([D-07](A11-risiken-und-technische-schulden.md#112-technische-schulden)(c)). |
+| **Verfeinert in** | [§ 5.2.2](#522-whitebox-web-schicht). |
 
-### 5.1.3 Blackbox Domain Services
+### 5.1.3 Blackbox Fachdienste
 
-| Blackbox | Content |
+| Blackbox | Inhalt |
 |----------|---------|
-| **Purpose/Responsibility** | Herold-owned logic that is neither HTTP handling nor external integration: prompt assembly and content post-processing, markdown sanitisation, message-type resolution, TOTP computation and verification. |
-| **Interface(s) provided** | `process(VoiceNote)`, `sanitizeAndWrap(VoiceNote)`, `all()/get()/keys()`, `generateSecret()/provisioningUri()/verify()`. |
-| **Interface(s) required** | The generation seam of the Integration Adapters (`chat()`), Persistence (Eloquent writes), and the type catalogue in `config/herold.php`. |
-| **Quality/performance** | Pure in-process work; the seconds inside `process()` belong to the delegated `chat()` call. |
-| **Dependencies** | The note's type must resolve in the catalogue (unknown type → exception); `TotpService` depends on nothing but PHP's HMAC; no dependency among the four services. |
-| **Code artefacts** | `app/Services/` (`PreprocessingService`, `IssueContentSanitizer`, `MessageTypeRegistry`, `TotpService`). |
-| **Fulfilled requirements** | [NFR-14a-01](../spec/N1-nichtfunktional.md#14a-maintenance-requirements), [NFR-15a-01](../spec/N1-nichtfunktional.md#15a-access-requirements), [NFR-15b-02](../spec/N1-nichtfunktional.md#15b-integrity-requirements), [NFR-15b-04](../spec/N1-nichtfunktional.md#15b-integrity-requirements). |
-| **Variability** | Prompts, extra-field schemas, and labels are configuration, not code ([§ 8.2](A08-cross-cutting-concepts.md#82-type-driven-configuration)); sanitisation rules sit in one class ([§ 8.5](A08-cross-cutting-concepts.md#85-content-sanitisation)). |
-| **Tests** | Acceptance coverage for the pipeline, sanitisation (incl. injection cases), and catalogue-driven extensibility; a unit test pins `TotpService` to the RFC 6238 Appendix B vectors ([§ 8.11](A08-cross-cutting-concepts.md#811-development-and-test-concept)). |
-| **Open issues** | Sanitisation runs only at the dispatch boundary, not at the process/edit boundaries as specified — [D-07](A11-risks-and-technical-debts.md#112-technical-debts)(b). |
-| **Refined in** | [§ 5.2.3](#523-whitebox-domain-services). |
+| **Zweck/Verantwortlichkeit** | Herold-eigene Logik, die weder HTTP-Verarbeitung noch externe Integration ist: Zusammenstellen der Prompts und Nachbearbeitung der Inhalte, Markdown-Bereinigung, Auflösung der Nachrichtentypen, TOTP-Berechnung und -Prüfung. |
+| **Bereitgestellte Schnittstelle(n)** | `process(VoiceNote)`, `sanitizeAndWrap(VoiceNote)`, `all()/get()/keys()`, `generateSecret()/provisioningUri()/verify()`. |
+| **Benötigte Schnittstelle(n)** | Die Nahtstelle Generierung der Integrationsadapter (`chat()`), Persistenz (Schreibzugriffe über Eloquent) und der Typkatalog in `config/herold.php`. |
+| **Qualitäts-/Leistungsmerkmale** | Reine prozessinterne Arbeit; die Sekunden innerhalb von `process()` entfallen auf den delegierten `chat()`-Aufruf. |
+| **Abhängigkeiten** | Der Typ der Notiz muss im Katalog auflösbar sein (unbekannter Typ → Exception); `TotpService` hängt von nichts außer PHPs HMAC ab; keine Abhängigkeiten zwischen den vier Diensten. |
+| **Code-Artefakte** | `app/Services/` (`PreprocessingService`, `IssueContentSanitizer`, `MessageTypeRegistry`, `TotpService`). |
+| **Erfüllte Anforderungen** | [NFR-14a-01](../spec/N1-nichtfunktional.md#14a-wartungsanforderungen), [NFR-15a-01](../spec/N1-nichtfunktional.md#15a-zugriffsanforderungen), [NFR-15b-02](../spec/N1-nichtfunktional.md#15b-integritätsanforderungen), [NFR-15b-04](../spec/N1-nichtfunktional.md#15b-integritätsanforderungen). |
+| **Variabilität** | Prompts, Schemas der Zusatzfelder und Labels sind Konfiguration, kein Code ([§ 8.2](A08-querschnittliche-konzepte.md#82-typgesteuerte-konfiguration)); die Bereinigungsregeln liegen in einer Klasse ([§ 8.5](A08-querschnittliche-konzepte.md#85-inhaltsbereinigung)). |
+| **Tests** | Akzeptanztests für die Pipeline, die Bereinigung (inkl. Injection-Fällen) und die katalogbasierte Erweiterbarkeit; ein Unit-Test bindet `TotpService` an die Testvektoren aus RFC 6238, Anhang B ([§ 8.11](A08-querschnittliche-konzepte.md#811-entwicklungs--und-testkonzept)). |
+| **Offene Punkte** | Die Bereinigung läuft nur an der Versandgrenze, nicht wie spezifiziert auch an den Grenzen von Verarbeitung und Bearbeitung — [D-07](A11-risiken-und-technische-schulden.md#112-technische-schulden)(b). |
+| **Verfeinert in** | [§ 5.2.3](#523-whitebox-fachdienste). |
 
-### 5.1.4 Blackbox Integration Adapters
+### 5.1.4 Blackbox Integrationsadapter
 
-| Blackbox | Content |
+| Blackbox | Inhalt |
 |----------|---------|
-| **Purpose/Responsibility** | The only code that knows external endpoints, payload shapes, and credentials — one logical seam per neighbour: transcription (NB-02), generation (NB-03), ticket dispatch (NB-04). Both adapter classes use Laravel's `Http` facade; [ADR-007](A09-architecture-decisions.md#adr-007-application-owned-ai-adapter-over-laravel-http) records why no AI/vendor SDK is currently used. |
-| **Interface(s) provided** | The AI seam and the ticket seam (see the interface table above). |
-| **Interface(s) required** | Credentials and repository coordinates from `config/herold.php`; HTTPS egress to `api.openai.com` and `api.github.com`. |
-| **Quality/performance** | Timeouts are the only guardrail (120 s transcription, 30 s GitHub); availability is the providers' ([R-01](A11-risks-and-technical-debts.md#111-risks)); a missing credential fails at construction. |
-| **Dependencies** | Reachability of both neighbours; outbound HTTPS; secrets present in the environment ([chapter 7](A07-deployment-view.md)). |
-| **Code artefacts** | `app/Services/` (`AIService`, `GitHubService`). |
-| **Fulfilled requirements** | [NFR-14c-01](../spec/N1-nichtfunktional.md#14c-adaptability-requirements), [NFR-15b-01](../spec/N1-nichtfunktional.md#15b-integrity-requirements); realises [S1.3](../spec/S1-nachbarsysteme.md#s13-nb-02--openai-whisper-api)–[S1.5](../spec/S1-nachbarsysteme.md#s15-nb-04--github-issues-api). |
-| **Variability** | A provider swap replaces an adapter body behind unchanged signatures ([QG-04](A01-introduction-and-goals.md#12-quality-goals)); credentials, base URL, and repository target are configuration — model identifiers are not. |
-| **Tests** | Both seams are replaced by container-injected doubles in the acceptance suite, which doubles as proof of substitutability ([§ 8.11](A08-cross-cutting-concepts.md#811-development-and-test-concept)). |
-| **Open issues** | Model identifiers hard-coded — [R-07](A11-risks-and-technical-debts.md#111-risks), [D-07](A11-risks-and-technical-debts.md#112-technical-debts)(e); no automated test against the real providers — [D-03](A11-risks-and-technical-debts.md#112-technical-debts). |
-| **Refined in** | [§ 5.2.4](#524-whitebox-integration-adapters), then [§ 5.3.1](#531-whitebox-aiservice). |
+| **Zweck/Verantwortlichkeit** | Der einzige Code, der externe Endpunkte, Nutzdatenformate und Zugangsdaten kennt — eine logische Nahtstelle pro Nachbar: Transkription (NB-02), Generierung (NB-03), Ticket-Versand (NB-04). Beide Adapterklassen verwenden die `Http`-Facade von Laravel; [ADR-007](A09-architekturentscheidungen.md#adr-007-anwendungseigener-ki-adapter-über-laravel-http) hält fest, warum derzeit kein KI- oder Hersteller-SDK verwendet wird. |
+| **Bereitgestellte Schnittstelle(n)** | Die KI-Nahtstelle und die Ticket-Nahtstelle (siehe Schnittstellentabelle oben). |
+| **Benötigte Schnittstelle(n)** | Zugangsdaten und Repository-Koordinaten aus `config/herold.php`; ausgehendes HTTPS zu `api.openai.com` und `api.github.com`. |
+| **Qualitäts-/Leistungsmerkmale** | Timeouts sind die einzige Schutzvorkehrung (120 s Transkription, 30 s GitHub); die Verfügbarkeit liegt bei den Anbietern ([R-01](A11-risiken-und-technische-schulden.md#111-risiken)); fehlende Zugangsdaten führen bereits bei der Konstruktion zum Fehler. |
+| **Abhängigkeiten** | Erreichbarkeit beider Nachbarn; ausgehendes HTTPS; Geheimnisse in der Umgebung vorhanden ([Kapitel 7](A07-verteilungssicht.md)). |
+| **Code-Artefakte** | `app/Services/` (`AIService`, `GitHubService`). |
+| **Erfüllte Anforderungen** | [NFR-14c-01](../spec/N1-nichtfunktional.md#14c-anforderungen-an-die-anpassbarkeit), [NFR-15b-01](../spec/N1-nichtfunktional.md#15b-integritätsanforderungen); setzt [S1.3](../spec/S1-nachbarsysteme.md#s13-nb-02--openai-whisper-api)–[S1.5](../spec/S1-nachbarsysteme.md#s15-nb-04--github-issues-api) um. |
+| **Variabilität** | Ein Anbieterwechsel ersetzt den Rumpf eines Adapters hinter unveränderten Signaturen ([QG-04](A01-einfuehrung-und-ziele.md#12-qualitätsziele)); Zugangsdaten, Basis-URL und Ziel-Repository sind Konfiguration — Modellkennungen nicht. |
+| **Tests** | Beide Nahtstellen werden in der Akzeptanztest-Suite durch per Container injizierte Test-Doubles ersetzt, was zugleich die Austauschbarkeit belegt ([§ 8.11](A08-querschnittliche-konzepte.md#811-entwicklungs--und-testkonzept)). |
+| **Offene Punkte** | Modellkennungen fest codiert — [R-07](A11-risiken-und-technische-schulden.md#111-risiken), [D-07](A11-risiken-und-technische-schulden.md#112-technische-schulden)(e); kein automatisierter Test gegen die echten Anbieter — [D-03](A11-risiken-und-technische-schulden.md#112-technische-schulden). |
+| **Verfeinert in** | [§ 5.2.4](#524-whitebox-integrationsadapter), danach [§ 5.3.1](#531-whitebox-aiservice). |
 
-### 5.1.5 Blackbox Persistence
+### 5.1.5 Blackbox Persistenz
 
-| Blackbox | Content |
+| Blackbox | Inhalt |
 |----------|---------|
-| **Purpose/Responsibility** | Owns all durable state: the `VoiceNote` and `User` Eloquent models, the `NoteStatus` enum, the SQLite schema selected by [ADR-005](A09-architecture-decisions.md#adr-005-sqlite-as-embedded-persistence) (incl. the users-singleton trigger), and the private audio file store. |
-| **Interface(s) provided** | Eloquent model API and `Storage` disk `local`. |
-| **Interface(s) required** | None (leaf block). |
-| **Quality/performance** | One SQLite file with single-writer semantics, sized for single-user load ([CON-3a-04](../spec/P1-constraints.md#con-3a-04-single-user-system)); audio stays outside the document root and is streamed, never served statically. |
-| **Dependencies** | Writable database file and `storage/app/private/` on the host; migrations applied manually, never in the request path ([chapter 7](A07-deployment-view.md)). |
-| **Code artefacts** | `app/Models/`, `app/Enums/`, `database/migrations/`, `storage/app/private/`. |
-| **Fulfilled requirements** | [CON-3a-03](../spec/P1-constraints.md#con-3a-03-low-footprint-database), [CON-3a-04](../spec/P1-constraints.md#con-3a-04-single-user-system). |
-| **Variability** | Schema evolves by migration only; the audio store is a filesystem disk, so relocating it is configuration; the singleton constraint lives in the schema and thus survives any new call path. |
-| **Tests** | The DB-level singleton guarantee has its own acceptance test; every other test exercises the models against in-memory SQLite ([§ 8.11](A08-cross-cutting-concepts.md#811-development-and-test-concept)). |
-| **Open issues** | Framework-only columns on `users` — [D-02](A11-risks-and-technical-debts.md#112-technical-debts); persisted transcript versus spec postcondition — [D-07](A11-risks-and-technical-debts.md#112-technical-debts)(d); hosting-side SQLite risk and missing backup — [R-03](A11-risks-and-technical-debts.md#111-risks), [D-04](A11-risks-and-technical-debts.md#112-technical-debts). |
-| **Refined in** | Not refined further: its inner structure is a data model, not a component structure — documented as [§ 8.1](A08-cross-cutting-concepts.md#81-domain-model-and-persistence) with the [relational data model](diagrams-png/relational-datamodel.png). |
+| **Zweck/Verantwortlichkeit** | Verantwortet den gesamten dauerhaften Zustand: die Eloquent-Modelle `VoiceNote` und `User`, das Enum `NoteStatus`, das durch [ADR-005](A09-architekturentscheidungen.md#adr-005-sqlite-als-eingebettete-persistenz) gewählte SQLite-Schema (inkl. des users-Singleton-Triggers) und die private Audio-Dateiablage. |
+| **Bereitgestellte Schnittstelle(n)** | Eloquent-Modell-API und die `Storage`-Disk `local`. |
+| **Benötigte Schnittstelle(n)** | Keine (Blattbaustein). |
+| **Qualitäts-/Leistungsmerkmale** | Eine SQLite-Datei mit Single-Writer-Semantik, ausgelegt auf die Last eines einzelnen Benutzers ([CON-3a-04](../spec/P1-randbedingungen.md#con-3a-04-einzelbenutzersystem)); Audio liegt außerhalb des Document Root und wird gestreamt, nie statisch ausgeliefert. |
+| **Abhängigkeiten** | Beschreibbare Datenbankdatei und `storage/app/private/` auf dem Host; Migrationen werden manuell ausgeführt, nie im Request-Pfad ([Kapitel 7](A07-verteilungssicht.md)). |
+| **Code-Artefakte** | `app/Models/`, `app/Enums/`, `database/migrations/`, `storage/app/private/`. |
+| **Erfüllte Anforderungen** | [CON-3a-03](../spec/P1-randbedingungen.md#con-3a-03-ressourcenschonende-datenbank), [CON-3a-04](../spec/P1-randbedingungen.md#con-3a-04-einzelbenutzersystem). |
+| **Variabilität** | Das Schema entwickelt sich ausschließlich über Migrationen; die Audio-Ablage ist eine Dateisystem-Disk, ihre Verlagerung ist also Konfiguration; die Singleton-Bedingung liegt im Schema und gilt damit auch für jeden neuen Aufrufpfad. |
+| **Tests** | Die Singleton-Garantie auf Datenbankebene hat einen eigenen Akzeptanztest; alle übrigen Tests prüfen die Modelle gegen In-Memory-SQLite ([§ 8.11](A08-querschnittliche-konzepte.md#811-entwicklungs--und-testkonzept)). |
+| **Offene Punkte** | Nur vom Framework genutzte Spalten in `users` — [D-02](A11-risiken-und-technische-schulden.md#112-technische-schulden); persistiertes Transkript gegenüber der Nachbedingung der Spezifikation — [D-07](A11-risiken-und-technische-schulden.md#112-technische-schulden)(d); SQLite-Risiko auf Seiten des Hostings und fehlendes Backup — [R-03](A11-risiken-und-technische-schulden.md#111-risiken), [D-04](A11-risiken-und-technische-schulden.md#112-technische-schulden). |
+| **Verfeinert in** | Nicht weiter verfeinert: Die innere Struktur ist ein Datenmodell, keine Komponentenstruktur — dokumentiert in [§ 8.1](A08-querschnittliche-konzepte.md#81-domänenmodell-und-persistenz) mit dem [relationalen Datenmodell](diagrams-png/relational-datamodel.png). |
 
-### 5.1.6 Blackbox Log Redaction
+### 5.1.6 Blackbox Log-Schwärzung
 
-| Blackbox | Content |
+| Blackbox | Inhalt |
 |----------|---------|
-| **Purpose/Responsibility** | Passive block: a Monolog tap that masks secrets in every log entry emitted by the other blocks, on the `single`, `daily`, and `stderr` channels. |
-| **Interface(s) provided** | None callable — it intercepts. |
-| **Interface(s) required** | The config keys whose values it masks. |
-| **Quality/performance** | One pass per record, no I/O of its own; being a channel-level tap it cannot be bypassed by a forgetful caller — the property that makes it a block rather than a convention. |
-| **Dependencies** | Channel configuration in `config/logging.php`. |
-| **Code artefacts** | `app/Logging/` (`RedactSecrets`, `SecretRedactionProcessor`), wired in `config/logging.php`. |
-| **Fulfilled requirements** | [NFR-15b-03](../spec/N1-nichtfunktional.md#15b-integrity-requirements). |
-| **Variability** | Extending protection means one entry in the rule set; a new channel only needs the tap declared. |
-| **Tests** | Own acceptance test asserting secrets never reach the log output ([§ 8.11](A08-cross-cutting-concepts.md#811-development-and-test-concept)). |
-| **Open issues** | None. |
-| **Refined in** | Not refined further: two classes with one rule set — documented as [§ 8.7](A08-cross-cutting-concepts.md#87-logging). |
+| **Zweck/Verantwortlichkeit** | Passiver Baustein: ein Monolog-Tap, der Geheimnisse in jedem Log-Eintrag der übrigen Bausteine maskiert, auf den Kanälen `single`, `daily` und `stderr`. |
+| **Bereitgestellte Schnittstelle(n)** | Keine aufrufbare — der Baustein fängt ab. |
+| **Benötigte Schnittstelle(n)** | Die Konfigurationsschlüssel, deren Werte er maskiert. |
+| **Qualitäts-/Leistungsmerkmale** | Ein Durchlauf pro Datensatz, keine eigene I/O; als Tap auf Kanalebene kann er von einem nachlässigen Aufrufer nicht umgangen werden — genau die Eigenschaft, die ihn zu einem Baustein statt zu einer Konvention macht. |
+| **Abhängigkeiten** | Kanalkonfiguration in `config/logging.php`. |
+| **Code-Artefakte** | `app/Logging/` (`RedactSecrets`, `SecretRedactionProcessor`), verdrahtet in `config/logging.php`. |
+| **Erfüllte Anforderungen** | [NFR-15b-03](../spec/N1-nichtfunktional.md#15b-integritätsanforderungen). |
+| **Variabilität** | Den Schutz zu erweitern bedeutet einen Eintrag im Regelsatz; ein neuer Kanal muss nur den Tap deklarieren. |
+| **Tests** | Eigener Akzeptanztest, der sicherstellt, dass Geheimnisse nie in die Log-Ausgabe gelangen ([§ 8.11](A08-querschnittliche-konzepte.md#811-entwicklungs--und-testkonzept)). |
+| **Offene Punkte** | Keine. |
+| **Verfeinert in** | Nicht weiter verfeinert: zwei Klassen mit einem Regelsatz — dokumentiert in [§ 8.7](A08-querschnittliche-konzepte.md#87-logging). |
 
 ---
 
-## 5.2 Level 2
+## 5.2 Ebene 2
 
-Level 2 opens the level-1 black boxes 5.1.1–5.1.4 as whiteboxes — one subsection, one diagram each. In the diagrams, grey boxes denote *other* level-1 blocks (context of the whitebox, not content). Persistence and Log Redaction are not refined (justification in §§ 5.1.5–5.1.6). Local black boxes use the tabular short form.
+Ebene 2 öffnet die Blackboxes 5.1.1–5.1.4 der Ebene 1 als Whiteboxes — je ein Unterabschnitt und ein Diagramm. In den Diagrammen stehen graue Kästen für *andere* Bausteine der Ebene 1 (Kontext der Whitebox, nicht deren Inhalt). Persistenz und Log-Schwärzung werden nicht verfeinert (Begründung in §§ 5.1.5–5.1.6). Lokale Blackboxes verwenden die tabellarische Kurzform.
 
-### 5.2.1 Whitebox UI Shell
+### 5.2.1 Whitebox Browser-Oberfläche
 
-![Level 2 — Whitebox UI Shell](diagrams-png/a05-l2-ui-shell.png)
+![Ebene 2 — Whitebox Browser-Oberfläche](diagrams-png/a05-l2-ui-shell.png)
 
-| Whitebox | Content |
+| Whitebox | Inhalt |
 |----------|---------|
-| **Whitebox of** | [§ 5.1.1 Blackbox UI Shell](#511-blackbox-ui-shell). |
-| **Overview diagram** | Figure above; source [`diagrams/a05-l2-ui-shell.plantuml`](diagrams/a05-l2-ui-shell.plantuml). |
-| **Contained building blocks** | Six local blocks — table below. |
-| **Local relationships** | Table below; the only outbound relationships leave towards the Web Edge. |
-| **Design decisions** | The decomposition mirrors the Vue/Inertia idiom: one page per dialogue of [B1](../spec/B1-dialogspezifikation.md), reusable components below, browser-API access isolated in composables — so the one platform-dependent piece (`MediaRecorder`) sits in a single composable. |
-| **Rejected alternatives** | A client-side store (Pinia/Vuex) — state is server state ([§ 8.10](A08-cross-cutting-concepts.md#810-ui-architecture)); per-page recording code instead of one composable. |
-| **References** | [B1](../spec/B1-dialogspezifikation.md), [`DESIGN.md`](../../DESIGN.md), [§ 8.10](A08-cross-cutting-concepts.md#810-ui-architecture). |
-| **Open issues** | See § 5.1.1 (codec chain). |
+| **Whitebox zu** | [§ 5.1.1 Blackbox Browser-Oberfläche](#511-blackbox-browser-oberfläche). |
+| **Übersichtsdiagramm** | Abbildung oben; Quelle [`diagrams/a05-l2-ui-shell.plantuml`](diagrams/a05-l2-ui-shell.plantuml). |
+| **Lokale Bausteine** | Sechs lokale Bausteine — Tabelle unten. |
+| **Lokale Beziehungen und Abhängigkeiten** | Tabelle unten; die einzigen ausgehenden Beziehungen führen zur Web-Schicht. |
+| **Entwurfsentscheidungen** | Die Zerlegung folgt dem Vue/Inertia-Idiom: eine Seite pro Dialog aus [B1](../spec/B1-dialogspezifikation.md), darunter wiederverwendbare Komponenten, Zugriffe auf Browser-APIs isoliert in Composables — so sitzt das einzige plattformabhängige Teil (`MediaRecorder`) in einem einzigen Composable. |
+| **Verworfene Entwurfsalternativen** | Ein clientseitiger Store (Pinia/Vuex) — der Zustand ist Serverzustand ([§ 8.10](A08-querschnittliche-konzepte.md#810-ui-architektur)); Aufnahmecode pro Seite statt eines Composables. |
+| **Verweise** | [B1](../spec/B1-dialogspezifikation.md), [`DESIGN.md`](../../DESIGN.md), [§ 8.10](A08-querschnittliche-konzepte.md#810-ui-architektur). |
+| **Offene Punkte** | Siehe § 5.1.1 (Codec-Kette). |
 
-Contained black boxes (paths relative to `resources/js/`):
+Lokale Blackboxes (Pfade relativ zu `resources/js/`):
 
-| Block | Responsibility |
+| Baustein | Verantwortlichkeit |
 |-------|----------------|
-| `app.ts` | Entry point: creates the Inertia app with an eager page resolver over `Pages/`, plus the Vuetify setup with the two custom themes (dark as default). |
-| `Layouts/` (×1) | The single responsive chrome per [NFR-10a-01](../spec/N1-nichtfunktional.md#10a-appearance-requirements): navigation drawer on desktop, bottom navigation on mobile, the four top-level destinations, and sign-out. |
-| `Pages/` (×10) | One page per dialogue of [B1](../spec/B1-dialogspezifikation.md): dashboard, note list and note detail (status stepper plus the Process/Send actions), recording, settings, and the authentication set (sign-in, TOTP enrolment and verification, recovery). |
-| `Components/` (×5) | The reusable widgets the pages compose from — recorder UI, type selection, note card, status badge, transcript editor. No page-specific logic. |
-| `Composables/` (×2) | The two pieces of stateful browser logic kept out of the components: audio capture (`MediaRecorder`, container-format preference chain, blob assembly) and triggering the two pipeline actions. |
-| `Types/` | Shared TypeScript contracts mirroring the Inertia props; compile-time only, no runtime code. |
+| `app.ts` | Einstiegspunkt: erzeugt die Inertia-App mit einem Eager-Page-Resolver über `Pages/` sowie das Vuetify-Setup mit den beiden eigenen Themes (dunkel als Standard). |
+| `Layouts/` (×1) | Der einzige responsive Anwendungsrahmen gemäß [NFR-10a-01](../spec/N1-nichtfunktional.md#10a-anforderungen-an-das-erscheinungsbild): Navigation Drawer auf dem Desktop, Bottom Navigation auf Mobilgeräten, die vier Hauptziele und die Abmeldung. |
+| `Pages/` (×10) | Eine Seite pro Dialog aus [B1](../spec/B1-dialogspezifikation.md): Dashboard, Notizliste und Notizdetail (Status-Stepper plus die Aktionen Process/Send), Aufnahme, Einstellungen und die Gruppe der Authentifizierungsseiten (Anmeldung, TOTP-Einrichtung und -Prüfung, Wiederherstellung). |
+| `Components/` (×5) | Die wiederverwendbaren Widgets, aus denen die Seiten zusammengesetzt werden — Recorder-UI, Typauswahl, Notizkarte, Status-Badge, Transkript-Editor. Keine seitenspezifische Logik. |
+| `Composables/` (×2) | Die beiden zustandsbehafteten Teile der Browser-Logik, die aus den Komponenten herausgehalten werden: die Audioaufnahme (`MediaRecorder`, Präferenzkette der Containerformate, Zusammensetzen des Blobs) und das Auslösen der beiden Pipeline-Aktionen. |
+| `Types/` | Gemeinsame TypeScript-Verträge, die die Inertia-Props abbilden; nur zur Compile-Zeit, kein Laufzeitcode. |
 
-Local relationships:
+Lokale Beziehungen und Abhängigkeiten:
 
-| Relationship | Contract |
+| Beziehung | Vertrag |
 |--------------|----------|
-| `app.ts` → `Layouts/` → `Pages/` | Page resolution and layout wrapping. |
-| `Pages/` → `Components/` | Pages compose the widgets; the components' own nesting stays inside `Components/`. |
-| `Components/`, `Pages/` → `Composables/` | Audio capture is consumed by the recorder component and its page; the pipeline actions by the note detail page. |
-| `Pages/`, `Layouts/` → `Types/` | Compile-time prop contracts only. |
-| `app.ts`, `Pages/` → Web Edge (outbound) | Inertia visits and form posts; the multipart audio upload; the two pipeline posts; audio streaming on the note detail page. |
+| `app.ts` → `Layouts/` → `Pages/` | Auflösung der Seiten und Einbettung ins Layout. |
+| `Pages/` → `Components/` | Die Seiten setzen die Widgets zusammen; die Verschachtelung der Komponenten untereinander bleibt innerhalb von `Components/`. |
+| `Components/`, `Pages/` → `Composables/` | Die Audioaufnahme wird von der Recorder-Komponente und ihrer Seite genutzt, die Pipeline-Aktionen von der Notizdetailseite. |
+| `Pages/`, `Layouts/` → `Types/` | Nur Prop-Verträge zur Compile-Zeit. |
+| `app.ts`, `Pages/` → Web-Schicht (ausgehend) | Inertia-Visits und Formular-Posts; der Multipart-Audio-Upload; die beiden Pipeline-Posts; Audio-Streaming auf der Notizdetailseite. |
 
-### 5.2.2 Whitebox Web Edge
+### 5.2.2 Whitebox Web-Schicht
 
-![Level 2 — Whitebox Web Edge](diagrams-png/a05-l2-web-edge.png)
+![Ebene 2 — Whitebox Web-Schicht](diagrams-png/a05-l2-web-edge.png)
 
-| Whitebox | Content |
+| Whitebox | Inhalt |
 |----------|---------|
-| **Whitebox of** | [§ 5.1.2 Blackbox Web Edge](#512-blackbox-web-edge). |
-| **Overview diagram** | Figure above; source [`diagrams/a05-l2-web-edge.plantuml`](diagrams/a05-l2-web-edge.plantuml). |
-| **Contained building blocks** | Four local blocks — table below. |
-| **Local relationships** | Table below; outbound towards Domain Services, Integration Adapters, Persistence, and the type catalogue. |
-| **Design decisions** | One controller per dialogue area; validation extracted where it is schema-driven (capture); the auth flow concentrated in a single class so the gate has one owner, with the TOTP algorithm delegated to `TotpService` ([§ 5.2.3](#523-whitebox-domain-services)). Security headers are middleware, not per-response code. |
-| **Rejected alternatives** | Separate controllers per pipeline step — both actions operate on the same aggregate and share its guards; middleware-based API-key auth for the browser UI — the class exists but stays unwired. |
-| **References** | [§ 8.4](A08-cross-cutting-concepts.md#84-authentication-and-session), [§ 8.3](A08-cross-cutting-concepts.md#83-validation), [F2](../spec/F2-anwendungsfaelle.md), [chapter 6](A06-runtime-view.md). |
-| **Open issues** | `Middleware/VerifyApiKey` exists in the tree but is wired nowhere — [D-06](A11-risks-and-technical-debts.md#112-technical-debts). |
+| **Whitebox zu** | [§ 5.1.2 Blackbox Web-Schicht](#512-blackbox-web-schicht). |
+| **Übersichtsdiagramm** | Abbildung oben; Quelle [`diagrams/a05-l2-web-edge.plantuml`](diagrams/a05-l2-web-edge.plantuml). |
+| **Lokale Bausteine** | Vier lokale Bausteine — Tabelle unten. |
+| **Lokale Beziehungen und Abhängigkeiten** | Tabelle unten; ausgehend zu Fachdiensten, Integrationsadaptern, Persistenz und Typkatalog. |
+| **Entwurfsentscheidungen** | Ein Controller pro Dialogbereich; die Validierung ist dort ausgelagert, wo sie schemagesteuert ist (Aufnahme); der Anmeldeablauf ist in einer einzigen Klasse gebündelt, damit die Schranke genau einen Verantwortlichen hat, wobei der TOTP-Algorithmus an `TotpService` delegiert wird ([§ 5.2.3](#523-whitebox-fachdienste)). Sicherheits-Header sind Middleware, kein Code pro Response. |
+| **Verworfene Entwurfsalternativen** | Separate Controller pro Pipeline-Schritt — beide Aktionen arbeiten auf demselben Aggregat und teilen dessen Schutzprüfungen; Middleware-basierte API-Schlüssel-Authentifizierung für die Browser-Oberfläche — die Klasse existiert, bleibt aber unverdrahtet. |
+| **Verweise** | [§ 8.4](A08-querschnittliche-konzepte.md#84-authentifizierung-und-session), [§ 8.3](A08-querschnittliche-konzepte.md#83-validierung), [F2](../spec/F2-anwendungsfaelle.md), [Kapitel 6](A06-laufzeitsicht.md). |
+| **Offene Punkte** | `Middleware/VerifyApiKey` existiert im Quellbaum, ist aber nirgends verdrahtet — [D-06](A11-risiken-und-technische-schulden.md#112-technische-schulden). |
 
-Contained black boxes (all under `app/Http/` unless noted):
+Lokale Blackboxes (alle unter `app/Http/`, sofern nicht anders angegeben):
 
-| Block | Responsibility |
+| Baustein | Verantwortlichkeit |
 |-------|----------------|
-| `routes/web.php` | The single route table: the public sign-in, TOTP, and recovery routes, everything else behind the session `auth` guard, and the per-route rate limits of [NFR-15a-02](../spec/N1-nichtfunktional.md#15a-access-requirements) ([§ 8.3](A08-cross-cutting-concepts.md#83-validation)). |
-| `Controllers/` (×4) | One controller per dialogue area: authentication (both factors, enrolment, recovery — the home-rolled RFC-6238 computation of [ADR-010](A09-architecture-decisions.md#adr-010-home-rolled-totp-instead-of-a-library) is delegated to `TotpService`, [§ 8.4](A08-cross-cutting-concepts.md#84-authentication-and-session)); voice notes — the pipeline orchestrator of [UC-05](../spec/F2-anwendungsfaelle.md#uc-05--capture-voice-note)–[UC-11](../spec/F2-anwendungsfaelle.md#uc-11--delete-a-voice-note) with the two long-running synchronous actions of [ADR-002](A09-architecture-decisions.md#adr-002-devprod-parity----apache--synchronous-processing) ([chapter 6](A06-runtime-view.md)); dashboard ([UC-13](../spec/F2-anwendungsfaelle.md#uc-13--view-dashboard)); settings ([UC-12](../spec/F2-anwendungsfaelle.md#uc-12--view-settings)). |
-| `Requests/` (×1) | Capture validation, derived from the type catalogue rather than hard-coded, plus the strip of undeclared metadata keys ([§ 8.3](A08-cross-cutting-concepts.md#83-validation)). |
-| `Middleware/` (×2) | The response hardening headers on the whole `web` group ([§ 8.4](A08-cross-cutting-concepts.md#84-authentication-and-session)); the second class is unwired dead code (see *Open issues*). |
+| `routes/web.php` | Die einzige Routentabelle: die öffentlichen Routen für Anmeldung, TOTP und Wiederherstellung, alles Übrige hinter dem Session-`auth`-Guard, sowie die Ratenbegrenzungen pro Route aus [NFR-15a-02](../spec/N1-nichtfunktional.md#15a-zugriffsanforderungen) ([§ 8.3](A08-querschnittliche-konzepte.md#83-validierung)). |
+| `Controllers/` (×4) | Ein Controller pro Dialogbereich: Authentifizierung (beide Faktoren, Einrichtung, Wiederherstellung — die selbst implementierte RFC-6238-Berechnung aus [ADR-010](A09-architekturentscheidungen.md#adr-010-selbst-implementiertes-totp-statt-einer-bibliothek) ist an `TotpService` delegiert, [§ 8.4](A08-querschnittliche-konzepte.md#84-authentifizierung-und-session)); Sprachnotizen — der Pipeline-Orchestrator für [UC-05](../spec/F2-anwendungsfaelle.md#uc-05--sprachnotiz-aufnehmen)–[UC-11](../spec/F2-anwendungsfaelle.md#uc-11--sprachnotiz-löschen) mit den beiden lang laufenden synchronen Aktionen aus [ADR-002](A09-architekturentscheidungen.md#adr-002-parität-von-entwicklung-und-produktion----apache--synchrone-verarbeitung) ([Kapitel 6](A06-laufzeitsicht.md)); Dashboard ([UC-13](../spec/F2-anwendungsfaelle.md#uc-13--dashboard-ansehen)); Einstellungen ([UC-12](../spec/F2-anwendungsfaelle.md#uc-12--einstellungen-ansehen)). |
+| `Requests/` (×1) | Validierung der Aufnahme, aus dem Typkatalog abgeleitet statt fest codiert, plus das Entfernen nicht deklarierter Metadaten-Schlüssel ([§ 8.3](A08-querschnittliche-konzepte.md#83-validierung)). |
+| `Middleware/` (×2) | Die härtenden Response-Header für die gesamte `web`-Gruppe ([§ 8.4](A08-querschnittliche-konzepte.md#84-authentifizierung-und-session)); die zweite Klasse ist unverdrahteter toter Code (siehe *Offene Punkte*). |
 
-Local relationships:
+Lokale Beziehungen und Abhängigkeiten:
 
-| Relationship | Contract |
+| Beziehung | Vertrag |
 |--------------|----------|
-| UI Shell → `routes/web.php` (inbound) | HTTPS: Inertia visits, form posts, multipart upload, audio streaming. |
-| `routes/web.php` → `Controllers/` | One route group per controller: the authentication routes (throttled, public), the note routes (auth guard, capture throttled), the dashboard, and the settings view. |
-| `Middleware/` ∙ `routes/web.php` | Not called but interposed: the header middleware is appended to the `web` group, not invoked per response. |
-| `Controllers/` → `Requests/` → type catalogue | Capture validation delegated to the form request, whose rules derive from the catalogue. |
-| `Controllers/` → Domain Services (outbound) | Preprocessing on *Process*, sanitisation on *Send*, the type-catalogue projection for Inertia props and `GET /types`, and TOTP secret generation, provisioning URI, and code verification on sign-in. |
-| `Controllers/` → Integration Adapters (outbound) | The transcription seam on *Process*, the ticket seam on *Send*. |
-| `Controllers/` → Persistence (outbound) | Note CRUD, status, and audio path; the single user record with its credential material; dashboard aggregates. |
-| `Controllers/` → type catalogue (outbound) | The GitHub target for the read-only settings view. |
+| Browser-Oberfläche → `routes/web.php` (eingehend) | HTTPS: Inertia-Visits, Formular-Posts, Multipart-Upload, Audio-Streaming. |
+| `routes/web.php` → `Controllers/` | Eine Routengruppe pro Controller: die Authentifizierungsrouten (gedrosselt, öffentlich), die Notizrouten (Auth-Guard, Aufnahme gedrosselt), das Dashboard und die Einstellungsansicht. |
+| `Middleware/` ∙ `routes/web.php` | Nicht aufgerufen, sondern vorgeschaltet: Die Header-Middleware wird an die `web`-Gruppe angehängt, nicht pro Response aufgerufen. |
+| `Controllers/` → `Requests/` → Typkatalog | Die Validierung der Aufnahme ist an den Form Request delegiert, dessen Regeln aus dem Katalog abgeleitet werden. |
+| `Controllers/` → Fachdienste (ausgehend) | Vorverarbeitung bei *Process*, Bereinigung bei *Send*, die Projektion des Typkatalogs für Inertia-Props und `GET /types` sowie TOTP-Geheimniserzeugung, Provisioning-URI und Codeprüfung bei der Anmeldung. |
+| `Controllers/` → Integrationsadapter (ausgehend) | Die Nahtstelle Transkription bei *Process*, die Ticket-Nahtstelle bei *Send*. |
+| `Controllers/` → Persistenz (ausgehend) | CRUD für Notizen, Status und Audiopfad; der einzige Benutzerdatensatz mit seinem Zugangsdatenmaterial; Dashboard-Aggregate. |
+| `Controllers/` → Typkatalog (ausgehend) | Das GitHub-Ziel für die schreibgeschützte Einstellungsansicht. |
 
-### 5.2.3 Whitebox Domain Services
+### 5.2.3 Whitebox Fachdienste
 
-![Level 2 — Whitebox Domain Services](diagrams-png/a05-l2-domain-services.png)
+![Ebene 2 — Whitebox Fachdienste](diagrams-png/a05-l2-domain-services.png)
 
-| Whitebox | Content |
+| Whitebox | Inhalt |
 |----------|---------|
-| **Whitebox of** | [§ 5.1.3 Blackbox Domain Services](#513-blackbox-domain-services). |
-| **Overview diagram** | Figure above; source [`diagrams/a05-l2-domain-services.plantuml`](diagrams/a05-l2-domain-services.plantuml). |
-| **Contained building blocks** | Four services — table below. |
-| **Local relationships** | Table below — note the absence of relationships *between* the four services. |
-| **Design decisions** | Four services, four concerns, no mutual dependencies — the three content services each consume the type catalogue independently, which keeps [N2.2](../spec/N2-querschnittskonzepte.md#n22-type-driven-configuration)'s single resolution point honest. Prompt-stripping lives in the registry, so the leak surface of [NFR-15b-02](../spec/N1-nichtfunktional.md#15b-integrity-requirements) is one method wide. `TotpService` is pure computation with no I/O, so the RFC 6238 algorithm is unit-testable with a fixed timestamp. |
-| **Rejected alternatives** | One combined `NoteProcessingService` — sanitisation is needed at the dispatch boundary independently of preprocessing; TOTP as private `AuthController` methods (the original form) — not testable in isolation against the RFC vectors. |
-| **References** | [§ 8.2](A08-cross-cutting-concepts.md#82-type-driven-configuration), [§ 8.4](A08-cross-cutting-concepts.md#84-authentication-and-session), [§ 8.5](A08-cross-cutting-concepts.md#85-content-sanitisation), [chapter 6](A06-runtime-view.md). |
-| **Open issues** | Sanitisation is invoked only on `send` — [D-07](A11-risks-and-technical-debts.md#112-technical-debts)(b). |
+| **Whitebox zu** | [§ 5.1.3 Blackbox Fachdienste](#513-blackbox-fachdienste). |
+| **Übersichtsdiagramm** | Abbildung oben; Quelle [`diagrams/a05-l2-domain-services.plantuml`](diagrams/a05-l2-domain-services.plantuml). |
+| **Lokale Bausteine** | Vier Dienste — Tabelle unten. |
+| **Lokale Beziehungen und Abhängigkeiten** | Tabelle unten — bemerkenswert ist das Fehlen von Beziehungen *zwischen* den vier Diensten. |
+| **Entwurfsentscheidungen** | Vier Dienste, vier Belange, keine gegenseitigen Abhängigkeiten — die drei Inhaltsdienste lesen den Typkatalog jeweils unabhängig, wodurch die zentrale Auflösungsstelle aus [N2.2](../spec/N2-querschnittskonzepte.md#n22-typgesteuerte-konfiguration) tatsächlich die einzige bleibt. Das Entfernen der Prompts liegt in der Registry, sodass die Angriffsfläche für ein Leck im Sinne von [NFR-15b-02](../spec/N1-nichtfunktional.md#15b-integritätsanforderungen) genau eine Methode breit ist. `TotpService` ist reine Berechnung ohne I/O, sodass der Algorithmus aus RFC 6238 mit festem Zeitstempel per Unit-Test prüfbar ist. |
+| **Verworfene Entwurfsalternativen** | Ein kombinierter `NoteProcessingService` — die Bereinigung wird an der Versandgrenze unabhängig von der Vorverarbeitung benötigt; TOTP als private Methoden von `AuthController` (die ursprüngliche Form) — nicht isoliert gegen die RFC-Testvektoren testbar. |
+| **Verweise** | [§ 8.2](A08-querschnittliche-konzepte.md#82-typgesteuerte-konfiguration), [§ 8.4](A08-querschnittliche-konzepte.md#84-authentifizierung-und-session), [§ 8.5](A08-querschnittliche-konzepte.md#85-inhaltsbereinigung), [Kapitel 6](A06-laufzeitsicht.md). |
+| **Offene Punkte** | Die Bereinigung wird nur bei `send` aufgerufen — [D-07](A11-risiken-und-technische-schulden.md#112-technische-schulden)(b). |
 
-Contained black boxes (all under `app/Services/`):
+Lokale Blackboxes (alle unter `app/Services/`):
 
-| Block | Interface | Responsibility |
+| Baustein | Schnittstelle | Verantwortlichkeit |
 |-------|-----------|----------------|
-| `PreprocessingService` | `process(VoiceNote): void` | Assembles the type-specific prompt from the catalogue (unknown type → exception), calls the generation seam, and persists the generated title, body, and extracted extra fields together with the new status ([§ 8.2](A08-cross-cutting-concepts.md#82-type-driven-configuration), [chapter 6](A06-runtime-view.md)). |
-| `IssueContentSanitizer` | `sanitizeAndWrap(VoiceNote): string` | Composes the dispatched issue body from sanitised note content plus a generated metadata section — the neutralisation and visual delimitation demanded by [NFR-15b-04](../spec/N1-nichtfunktional.md#15b-integrity-requirements); rules in [§ 8.5](A08-cross-cutting-concepts.md#85-content-sanitisation). |
-| `MessageTypeRegistry` | `all(): array`, `get(string): ?array`, `keys(): array` | The browser-safe projection of the type catalogue: the prompt-bearing entries are stripped before anything reaches the UI Shell — the enforcement point of [NFR-15b-02](../spec/N1-nichtfunktional.md#15b-integrity-requirements). |
-| `TotpService` | `generateSecret(): string`, `provisioningUri(string, string): string`, `verify(string, string, ?int): ?int` | The home-rolled RFC 6238/4226 second factor of [ADR-010](A09-architecture-decisions.md#adr-010-home-rolled-totp-instead-of-a-library): 160-bit Base32 secret, `otpauth://` provisioning URI, HMAC-SHA1 6-digit codes on 30 s steps, ±1 step drift window, constant-time comparison, single-use codes via the last accepted counter ([§ 8.4](A08-cross-cutting-concepts.md#84-authentication-and-session)). |
+| `PreprocessingService` | `process(VoiceNote): void` | Stellt den typspezifischen Prompt aus dem Katalog zusammen (unbekannter Typ → Exception), ruft die Nahtstelle Generierung auf und persistiert den generierten Titel, den Body und die extrahierten Zusatzfelder zusammen mit dem neuen Status ([§ 8.2](A08-querschnittliche-konzepte.md#82-typgesteuerte-konfiguration), [Kapitel 6](A06-laufzeitsicht.md)). |
+| `IssueContentSanitizer` | `sanitizeAndWrap(VoiceNote): string` | Setzt den zu versendenden Issue-Body aus dem bereinigten Notizinhalt und einem generierten Metadatenabschnitt zusammen — die Neutralisierung und sichtbare Abgrenzung, die [NFR-15b-04](../spec/N1-nichtfunktional.md#15b-integritätsanforderungen) verlangt; Regeln in [§ 8.5](A08-querschnittliche-konzepte.md#85-inhaltsbereinigung). |
+| `MessageTypeRegistry` | `all(): array`, `get(string): ?array`, `keys(): array` | Die browsersichere Projektion des Typkatalogs: Die Prompt-haltigen Einträge werden entfernt, bevor irgendetwas die Browser-Oberfläche erreicht — der Durchsetzungspunkt von [NFR-15b-02](../spec/N1-nichtfunktional.md#15b-integritätsanforderungen). |
+| `TotpService` | `generateSecret(): string`, `provisioningUri(string, string): string`, `verify(string, string, ?int): ?int` | Der selbst implementierte zweite Faktor nach RFC 6238/4226 aus [ADR-010](A09-architekturentscheidungen.md#adr-010-selbst-implementiertes-totp-statt-einer-bibliothek): 160-Bit-Base32-Geheimnis, `otpauth://`-Provisioning-URI, sechsstellige HMAC-SHA1-Codes in 30-s-Schritten, Driftfenster von ±1 Schritt, Vergleich in konstanter Zeit, Einmalverwendung der Codes über den zuletzt akzeptierten Zähler ([§ 8.4](A08-querschnittliche-konzepte.md#84-authentifizierung-und-session)). |
 
-Local relationships:
+Lokale Beziehungen und Abhängigkeiten:
 
-| Relationship | Contract |
+| Beziehung | Vertrag |
 |--------------|----------|
-| Web Edge → the four services (inbound) | `process(note)` on *Process* ([UC-06](../spec/F2-anwendungsfaelle.md#uc-06--process-voice-note)); `sanitizeAndWrap(note)` on *Send* ([UC-08](../spec/F2-anwendungsfaelle.md#uc-08--dispatch-voice-note)); `all()`/`get()`/`keys()` for Inertia props and `GET /types`; `generateSecret()`/`provisioningUri()`/`verify()` on sign-in and enrolment ([UC-01](../spec/F2-anwendungsfaelle.md#uc-01--sign-in), [UC-02](../spec/F2-anwendungsfaelle.md#uc-02--enrol-second-factor)). |
-| `PreprocessingService` → Integration Adapters (outbound) | `chat()` — the generation seam. |
-| `PreprocessingService` → Persistence (outbound) | Generated title and body, merged metadata, new status. |
-| the three content services → type catalogue (outbound) | Prompt and extraction schema (preprocessing); extra-field labels for the metadata section (sanitizer); the stripped catalogue (registry). |
+| Web-Schicht → die vier Dienste (eingehend) | `process(note)` bei *Process* ([UC-06](../spec/F2-anwendungsfaelle.md#uc-06--sprachnotiz-verarbeiten)); `sanitizeAndWrap(note)` bei *Send* ([UC-08](../spec/F2-anwendungsfaelle.md#uc-08--sprachnotiz-versenden)); `all()`/`get()`/`keys()` für Inertia-Props und `GET /types`; `generateSecret()`/`provisioningUri()`/`verify()` bei Anmeldung und Einrichtung ([UC-01](../spec/F2-anwendungsfaelle.md#uc-01--anmelden), [UC-02](../spec/F2-anwendungsfaelle.md#uc-02--zweiten-faktor-einrichten)). |
+| `PreprocessingService` → Integrationsadapter (ausgehend) | `chat()` — die Nahtstelle Generierung. |
+| `PreprocessingService` → Persistenz (ausgehend) | Generierter Titel und Body, zusammengeführte Metadaten, neuer Status. |
+| die drei Inhaltsdienste → Typkatalog (ausgehend) | Prompt und Extraktionsschema (Vorverarbeitung); Labels der Zusatzfelder für den Metadatenabschnitt (Sanitizer); der bereinigte Katalog ohne Prompts (Registry). |
 
-### 5.2.4 Whitebox Integration Adapters
+### 5.2.4 Whitebox Integrationsadapter
 
-![Level 2 — Whitebox Integration Adapters](diagrams-png/a05-l2-integration-adapters.png)
+![Ebene 2 — Whitebox Integrationsadapter](diagrams-png/a05-l2-integration-adapters.png)
 
-| Whitebox | Content |
+| Whitebox | Inhalt |
 |----------|---------|
-| **Whitebox of** | [§ 5.1.4 Blackbox Integration Adapters](#514-blackbox-integration-adapters). |
-| **Overview diagram** | Figure above; source [`diagrams/a05-l2-integration-adapters.plantuml`](diagrams/a05-l2-integration-adapters.plantuml). |
-| **Contained building blocks** | Two classes carrying three seams — table below. |
-| **Local relationships** | Table below; the only HTTPS calls Herold makes to neighbours. There is no relationship between the two classes. |
-| **Design decisions** | Three logical seams — one per neighbour NB-02/NB-03/NB-04 ([S1.3](../spec/S1-nachbarsysteme.md#s13-nb-02--openai-whisper-api)–[S1.5](../spec/S1-nachbarsysteme.md#s15-nb-04--github-issues-api)) — realised in two classes: the two OpenAI seams share credential and base URL and therefore live in one class, `AIService`; the GitHub seam is its own class. The AI class owns direct Laravel HTTP integration per [ADR-007](A09-architecture-decisions.md#adr-007-application-owned-ai-adapter-over-laravel-http). |
-| **Rejected alternatives** | One class per seam — deferred, not excluded (see [§ 5.3.1](#531-whitebox-aiservice)); generic/provider AI SDKs — reconsidered only if they preserve both application-owned seams ([issue #41](https://github.com/carstenlucke/herold/issues/41)). |
-| **References** | [S1.3](../spec/S1-nachbarsysteme.md#s13-nb-02--openai-whisper-api)–[S1.5](../spec/S1-nachbarsysteme.md#s15-nb-04--github-issues-api), [N2.5](../spec/N2-querschnittskonzepte.md#n25-failure-handling), [§ 8.11](A08-cross-cutting-concepts.md#811-development-and-test-concept). |
-| **Open issues** | Hard-coded model identifiers — [R-07](A11-risks-and-technical-debts.md#111-risks), [D-07](A11-risks-and-technical-debts.md#112-technical-debts)(e); possible migration to `laravel/ai` — [issue #41](https://github.com/carstenlucke/herold/issues/41). |
+| **Whitebox zu** | [§ 5.1.4 Blackbox Integrationsadapter](#514-blackbox-integrationsadapter). |
+| **Übersichtsdiagramm** | Abbildung oben; Quelle [`diagrams/a05-l2-integration-adapters.plantuml`](diagrams/a05-l2-integration-adapters.plantuml). |
+| **Lokale Bausteine** | Zwei Klassen, die drei Nahtstellen tragen — Tabelle unten. |
+| **Lokale Beziehungen und Abhängigkeiten** | Tabelle unten; die einzigen HTTPS-Aufrufe, die Herold an Nachbarn richtet. Zwischen den beiden Klassen besteht keine Beziehung. |
+| **Entwurfsentscheidungen** | Drei logische Nahtstellen — eine pro Nachbar NB-02/NB-03/NB-04 ([S1.3](../spec/S1-nachbarsysteme.md#s13-nb-02--openai-whisper-api)–[S1.5](../spec/S1-nachbarsysteme.md#s15-nb-04--github-issues-api)) —, umgesetzt in zwei Klassen: Die beiden OpenAI-Nahtstellen teilen Zugangsdaten und Basis-URL und liegen deshalb in einer Klasse, `AIService`; die GitHub-Nahtstelle ist eine eigene Klasse. Die KI-Klasse verantwortet die direkte Integration über Laravel HTTP gemäß [ADR-007](A09-architekturentscheidungen.md#adr-007-anwendungseigener-ki-adapter-über-laravel-http). |
+| **Verworfene Entwurfsalternativen** | Eine Klasse pro Nahtstelle — aufgeschoben, nicht ausgeschlossen (siehe [§ 5.3.1](#531-whitebox-aiservice)); generische oder anbieterspezifische KI-SDKs — werden nur erneut erwogen, wenn sie beide anwendungseigenen Nahtstellen erhalten ([Issue #41](https://github.com/carstenlucke/herold/issues/41)). |
+| **Verweise** | [S1.3](../spec/S1-nachbarsysteme.md#s13-nb-02--openai-whisper-api)–[S1.5](../spec/S1-nachbarsysteme.md#s15-nb-04--github-issues-api), [N2.5](../spec/N2-querschnittskonzepte.md#n25-fehlerbehandlung), [§ 8.11](A08-querschnittliche-konzepte.md#811-entwicklungs--und-testkonzept). |
+| **Offene Punkte** | Fest codierte Modellkennungen — [R-07](A11-risiken-und-technische-schulden.md#111-risiken), [D-07](A11-risiken-und-technische-schulden.md#112-technische-schulden)(e); mögliche Migration auf `laravel/ai` — [Issue #41](https://github.com/carstenlucke/herold/issues/41). |
 
-Contained black boxes (all under `app/Services/`):
+Lokale Blackboxes (alle unter `app/Services/`):
 
-| Block | Interface | Responsibility |
+| Baustein | Schnittstelle | Verantwortlichkeit |
 |-------|-----------|----------------|
-| `AIService` | `transcribe(string): string`, `chat(string, string, float): array` | The AI provider boundary ([QG-04](A01-introduction-and-goals.md#12-quality-goals)); credential from the configuration, construction fails fast if unset. Bundles the transcription seam (NB-02) and the generation seam (NB-03) — opened as a whitebox in [§ 5.3.1](#531-whitebox-aiservice). |
-| `GitHubService` | `createIssue(string, string, array): array` | The ticket seam (NB-04): the one-way issue push of [S1.5](../spec/S1-nachbarsysteme.md#s15-nb-04--github-issues-api), with token and repository coordinates from the configuration. Returns the issue reference stored on the note; any non-success response throws. |
+| `AIService` | `transcribe(string): string`, `chat(string, string, float): array` | Die Grenze zum KI-Anbieter ([QG-04](A01-einfuehrung-und-ziele.md#12-qualitätsziele)); Zugangsdaten aus der Konfiguration, die Konstruktion scheitert früh, wenn sie fehlen. Bündelt die Nahtstelle Transkription (NB-02) und die Nahtstelle Generierung (NB-03) — als Whitebox geöffnet in [§ 5.3.1](#531-whitebox-aiservice). |
+| `GitHubService` | `createIssue(string, string, array): array` | Die Ticket-Nahtstelle (NB-04): der Einweg-Push von Issues aus [S1.5](../spec/S1-nachbarsysteme.md#s15-nb-04--github-issues-api), mit Token und Repository-Koordinaten aus der Konfiguration. Liefert die Issue-Referenz, die an der Notiz gespeichert wird; jede nicht erfolgreiche Antwort löst eine Exception aus. |
 
-Local relationships:
+Lokale Beziehungen und Abhängigkeiten:
 
-| Relationship | Contract |
+| Beziehung | Vertrag |
 |--------------|----------|
-| Web Edge → `AIService`, `GitHubService` (inbound) | `transcribe()` on *Process*, `createIssue()` on *Send*. |
-| Domain Services → `AIService` (inbound) | `chat()` from `PreprocessingService`. |
-| both classes → type catalogue (outbound) | The two credentials plus the repository target — both fail fast when unset. |
-| `AIService` → OpenAI (outbound, external) | The two HTTPS endpoints of NB-02 and NB-03, with their own timeouts — detailed in [§ 5.3.1](#531-whitebox-aiservice). |
-| `GitHubService` → GitHub Issues (outbound, external) | Token-authenticated HTTPS issue creation ([S1.5](../spec/S1-nachbarsysteme.md#s15-nb-04--github-issues-api)). |
+| Web-Schicht → `AIService`, `GitHubService` (eingehend) | `transcribe()` bei *Process*, `createIssue()` bei *Send*. |
+| Fachdienste → `AIService` (eingehend) | `chat()` aus `PreprocessingService`. |
+| beide Klassen → Typkatalog (ausgehend) | Die beiden Zugangsdaten plus das Ziel-Repository — beide scheitern früh, wenn sie fehlen. |
+| `AIService` → OpenAI (ausgehend, extern) | Die beiden HTTPS-Endpunkte von NB-02 und NB-03 mit eigenen Timeouts — ausgeführt in [§ 5.3.1](#531-whitebox-aiservice). |
+| `GitHubService` → GitHub Issues (ausgehend, extern) | Token-authentifiziertes Anlegen von Issues über HTTPS ([S1.5](../spec/S1-nachbarsysteme.md#s15-nb-04--github-issues-api)). |
 
 ---
 
-## 5.3 Level 3
+## 5.3 Ebene 3
 
-Level 3 opens the one level-2 black box whose inner structure carries an architectural decision: `AIService`, where two *logically independent* seams share one class. `GitHubService` (single operation), the controllers (flat action methods), and the UI components (leaf files) end their branches at level 2 — refining them would only restate code.
+Ebene 3 öffnet die einzige Blackbox der Ebene 2, deren innere Struktur eine Architekturentscheidung trägt: `AIService`, in der sich zwei *logisch unabhängige* Nahtstellen eine Klasse teilen. `GitHubService` (eine einzige Operation), die Controller (flache Aktionsmethoden) und die UI-Komponenten (Blattdateien) beenden ihre Zweige auf Ebene 2 — eine Verfeinerung würde nur den Code wiederholen.
 
 ### 5.3.1 Whitebox AIService
 
-![Level 3 — Whitebox AIService](diagrams-png/a05-l3-aiservice.png)
+![Ebene 3 — Whitebox AIService](diagrams-png/a05-l3-aiservice.png)
 
-| Whitebox | Content |
+| Whitebox | Inhalt |
 |----------|---------|
-| **Whitebox of** | `AIService`, a black box of [§ 5.2.4](#524-whitebox-integration-adapters). |
-| **Overview diagram** | Figure above; source [`diagrams/a05-l3-aiservice.plantuml`](diagrams/a05-l3-aiservice.plantuml). |
-| **Contained building blocks** | Two seams plus shared plumbing — table below. |
-| **Local relationships** | Both seams use the shared plumbing and neither knows the other; each calls its own OpenAI endpoint (see the contracts below). |
-| **Design decisions** | The spec treats transcription (NB-02, [S1.3](../spec/S1-nachbarsysteme.md#s13-nb-02--openai-whisper-api)) and generation (NB-03, [S1.4](../spec/S1-nachbarsysteme.md#s14-nb-03--openai-chat-completion-api)) as distinct neighbours, and [NFR-14c-01](../spec/N1-nichtfunktional.md#14c-adaptability-requirements) demands that each be replaceable independently. Inside the class the two seams share only the Bearer credential, base URL, and Laravel HTTP transport selected by [ADR-007](A09-architecture-decisions.md#adr-007-application-owned-ai-adapter-over-laravel-http). A provider switch cuts along these method boundaries even though both are methods of `app/Services/AIService.php` today. |
-| **Rejected alternatives** | One class per seam — it would duplicate credential handling for no present gain, but becomes mandatory the moment the two seams stop sharing a provider (e.g. transcription moves to a local model); until then the shared-class realisation is the simpler, equally seam-faithful choice. |
-| **References** | [S1.3](../spec/S1-nachbarsysteme.md#s13-nb-02--openai-whisper-api), [S1.4](../spec/S1-nachbarsysteme.md#s14-nb-03--openai-chat-completion-api), [chapter 6](A06-runtime-view.md). |
-| **Open issues** | Both model identifiers are hard-coded in the seams instead of being host-configured — [R-07](A11-risks-and-technical-debts.md#111-risks), [D-07](A11-risks-and-technical-debts.md#112-technical-debts)(e). |
+| **Whitebox zu** | `AIService`, eine Blackbox aus [§ 5.2.4](#524-whitebox-integrationsadapter). |
+| **Übersichtsdiagramm** | Abbildung oben; Quelle [`diagrams/a05-l3-aiservice.plantuml`](diagrams/a05-l3-aiservice.plantuml). |
+| **Lokale Bausteine** | Zwei Nahtstellen plus Gemeinsame Infrastruktur — Tabelle unten. |
+| **Lokale Beziehungen und Abhängigkeiten** | Beide Nahtstellen nutzen die Gemeinsame Infrastruktur, keine kennt die andere; jede ruft ihren eigenen OpenAI-Endpunkt auf (siehe Verträge unten). |
+| **Entwurfsentscheidungen** | Die Spezifikation behandelt Transkription (NB-02, [S1.3](../spec/S1-nachbarsysteme.md#s13-nb-02--openai-whisper-api)) und Generierung (NB-03, [S1.4](../spec/S1-nachbarsysteme.md#s14-nb-03--openai-chat-completion-api)) als getrennte Nachbarn, und [NFR-14c-01](../spec/N1-nichtfunktional.md#14c-anforderungen-an-die-anpassbarkeit) verlangt, dass jede unabhängig austauschbar ist. Innerhalb der Klasse teilen sich die beiden Nahtstellen nur die Bearer-Zugangsdaten, die Basis-URL und den durch [ADR-007](A09-architekturentscheidungen.md#adr-007-anwendungseigener-ki-adapter-über-laravel-http) gewählten Laravel-HTTP-Transport. Ein Anbieterwechsel schneidet entlang dieser Methodengrenzen, auch wenn beide heute Methoden von `app/Services/AIService.php` sind. |
+| **Verworfene Entwurfsalternativen** | Eine Klasse pro Nahtstelle — sie würde den Umgang mit den Zugangsdaten ohne gegenwärtigen Nutzen duplizieren, wird aber in dem Moment zwingend, in dem die beiden Nahtstellen nicht mehr denselben Anbieter nutzen (z. B. wenn die Transkription auf ein lokales Modell umzieht); bis dahin ist die Umsetzung in einer gemeinsamen Klasse die einfachere und ebenso nahtstellentreue Wahl. |
+| **Verweise** | [S1.3](../spec/S1-nachbarsysteme.md#s13-nb-02--openai-whisper-api), [S1.4](../spec/S1-nachbarsysteme.md#s14-nb-03--openai-chat-completion-api), [Kapitel 6](A06-laufzeitsicht.md). |
+| **Offene Punkte** | Beide Modellkennungen sind in den Nahtstellen fest codiert, statt über den Host konfiguriert zu werden — [R-07](A11-risiken-und-technische-schulden.md#111-risiken), [D-07](A11-risiken-und-technische-schulden.md#112-technische-schulden)(e). |
 
-Contained black boxes:
+Lokale Blackboxes:
 
-| Block | Realisation | Contract |
+| Baustein | Umsetzung | Vertrag |
 |-------|-------------|----------|
-| **Transcription seam** | `transcribe(string $audioPath): string` | `POST /v1/audio/transcriptions`, model `gpt-4o-transcribe`, multipart file attach, `response_format: text`, timeout 120 s. Returns the plain-text transcript; any non-success response throws (`Whisper transcription failed: …`). Serves [UC-06](../spec/F2-anwendungsfaelle.md#uc-06--process-voice-note) step 3. |
-| **Generation seam** | `chat(string $systemPrompt, string $userMessage, float $temperature = 0.3): array` | `POST /v1/chat/completions`, model `gpt-5.4-mini`, `response_format: json_object`, temperature 0.3. Parses `choices.0.message.content` and requires `title` + `body` keys, else throws. Serves [UC-06](../spec/F2-anwendungsfaelle.md#uc-06--process-voice-note) step 4 (called by `PreprocessingService`). |
-| **Shared plumbing** | Constructor + private state | Bearer key from `config('herold.openai.api_key')` (fail-fast `RuntimeException` when unset), base URL `https://api.openai.com/v1`, Laravel `Http` facade. |
+| **Nahtstelle Transkription** | `transcribe(string $audioPath): string` | `POST /v1/audio/transcriptions`, Modell `gpt-4o-transcribe`, Datei als Multipart-Anhang, `response_format: text`, Timeout 120 s. Liefert das Transkript als Klartext; jede nicht erfolgreiche Antwort löst eine Exception aus (`Whisper transcription failed: …`). Bedient Schritt 3 von [UC-06](../spec/F2-anwendungsfaelle.md#uc-06--sprachnotiz-verarbeiten). |
+| **Nahtstelle Generierung** | `chat(string $systemPrompt, string $userMessage, float $temperature = 0.3): array` | `POST /v1/chat/completions`, Modell `gpt-5.4-mini`, `response_format: json_object`, Temperatur 0.3. Parst `choices.0.message.content` und verlangt die Schlüssel `title` + `body`, andernfalls Exception. Bedient Schritt 4 von [UC-06](../spec/F2-anwendungsfaelle.md#uc-06--sprachnotiz-verarbeiten) (aufgerufen von `PreprocessingService`). |
+| **Gemeinsame Infrastruktur** | Konstruktor + privater Zustand | Bearer-Schlüssel aus `config('herold.openai.api_key')` (Fail-fast-`RuntimeException`, wenn nicht gesetzt), Basis-URL `https://api.openai.com/v1`, Laravel-`Http`-Facade. |
