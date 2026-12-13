@@ -1,79 +1,79 @@
-# Laravel Monolith as a Single-Deployable Application Platform -- Variant Comparison
+# Laravel-Monolith als Anwendungsplattform mit einer einzigen Deployment-Einheit -- Variantenvergleich
 
-## Context
+## Kontext
 
-Herold is a personal, single-operator application that must run on existing shared hosting. The host provides Apache and PHP, but no container runtime, background workers, or separate application services. The product still needs a reactive browser UI for audio capture and review.
+Herold ist eine persönliche Anwendung für einen einzelnen Anwender, die auf vorhandenem Shared Hosting laufen muss. Der Host stellt Apache und PHP bereit, aber keine Container-Laufzeit, keine Hintergrund-Worker und keine separaten Anwendungsdienste. Dennoch braucht das Produkt eine reaktive Browser-Oberfläche für Audioaufnahme und Prüfung.
 
-The decision is about the application topology and deployment unit. The communication mechanism between Laravel and Vue is decided separately in ADR-001; Apache parity and synchronous processing are decided in ADR-002.
-
----
-
-## Option 1: Independently Deployed Backend and Frontend
-
-**Concept:** Laravel exposes a JSON API and a separately deployed SPA owns browser routing, authentication state, and API communication.
-
-**Pros:**
-- Independent release cycles
-- Clear network boundary between backend and frontend
-- Either side could be replaced separately
-
-**Cons:**
-- Two deployment units on a host designed for one PHP application
-- Duplicate routing and browser-side authentication concerns
-- CORS and API-versioning overhead
-- No operational benefit for one developer and one operator
+Die Entscheidung betrifft die Topologie der Anwendung und die Deployment-Einheit. Der Kommunikationsmechanismus zwischen Laravel und Vue wird separat in ADR-001 entschieden; Apache-Parität und synchrone Verarbeitung werden in ADR-002 entschieden.
 
 ---
 
-## Option 2: Multiple Backend Services
+## Option 1: Unabhängig deploytes Backend und Frontend
 
-**Concept:** Split capture, AI processing, persistence, and dispatch into separately deployed services.
+**Konzept:** Laravel stellt eine JSON-API bereit, und eine separat deployte SPA verantwortet Browser-Routing, Authentifizierungszustand und API-Kommunikation.
 
-**Pros:**
-- Strong runtime isolation
-- Independent scaling and technology choices
+**Vorteile:**
+- Unabhängige Release-Zyklen
+- Klare Netzwerkgrenze zwischen Backend und Frontend
+- Beide Seiten ließen sich getrennt austauschen
 
-**Cons:**
-- Shared hosting cannot run or supervise the required services
-- Introduces network failure modes and distributed deployment
-- Disproportionate for a single-user workload
-
----
-
-## Option 3: One Laravel Application with an Integrated Browser UI
-
-**Concept:** Laravel owns routing, authentication, orchestration, integrations, and persistence. Vue/Inertia pages and Vuetify components live in the same repository and are compiled into the same release artefact. The JavaScript executes in the browser, but is not a separately operated system.
-
-**Pros:**
-- One codebase, release artefact, and production installation
-- Laravel supplies routing, sessions, validation, Eloquent, and operational conventions
-- Reactive Vue UI remains available for browser audio APIs
-- Fits the capabilities and cost constraints of the target host
-
-**Cons:**
-- Backend and browser UI release together
-- The application is tied to the Laravel ecosystem (ADR-008)
-- Horizontal decomposition would require a later architectural change
+**Nachteile:**
+- Zwei Deployment-Einheiten auf einem Host, der für eine einzige PHP-Anwendung ausgelegt ist
+- Doppelte Belange bei Routing und browserseitiger Authentifizierung
+- Aufwand für CORS und API-Versionierung
+- Kein betrieblicher Nutzen bei einem Entwickler und einem Anwender
 
 ---
 
-## Decision: Option 3 -- One Laravel Application
+## Option 2: Mehrere Backend-Services
 
-Herold is implemented as a Laravel monolith and delivered as one deployable application. The browser UI is part of that application through the Inertia bridge selected by ADR-001. Logical layers remain explicit inside the codebase, but they are not independent runtime services.
+**Konzept:** Aufnahme, KI-Verarbeitung, Persistenz und Versand werden auf separat deployte Services aufgeteilt.
 
-## Rationale
+**Vorteile:**
+- Starke Isolation zur Laufzeit
+- Unabhängige Skalierung und Technologiewahl
 
-1. The production environment naturally hosts one Apache/PHP application.
-2. A single deployable minimises operational work and failure modes for a personal tool.
-3. Laravel covers the server-side concerns Herold actually needs without additional platform components.
-4. Vue and Vuetify provide the reactive browser surface needed for recording and editing while retaining one release unit.
-5. Internal adapter boundaries preserve replaceability where it matters without paying for distributed deployment.
+**Nachteile:**
+- Shared Hosting kann die benötigten Services weder betreiben noch überwachen
+- Führt Fehlerfälle im Netzwerk und ein verteiltes Deployment ein
+- Unverhältnismäßig für die Last eines Einzelbenutzers
 
-## Consequences
+---
 
-- Laravel is a binding platform choice for the server-side architecture (ADR-008); PHP itself is given by the host (TECH-01).
-- The UI source uses Vue, Inertia, and Vuetify in the same repository; ADR-001 governs the bridge and the absence of a separate browser API, ADR-009 the UI stack.
-- Server and UI changes are versioned and released together.
-- Built frontend assets are included in the production artefact; ADR-006 decides where and how they are built.
-- Framework and library versions are traceability information, not permanent architecture constraints. `composer.lock` and `package-lock.json` are authoritative for installed versions.
-- Adding an independently deployed service requires a new decision that demonstrates why the monolith boundary is no longer sufficient.
+## Option 3: Eine Laravel-Anwendung mit integrierter Browser-Oberfläche
+
+**Konzept:** Laravel verantwortet Routing, Authentifizierung, Orchestrierung, Integrationen und Persistenz. Vue/Inertia-Seiten und Vuetify-Komponenten liegen im selben Repository und werden in dasselbe Release-Artefakt kompiliert. Das JavaScript läuft im Browser, ist aber kein separat betriebenes System.
+
+**Vorteile:**
+- Eine Codebasis, ein Release-Artefakt und eine Produktionsinstallation
+- Laravel liefert Routing, Sessions, Validierung, Eloquent und betriebliche Konventionen
+- Die reaktive Vue-Oberfläche bleibt für die Audio-APIs des Browsers verfügbar
+- Passt zu den Fähigkeiten und Kostenrandbedingungen des Zielhosts
+
+**Nachteile:**
+- Backend und Browser-Oberfläche werden gemeinsam ausgeliefert
+- Die Anwendung ist an das Laravel-Ökosystem gebunden (ADR-008)
+- Eine horizontale Zerlegung würde später eine Architekturänderung erfordern
+
+---
+
+## Entscheidung: Option 3 -- Eine Laravel-Anwendung
+
+Herold wird als Laravel-Monolith implementiert und als eine einzige deploybare Anwendung ausgeliefert. Die Browser-Oberfläche ist über die in ADR-001 gewählte Inertia-Brücke Teil dieser Anwendung. Logische Schichten bleiben innerhalb der Codebasis explizit, sind aber keine unabhängigen Laufzeitdienste.
+
+## Begründung
+
+1. Die Produktionsumgebung beherbergt naturgemäß eine Apache/PHP-Anwendung.
+2. Eine einzige Deployment-Einheit minimiert Betriebsaufwand und Fehlerfälle für ein persönliches Werkzeug.
+3. Laravel deckt die serverseitigen Belange ab, die Herold tatsächlich braucht, ohne zusätzliche Plattformkomponenten.
+4. Vue und Vuetify liefern die reaktive Browser-Oberfläche, die Aufnahme und Bearbeitung erfordern, und es bleibt bei einer einzigen Release-Einheit.
+5. Interne Adaptergrenzen wahren die Austauschbarkeit dort, wo sie zählt, ohne den Preis eines verteilten Deployments zu zahlen.
+
+## Konsequenzen
+
+- Laravel ist eine bindende Plattformentscheidung für die serverseitige Architektur (ADR-008); PHP selbst gibt der Host vor (TECH-01).
+- Der UI-Quellcode nutzt Vue, Inertia und Vuetify im selben Repository; ADR-001 regelt die Brücke und den Verzicht auf eine separate Browser-API, ADR-009 den UI-Stack.
+- Änderungen an Server und Oberfläche werden gemeinsam versioniert und ausgeliefert.
+- Die gebauten Frontend-Assets sind Teil des Produktionsartefakts; ADR-006 entscheidet, wo und wie sie gebaut werden.
+- Versionen von Frameworks und Bibliotheken dienen der Nachvollziehbarkeit und sind keine dauerhaften Architektur-Randbedingungen. Für die installierten Versionen sind `composer.lock` und `package-lock.json` maßgeblich.
+- Ein zusätzlicher, unabhängig deployter Service erfordert eine neue Entscheidung, die darlegt, warum die Grenze des Monolithen nicht mehr ausreicht.

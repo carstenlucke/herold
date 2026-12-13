@@ -31,7 +31,7 @@ Der folgende Qualitätsbaum verfeinert *Qualität* entlang der für Herold relev
 | | [NFR-15b-02](../spec/N1-nichtfunktional.md#15b-integritätsanforderungen) Keine Prompts im Browser sichtbar | B | QG-05 | Prompt wird aus den Inertia-Props herausgehalten ([Kapitel 8](A08-querschnittliche-konzepte.md)) |
 | | [NFR-15b-03](../spec/N1-nichtfunktional.md#15b-integritätsanforderungen) Schwärzung von Geheimnissen in Logs | B | QG-05 | Logging-Konzept ([Kapitel 8](A08-querschnittliche-konzepte.md)) |
 | | [NFR-15b-04](../spec/N1-nichtfunktional.md#15b-integritätsanforderungen) Bereinigung des Issue-Inhalts | A | QG-05 | Bereinigung an jeder Persistenz- und Versandgrenze ([Kapitel 8](A08-querschnittliche-konzepte.md)) |
-| **Kultur / Compliance (Cultural / Compliance)** | [NFR-16a-01](../spec/N1-nichtfunktional.md#16a-kulturelle-anforderungen) Code und Oberfläche Englisch, Dokumentation unter `docs/` Deutsch | B | — | Konvention [CONV-01](A02-randbedingungen.md#23-konventionen) |
+| **Kultur / Compliance (Cultural / Compliance)** | [NFR-16a-01](../spec/N1-nichtfunktional.md#16a-kulturelle-anforderungen) Code und Oberfläche Englisch, Dokumentation unter `docs/` und `adr/` Deutsch | B | — | Konvention [CONV-01](A02-randbedingungen.md#23-konventionen) |
 | | [NFR-17b-01](../spec/N1-nichtfunktional.md#17b-normenkonformität) Conventional Commits | B | — | Konvention [CONV-02](A02-randbedingungen.md#23-konventionen) |
 
 Bewusst fehlende Zweige — Barrierefreiheit (zurückgestellt), Internationalisierung, Kapazität, Safety, Audit, Recht — sind mit ihrer Begründung in N1 selbst festgehalten; sie fehlen aufgrund einer Entscheidung, nicht aus Versehen.

@@ -142,5 +142,5 @@ docs/spec/
 ## Offene Entscheidungen
 
 1. **Umbenennung vorhandener Dateien** in das `Bx-…`-Schema (`DATA_MODEL.md`, `GLOSSARY.md`, `non-functional-requirements.md`, `constraints.md`) — oder belassen und nur aus dem Wurzeldokument verlinken?
-2. **Sprache der Bausteindokumente** — Deutsch (passt zu Siedersleben und zur ursprünglichen Projektspezifikation) oder Englisch (passt zu CLAUDE.md-Regel „Documentation in English")? — *Entschieden: Deutsch; die gesamte Dokumentation unter `docs/` wurde im Dezember 2026 übersetzt (siehe NFR-16a-01).*
+2. **Sprache der Bausteindokumente** — Deutsch (passt zu Siedersleben und zur ursprünglichen Projektspezifikation) oder Englisch (passt zu CLAUDE.md-Regel „Documentation in English")? — *Entschieden: Deutsch; die gesamte Dokumentation unter `docs/` sowie die Variantenvergleiche unter `adr/` wurden im Dezember 2026 übersetzt (siehe NFR-16a-01).*
 3. **Bausteinauswahl** oben — Zustimmung, Streichungen oder Ergänzungen?

@@ -63,7 +63,7 @@ Voice-based task dispatcher for local AI agents. Laravel 13 monolith with Inerti
 
 - **User communication:** German (Deutsch)
 - **Code, comments, variable names:** English
-- **Documentation under `docs/` (spec, arc42 architecture, ADRs, diagrams):** German. Identifiers (UC-/NFR-/CON-/ADR-IDs, data type names, code names) and quoted UI text stay unchanged/English.
-- **Root `README.md` and `DESIGN.md`:** English
+- **Documentation under `docs/` (spec, arc42 architecture incl. ADRs, diagrams) and the detailed ADR variant comparisons under `adr/`:** German. Identifiers (UC-/NFR-/CON-/ADR-IDs, data type names, code names) and quoted UI text stay unchanged/English.
+- **Root-level Markdown files (`README.md`, `DESIGN.md`, `AGENTS.md`, `FTP_DEPLOYMENT.md`, release letters):** English
 - **UI text (labels, buttons, messages):** English
 - **Git commits:** conventional commit messages in English

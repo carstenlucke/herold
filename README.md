@@ -133,7 +133,7 @@ Authentication and agent-specific memory remain outside Herold.
 
 ```
 herold/
-  adr/                      # Architecture Decision Records (detailed variants)
+  adr/                      # Architecture Decision Records (detailed variant comparisons, German)
   docs/
     arch/                   # Architecture decisions index
     spec/                   # Specification, NFRs, constraints, data model

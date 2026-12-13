@@ -252,11 +252,11 @@ Die querschnittliche Bereinigungsstrategie — einschließlich der Vorgabe, [F3.
 
 - UI-Texte (Bezeichnungen, Buttons, Meldungen): Englisch
 - Code, Kommentare, Variablennamen: Englisch
-- Projektdokumentation unter `docs/` (Spezifikation, Architektur, ADRs, Diagramme): Deutsch; Kennungen, Bezeichner und zitierte UI-Texte bleiben unverändert
-- README im Projektwurzelverzeichnis und UI-Designrichtlinien: Englisch
+- Projektdokumentation unter `docs/` (Spezifikation, Architektur einschließlich ADRs, Diagramme) und ausführliche Variantenvergleiche unter `adr/`: Deutsch; Kennungen, Bezeichner und zitierte UI-Texte bleiben unverändert
+- Markdown-Dateien im Projektwurzelverzeichnis (README, UI-Designrichtlinien, Agentenhinweise, Deployment-Anleitung, Release-Briefe): Englisch
 - Git-Commits: Englisch (Conventional Commits)
 
-**Abnahmekriterium:** Oberfläche, Codebasis und Git-Commits enthalten keinen deutschen Text; die Projektdokumentation unter `docs/` ist durchgängig deutsch, abgesehen von Kennungen, Bezeichnern und zitierten UI-Texten.
+**Abnahmekriterium:** Oberfläche, Codebasis und Git-Commits enthalten keinen deutschen Text; die Projektdokumentation unter `docs/` und `adr/` ist durchgängig deutsch, abgesehen von Kennungen, Bezeichnern und zitierten UI-Texten.
 
 ---
 

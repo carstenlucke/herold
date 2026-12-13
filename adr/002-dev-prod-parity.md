@@ -1,30 +1,31 @@
-# Dev/Prod Parity -- Variant Comparison
+# Parität von Entwicklung und Produktion -- Variantenvergleich
 
-## Context
+## Kontext
 
-Herold runs on shared hosting in production (native PHP, Apache, FTP deployment,
-limited SSH access). Local development uses Docker Compose. Two related questions
-must be answered together:
+Herold läuft in der Produktion auf Shared Hosting (natives PHP, Apache, FTP-Deployment,
+eingeschränkter SSH-Zugang). Die lokale Entwicklung nutzt Docker Compose. Zwei
+zusammenhängende Fragen müssen gemeinsam beantwortet werden:
 
-1. **How closely should the Docker setup mirror production?**
-   Differences between dev and prod are a common source of bugs that only surface
-   after deployment. For a single developer deploying via FTP without the ability
-   to debug on the server, minimizing these differences is critical.
+1. **Wie genau soll das Docker-Setup die Produktion nachbilden?**
+   Unterschiede zwischen Entwicklung und Produktion sind eine häufige Quelle von Fehlern,
+   die erst nach dem Deployment zutage treten. Für einen einzelnen Entwickler, der per FTP
+   deployt und auf dem Server nicht debuggen kann, ist es entscheidend, diese Unterschiede
+   zu minimieren.
 
-2. **Should voice processing run synchronously or via an async queue?**
-   The processing pipeline (Whisper transcription, LLM preprocessing, GitHub push)
-   takes ~10-30 seconds. An async queue would require a worker mechanism in both
-   dev and prod -- adding infrastructure complexity.
+2. **Soll die Sprachverarbeitung synchron oder über eine asynchrone Queue laufen?**
+   Die Verarbeitungs-Pipeline (Whisper-Transkription, LLM-Vorverarbeitung, GitHub-Push)
+   dauert ca. 10–30 Sekunden. Eine asynchrone Queue würde in Entwicklung und Produktion
+   einen Worker-Mechanismus erfordern -- und damit die Komplexität der Infrastruktur erhöhen.
 
-These questions are coupled: the choice of sync vs. async directly determines
-whether cron infrastructure is needed in both environments.
+Diese Fragen sind gekoppelt: Die Wahl zwischen synchron und asynchron bestimmt unmittelbar,
+ob in beiden Umgebungen eine Cron-Infrastruktur nötig ist.
 
 ---
 
-## Option 1: Docker with nginx + PHP-FPM + persistent queue worker
+## Option 1: Docker mit nginx + PHP-FPM + dauerhaft laufendem Queue-Worker
 
-**Concept:** Standard Docker setup with separate nginx and PHP-FPM containers.
-Queue runs as a persistent `php artisan queue:work` process.
+**Konzept:** Übliches Docker-Setup mit getrennten Containern für nginx und PHP-FPM.
+Die Queue läuft als dauerhafter Prozess `php artisan queue:work`.
 
 ```yaml
 services:
@@ -34,28 +35,28 @@ services:
   node:   # Vite dev server
 ```
 
-**Pros:**
-- Common Docker pattern, many tutorials and examples
-- Queue processes jobs immediately (no delay)
-- Non-blocking UI during processing
+**Vorteile:**
+- Verbreitetes Docker-Muster, viele Tutorials und Beispiele
+- Die Queue verarbeitet Jobs sofort (keine Verzögerung)
+- Nicht blockierende Oberfläche während der Verarbeitung
 
-**Cons:**
-- Production uses Apache, not nginx -- different rewrite rules, different config
-- Production has no persistent process capability (shared hosting)
-- `.htaccess` (Apache) is not tested in dev, but required in prod
-- nginx.conf is dev-only configuration that adds maintenance burden
-- Two significant dev/prod differences (webserver + queue mechanism)
-- 4 containers for a single-user app
+**Nachteile:**
+- Die Produktion nutzt Apache, nicht nginx -- andere Rewrite-Regeln, andere Konfiguration
+- Die Produktion kann keine dauerhaft laufenden Prozesse betreiben (Shared Hosting)
+- `.htaccess` (Apache) wird in der Entwicklung nicht getestet, ist in der Produktion aber erforderlich
+- nginx.conf ist reine Entwicklungskonfiguration, die zusätzlichen Wartungsaufwand verursacht
+- Zwei wesentliche Unterschiede zwischen Entwicklung und Produktion (Webserver + Queue-Mechanismus)
+- 4 Container für eine Einzelbenutzer-Anwendung
 
-**Effort:** Medium. Requires nginx.conf, separate PHP-FPM config, job classes.
+**Aufwand:** Mittel. Erfordert nginx.conf, eine separate PHP-FPM-Konfiguration und Job-Klassen.
 
 ---
 
-## Option 2: Docker with Apache + cron-based queue
+## Option 2: Docker mit Apache + Cron-basierter Queue
 
-**Concept:** Use `php:8.5-apache` image. Queue uses cron + `php artisan schedule:run`.
-An HTTP-cron endpoint with Basic Auth handles queue processing in production
-(shared hosting has no `crontab` access).
+**Konzept:** Verwendung des Images `php:8.5-apache`. Die Queue nutzt Cron + `php artisan schedule:run`.
+Ein HTTP-Cron-Endpunkt mit Basic Auth übernimmt die Queue-Verarbeitung in der Produktion
+(Shared Hosting bietet keinen Zugriff auf `crontab`).
 
 ```yaml
 services:
@@ -64,28 +65,28 @@ services:
   node:   # Vite dev server (dev only)
 ```
 
-**Pros:**
-- Dev and prod are identical: same webserver, same queue mechanism, same `.htaccess`
-- `.htaccess` is tested in dev because Apache is used in dev
-- No nginx.conf to maintain
+**Vorteile:**
+- Entwicklung und Produktion sind identisch: gleicher Webserver, gleicher Queue-Mechanismus, gleiche `.htaccess`
+- `.htaccess` wird in der Entwicklung getestet, weil dort Apache läuft
+- Keine nginx.conf zu pflegen
 
-**Cons:**
-- Queue has up to 1-minute delay (cron interval)
-- Requires cron Docker service + HTTP-cron endpoint + Basic Auth middleware
-- Job classes, status polling, and 8-state NoteStatus enum for async tracking
-- `CronController` + `VerifyCronAuth` middleware -- workaround for hosting limitations
-- `php:8.5-apache` is a larger image than alpine-based alternatives
-- 3 containers, additional infrastructure for a single-user demo app
+**Nachteile:**
+- Die Queue hat bis zu 1 Minute Verzögerung (Cron-Intervall)
+- Erfordert einen Cron-Docker-Service + HTTP-Cron-Endpunkt + Basic-Auth-Middleware
+- Job-Klassen, Status-Polling und ein NoteStatus-Enum mit 8 Zuständen für die asynchrone Verfolgung
+- `CronController` + Middleware `VerifyCronAuth` -- ein Workaround für Einschränkungen des Hostings
+- `php:8.5-apache` ist ein größeres Image als Alpine-basierte Alternativen
+- 3 Container, zusätzliche Infrastruktur für eine Einzelbenutzer-Demo-Anwendung
 
-**Effort:** Medium. Simpler than Option 1, but cron + HTTP endpoint add complexity.
+**Aufwand:** Mittel. Einfacher als Option 1, doch Cron + HTTP-Endpunkt erhöhen die Komplexität.
 
 ---
 
-## Option 3: Docker with Apache + synchronous processing
+## Option 3: Docker mit Apache + synchroner Verarbeitung
 
-**Concept:** Use `php:8.5-apache` image for Apache parity. All processing
-(transcription, LLM, GitHub push) runs synchronously in the HTTP request.
-No queue, no cron, no worker.
+**Konzept:** Verwendung des Images `php:8.5-apache` für die Apache-Parität. Die gesamte Verarbeitung
+(Transkription, LLM, GitHub-Push) läuft synchron im HTTP-Request.
+Keine Queue, kein Cron, kein Worker.
 
 ```yaml
 services:
@@ -93,91 +94,91 @@ services:
   node:   # Vite dev server (dev only)
 ```
 
-**Pros:**
-- Apache parity between dev and prod (same `.htaccess`, same rewrite rules)
-- No queue infrastructure at all -- no cron service, no HTTP-cron endpoint,
-  no `CronController`, no job classes, no status polling
-- NoteStatus simplified to 4 states (`recorded`, `processed`, `sent`, `error`)
-- 2 containers -- minimal setup
-- Errors surface immediately in the response (no failed-job debugging)
-- No cron configuration needed on shared hosting
-- Drastically less code to build and maintain
+**Vorteile:**
+- Apache-Parität zwischen Entwicklung und Produktion (gleiche `.htaccess`, gleiche Rewrite-Regeln)
+- Überhaupt keine Queue-Infrastruktur -- kein Cron-Service, kein HTTP-Cron-Endpunkt,
+  kein `CronController`, keine Job-Klassen, kein Status-Polling
+- NoteStatus vereinfacht auf 4 Zustände (`recorded`, `processed`, `sent`, `error`)
+- 2 Container -- minimales Setup
+- Fehler zeigen sich sofort in der Antwort (kein Debugging fehlgeschlagener Jobs)
+- Keine Cron-Konfiguration auf dem Shared Hosting nötig
+- Drastisch weniger Code zu bauen und zu pflegen
 
-**Cons:**
-- Blocking request: user waits ~10-30 seconds for the full pipeline
-- HTTP timeout risk on slow connections or large audio files
-- No automatic retry on failure -- user must manually retry
-- Not scalable for multi-user or high-volume scenarios
+**Nachteile:**
+- Blockierender Request: Der Anwender wartet ca. 10–30 Sekunden auf die gesamte Pipeline
+- Timeout-Risiko für den HTTP-Request bei langsamen Verbindungen oder großen Audiodateien
+- Keine automatische Wiederholung bei Fehlern -- der Anwender muss manuell erneut auslösen
+- Nicht skalierbar für Mehrbenutzer- oder Hochlastszenarien
 
-**Effort:** Low. Direct service calls in controllers, simple error handling.
-
----
-
-## Option 4: Native local development (no Docker)
-
-**Concept:** Install PHP 8.5, Composer, and Node.js locally. Use `php artisan serve`.
-
-**Pros:**
-- Closest possible to production (native PHP)
-- No Docker overhead
-
-**Cons:**
-- Requires local PHP 8.5, Composer, Node.js installation
-- Different OS (macOS vs Linux on hosting) may cause subtle issues
-- Not reproducible across machines
-
-**Effort:** Low to set up, but higher ongoing maintenance.
+**Aufwand:** Gering. Direkte Service-Aufrufe in den Controllern, einfache Fehlerbehandlung.
 
 ---
 
-## Decision: Option 3 -- Docker Compose with Apache + synchronous processing
+## Option 4: Native lokale Entwicklung (ohne Docker)
 
-**Rationale:**
+**Konzept:** PHP 8.5, Composer und Node.js lokal installieren. `php artisan serve` verwenden.
 
-1. **Apache parity where it matters.** The production webserver is Apache with
-   `.htaccess` rewrite rules. Using the same `php:8.5-apache` image in dev
-   ensures these rules are tested before FTP deployment. This eliminates
-   the most common class of deployment bugs for shared hosting.
+**Vorteile:**
+- So nah wie möglich an der Produktion (natives PHP)
+- Kein Docker-Overhead
 
-2. **Synchronous is sufficient.** Herold is a single-user demo project.
-   The ~10-30 second wait for the processing pipeline is acceptable with
-   a loading indicator. There is no concurrent usage that would benefit
-   from background processing.
+**Nachteile:**
+- Erfordert eine lokale Installation von PHP 8.5, Composer und Node.js
+- Ein anderes Betriebssystem (macOS gegenüber Linux beim Hosting) kann subtile Probleme verursachen
+- Nicht über Rechner hinweg reproduzierbar
 
-3. **Cron infrastructure is disproportionate.** An async queue would require:
-   a cron Docker service, an HTTP-cron endpoint with Basic Auth (because
-   shared hosting has no `crontab`), a `CronController` with auth middleware,
-   three job classes, frontend status polling, and an 8-state enum for
-   tracking job progress. This is significant infrastructure for a feature
-   (non-blocking UI) that provides minimal value in a single-user context.
+**Aufwand:** Gering bei der Einrichtung, aber höherer laufender Wartungsaufwand.
 
-4. **Minimal setup.** Two Docker services (`app` + `node`), no cron
-   configuration on the hosting side, no `CRON_USER`/`CRON_PASSWORD`
-   environment variables. The simplest setup that achieves dev/prod parity.
+---
 
-5. **Future-compatible.** If Herold evolves beyond demo stage, the queue
-   system can be introduced. The service layer (`AIService`, `GitHubService`,
-   `PreprocessingService`) remains unchanged -- only the calling context
-   changes (controller → job).
+## Entscheidung: Option 3 -- Docker Compose mit Apache + synchroner Verarbeitung
 
-**Rejected alternatives:**
-- **Option 1 (nginx + worker):** Two dev/prod differences (webserver + queue)
-  with no compensating benefit. Persistent workers are not available on
-  shared hosting.
-- **Option 2 (Apache + cron):** Achieves full dev/prod parity, but the cron
-  infrastructure is disproportionate for a single-user demo. The HTTP-cron
-  workaround for shared hosting adds code that exists solely to compensate
-  for platform limitations.
-- **Option 4 (native):** Requires local installation of specific PHP version.
-  Not reproducible across machines.
+**Begründung:**
 
-**Consequences:**
-- Dockerfile uses `php:8.5-apache` base image, no `cron` package installed
-- `docker-compose.yml` has 2 services: `app` and `node`
-- No application scheduler or queue-processing command; the stock `routes/console.php` is unrelated to the processing pipeline
-- No `/cron/work` endpoint, no `CronController`, no `VerifyCronAuth` middleware
-- No job classes -- controllers call services directly
-- `NoteStatus` has 4 values: `recorded`, `processed`, `sent`, `error`
-- Frontend shows loading indicator during synchronous processing
-- `QUEUE_CONNECTION=sync` in production `.env`
-- No `CRON_USER`/`CRON_PASSWORD` environment variables
+1. **Apache-Parität dort, wo es darauf ankommt.** Der Produktions-Webserver ist Apache mit
+   Rewrite-Regeln in `.htaccess`. Dasselbe Image `php:8.5-apache` in der Entwicklung
+   stellt sicher, dass diese Regeln vor dem FTP-Deployment getestet werden. Das beseitigt
+   die häufigste Klasse von Deployment-Fehlern auf Shared Hosting.
+
+2. **Synchron genügt.** Herold ist ein Einzelbenutzer-Demoprojekt.
+   Die Wartezeit von ca. 10–30 Sekunden für die Verarbeitungs-Pipeline ist mit
+   einer Ladeanzeige akzeptabel. Es gibt keine gleichzeitige Nutzung, die von
+   Hintergrundverarbeitung profitieren würde.
+
+3. **Cron-Infrastruktur ist unverhältnismäßig.** Eine asynchrone Queue würde erfordern:
+   einen Cron-Docker-Service, einen HTTP-Cron-Endpunkt mit Basic Auth (weil
+   Shared Hosting kein `crontab` bietet), einen `CronController` mit Authentifizierungs-Middleware,
+   drei Job-Klassen, Status-Polling im Frontend und ein Enum mit 8 Zuständen zur
+   Verfolgung des Job-Fortschritts. Das ist erhebliche Infrastruktur für ein Merkmal
+   (nicht blockierende Oberfläche), das im Einzelbenutzerkontext kaum Nutzen bringt.
+
+4. **Minimales Setup.** Zwei Docker-Services (`app` + `node`), keine Cron-Konfiguration
+   auf Seiten des Hostings, keine Umgebungsvariablen `CRON_USER`/`CRON_PASSWORD`.
+   Das einfachste Setup, das Parität von Entwicklung und Produktion erreicht.
+
+5. **Zukunftsfähig.** Entwickelt sich Herold über das Demo-Stadium hinaus, lässt sich
+   das Queue-System nachträglich einführen. Die Service-Schicht (`AIService`, `GitHubService`,
+   `PreprocessingService`) bleibt unverändert -- nur der aufrufende Kontext
+   ändert sich (Controller → Job).
+
+**Verworfene Alternativen:**
+- **Option 1 (nginx + Worker):** Zwei Unterschiede zwischen Entwicklung und Produktion (Webserver + Queue)
+  ohne ausgleichenden Nutzen. Dauerhaft laufende Worker sind auf Shared Hosting
+  nicht verfügbar.
+- **Option 2 (Apache + Cron):** Erreicht volle Parität von Entwicklung und Produktion, doch die
+  Cron-Infrastruktur ist für eine Einzelbenutzer-Demo unverhältnismäßig. Der HTTP-Cron-Workaround
+  für Shared Hosting fügt Code hinzu, der einzig dazu dient, Einschränkungen der Plattform
+  auszugleichen.
+- **Option 4 (nativ):** Erfordert die lokale Installation einer bestimmten PHP-Version.
+  Nicht über Rechner hinweg reproduzierbar.
+
+**Konsequenzen:**
+- Das Dockerfile nutzt das Basis-Image `php:8.5-apache`, ohne installiertes `cron`-Paket
+- `docker-compose.yml` hat 2 Services: `app` und `node`
+- Kein Anwendungs-Scheduler und kein Befehl zur Queue-Verarbeitung; die mitgelieferte `routes/console.php` hat mit der Verarbeitungs-Pipeline nichts zu tun
+- Kein Endpunkt `/cron/work`, kein `CronController`, keine Middleware `VerifyCronAuth`
+- Keine Job-Klassen -- Controller rufen Services direkt auf
+- `NoteStatus` hat 4 Werte: `recorded`, `processed`, `sent`, `error`
+- Das Frontend zeigt während der synchronen Verarbeitung eine Ladeanzeige
+- `QUEUE_CONNECTION=sync` in der `.env` der Produktion
+- Keine Umgebungsvariablen `CRON_USER`/`CRON_PASSWORD`

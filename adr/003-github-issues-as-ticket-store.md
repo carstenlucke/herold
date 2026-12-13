@@ -1,145 +1,145 @@
-# GitHub Issues as Sole Ticket Store -- Variant Comparison
+# GitHub Issues als einzige Ticket-Ablage -- Variantenvergleich
 
-## Context
+## Kontext
 
-Herold dispatches voice-recorded tasks to local AI agents (Claude Code, OpenCode).
-The original design stored tickets locally (SQLite) and maintained a parallel agent
-memory system, with GitHub Issues as one delivery channel. This created three
-responsibilities for the application: voice processing, ticket management, and
-agent memory.
+Herold leitet per Sprache aufgenommene Aufgaben an lokale KI-Agenten (Claude Code, OpenCode) weiter.
+Der ursprüngliche Entwurf speicherte Tickets lokal (SQLite) und unterhielt parallel ein
+Gedächtnissystem für Agenten; GitHub Issues war dabei nur ein Auslieferungskanal. Damit hatte die
+Anwendung drei Verantwortlichkeiten: Sprachverarbeitung, Ticketverwaltung und
+Agentengedächtnis.
 
-The question: should Herold manage tickets and agent memory internally, or should
-it delegate ticket storage entirely to GitHub and defer agent memory to a later
-stage?
+Die Frage: Soll Herold Tickets und Agentengedächtnis selbst verwalten, oder soll es
+die Ticket-Ablage vollständig an GitHub delegieren und das Agentengedächtnis auf einen späteren
+Zeitpunkt verschieben?
 
-Key constraints:
-- Herold is a single-user app, primarily used on mobile for quick voice input
-- Local AI agents (Claude Code, OpenCode) already have native GitHub support either via `gh` CLI, or plugins or MCP
-- The app shall run on shared hosting with limited resources (no shell access, FTP deployment)
-- Agent memory has fundamentally different access patterns than ticketing (high-frequency reads, structured queries, full-text search)
-
----
-
-## Option 1: Local ticket management + agent memory in SQLite
-
-**Concept:** Herold stores tickets and agent memories in local SQLite tables. Agents
-interact with Herold's API (Sanctum token auth) for both tickets and memory.
-GitHub is not used.
-
-**Pros:**
-- Single data source -- everything in SQLite, consistent architecture
-- Full control over data schema, queries, and workflow states
-- No external dependency, no rate limits, offline-capable
-- Unified agent API (one endpoint for tickets and memory)
-
-**Cons:**
-- Herold must implement full ticket CRUD, status workflow, audit trail, and UI
-- Herold must implement memory CRUD, full-text search, scope/category filtering
-- Agents cannot create tickets without Herold (no direct GitHub access, no web UI fallback)
-- Significant development effort for features that existing tools (GitHub) already provide
-- Herold becomes a platform rather than a focused tool
-
-**Effort:** High -- ticket management, memory system, agent API, and corresponding UI.
+Wesentliche Randbedingungen:
+- Herold ist eine Einzelbenutzer-Anwendung, die vor allem mobil für schnelle Spracheingaben genutzt wird
+- Lokale KI-Agenten (Claude Code, OpenCode) unterstützen GitHub bereits nativ, entweder über die `gh` CLI, über Plugins oder über MCP
+- Die Anwendung soll auf Shared Hosting mit begrenzten Ressourcen laufen (kein Shell-Zugang, FTP-Deployment)
+- Das Agentengedächtnis hat grundlegend andere Zugriffsmuster als das Ticketing (hochfrequente Lesezugriffe, strukturierte Abfragen, Volltextsuche)
 
 ---
 
-## Option 2: GitHub Issues as ticket store + local agent memory
+## Option 1: Lokale Ticketverwaltung + Agentengedächtnis in SQLite
 
-**Concept:** Herold pushes processed voice notes to GitHub Issues (one-way). Ticket
-management happens in GitHub. Agent memory remains in Herold's SQLite database
-with a dedicated API.
+**Konzept:** Herold speichert Tickets und Agentengedächtnis in lokalen SQLite-Tabellen. Agenten
+interagieren sowohl für Tickets als auch für das Gedächtnis mit der API von Herold (Sanctum-Token-Authentifizierung).
+GitHub wird nicht genutzt.
 
-**Pros:**
-- Tickets benefit from GitHub's existing infrastructure (comments, labels, notifications, web UI)
-- Agents access tickets natively via `gh` CLI -- no custom API integration needed
-- Herold still provides structured memory storage with full-text search
+**Vorteile:**
+- Eine einzige Datenquelle -- alles in SQLite, konsistente Architektur
+- Volle Kontrolle über Datenschema, Abfragen und Workflow-Zustände
+- Keine externe Abhängigkeit, keine Rate Limits, offlinefähig
+- Einheitliche Agenten-API (ein Endpunkt für Tickets und Gedächtnis)
 
-**Cons:**
-- Two systems for agents: Herold API (memory) + GitHub (tickets)
-- Duplicates memory mechanisms that agents already handle locally (file-based memory, system prompts)
-- Adds development effort for a centralized service when decentralized solutions exist
-- Architectural inconsistency: some data local, some external
+**Nachteile:**
+- Herold muss vollständiges Ticket-CRUD, einen Status-Workflow, einen Audit-Trail und die zugehörige Oberfläche implementieren
+- Herold muss Gedächtnis-CRUD, Volltextsuche sowie Filterung nach Geltungsbereich und Kategorie implementieren
+- Agenten können ohne Herold keine Tickets anlegen (kein direkter GitHub-Zugriff, keine Weboberfläche als Rückfallebene)
+- Erheblicher Entwicklungsaufwand für Funktionen, die vorhandene Werkzeuge (GitHub) bereits bieten
+- Herold wird zur Plattform statt zu einem fokussierten Werkzeug
 
-**Effort:** Medium -- GitHub integration for tickets, plus memory system.
-
----
-
-## Option 3: GitHub Issues as ticket store, no agent memory (defer to later)
-
-**Concept:** Herold is a focused voice-to-GitHub-Issue dispatcher. It records audio,
-transcribes, processes via LLM, and pushes the result as a GitHub Issue. No local
-ticket management, no agent memory. Agents interact exclusively with GitHub.
-
-Tickets can also be created through other channels: GitHub web UI, `gh` CLI,
-other agents, or automation tools. Herold is one input channel among many.
-
-**Pros:**
-- Herold has a single, clear responsibility: voice → GitHub Issue
-- Minimal application complexity -- no ticket CRUD, no memory system, no agent API
-- Agents use GitHub natively (`gh issue list/view/comment`) -- zero onboarding
-- GitHub provides audit trail (issue events, comments) and agent communication (comments) for free
-- Tickets can be created from any source, not just Herold
-- Significantly less code to build and maintain
-- Agent memory can be added later if a real need emerges (YAGNI)
-
-**Cons:**
-- External dependency on GitHub API (rate limits: 5,000/h for authenticated requests)
-- No offline ticket creation (voice notes are stored locally, but GitHub push requires connectivity)
-- Labels as status system is limited (no state machine validation)
-- Agents manage their own memory locally (file-based, system prompts) -- no centralized view
-
-**Effort:** Low -- voice processing pipeline + one-way GitHub push.
+**Aufwand:** Hoch -- Ticketverwaltung, Gedächtnissystem, Agenten-API und zugehörige Oberfläche.
 
 ---
 
-## Decision: Option 3 -- GitHub Issues as sole ticket store, agent memory deferred
+## Option 2: GitHub Issues als Ticket-Ablage + lokales Agentengedächtnis
 
-**Rationale:**
+**Konzept:** Herold überträgt verarbeitete Sprachnotizen an GitHub Issues (nur in eine Richtung). Die Ticketverwaltung
+findet in GitHub statt. Das Agentengedächtnis verbleibt in der SQLite-Datenbank von Herold
+mit einer eigenen API.
 
-1. **Clear responsibility.** Herold does one thing well: capture voice input on the go
-   and dispatch it as a structured GitHub Issue. It is an input channel, not a project
-   management platform.
+**Vorteile:**
+- Tickets profitieren von der vorhandenen Infrastruktur von GitHub (Kommentare, Labels, Benachrichtigungen, Weboberfläche)
+- Agenten greifen nativ über die `gh` CLI auf Tickets zu -- keine eigene API-Integration nötig
+- Herold bietet weiterhin eine strukturierte Gedächtnisablage mit Volltextsuche
 
-2. **Native agent support.** Claude Code and OpenCode understand GitHub Issues
-   out of the box. `gh issue list`, `gh issue view`, `gh issue comment` work
-   without any custom integration. No Sanctum tokens, no API documentation,
-   no onboarding.
+**Nachteile:**
+- Zwei Systeme für Agenten: Herold-API (Gedächtnis) + GitHub (Tickets)
+- Dupliziert Gedächtnismechanismen, die Agenten bereits lokal abdecken (dateibasiertes Gedächtnis, System-Prompts)
+- Zusätzlicher Entwicklungsaufwand für einen zentralen Dienst, obwohl dezentrale Lösungen existieren
+- Architektonische Inkonsistenz: einige Daten lokal, andere extern
 
-3. **GitHub as communication platform.** Agents can exchange information via issue
-   comments -- a transparent, searchable protocol that requires zero application
-   code. The audit trail (who did what, when) comes for free via GitHub's event system.
+**Aufwand:** Mittel -- GitHub-Integration für Tickets plus Gedächtnissystem.
 
-4. **Multiple input channels.** With GitHub as the ticket store, tickets can originate
-   from Herold (voice), the GitHub web UI (manual), `gh` CLI (terminal), or any
-   other tool. Herold does not need to be the single point of entry.
+---
 
-5. **Agent memory is not Herold's responsibility.** Agent memory is valuable, but
-   local agents already have their own memory mechanisms (e.g., Claude Code maintains
-   `CLAUDE.md` and a `memory/` directory, other agents can be prompted to maintain
-   similar file-based memory). Building a centralized memory service in Herold would
-   duplicate what agents already handle locally via system prompts and file-based
-   conventions.
+## Option 3: GitHub Issues als Ticket-Ablage, kein Agentengedächtnis (zurückgestellt)
 
-6. **Less code, fewer failure modes.** Removing ticket management and memory
-   eliminates an entire layer: no ticket controllers, no memory controllers,
-   no memory model or migration, no agent API routes, and no token-based
-   agent authentication. Significantly reduced codebase and attack surface.
+**Konzept:** Herold ist ein fokussierter Dispatcher von Sprache zu GitHub Issue. Es nimmt Audio auf,
+transkribiert es, verarbeitet es per LLM und überträgt das Ergebnis als GitHub Issue. Keine lokale
+Ticketverwaltung, kein Agentengedächtnis. Agenten interagieren ausschließlich mit GitHub.
 
-**Rejected alternatives:**
-- **Option 1 (all local):** Too much scope for a single-user voice dispatcher.
-  Rebuilds functionality that GitHub already provides, and isolates Herold as the
-  only way to create tickets.
-- **Option 2 (hybrid):** Reduces scope compared to Option 1, but builds a
-  centralized memory service that duplicates what agents handle locally.
-  Two systems for agents (Herold API + GitHub) adds integration complexity
-  without clear benefit.
+Tickets können auch über andere Kanäle entstehen: die GitHub-Weboberfläche, die `gh` CLI,
+andere Agenten oder Automatisierungswerkzeuge. Herold ist ein Eingangskanal unter vielen.
 
-**Consequences:**
-- Herold stores voice notes in SQLite (audio path, transcript, processed result, GitHub reference)
-- No memory table, no memory-related API routes
-- No ticket management controllers -- no local ticket CRUD
-- No agent API -- agents interact exclusively with GitHub
-- GitHub issue creation is a one-way push -- no read-back, no sync
-- Voice notes keep GitHub issue number and URL as reference after push
-- Settings page simplified: no token management section
-- Agent communication happens in GitHub issue comments, not in Herold
+**Vorteile:**
+- Herold hat eine einzige, klare Verantwortlichkeit: Sprache → GitHub Issue
+- Minimale Anwendungskomplexität -- kein Ticket-CRUD, kein Gedächtnissystem, keine Agenten-API
+- Agenten nutzen GitHub nativ (`gh issue list/view/comment`) -- keinerlei Einarbeitung
+- GitHub liefert Audit-Trail (Issue-Events, Kommentare) und Agentenkommunikation (Kommentare) ohne Zusatzaufwand
+- Tickets können aus jeder Quelle entstehen, nicht nur aus Herold
+- Deutlich weniger Code zu bauen und zu pflegen
+- Ein Agentengedächtnis lässt sich später ergänzen, falls ein echter Bedarf entsteht (YAGNI)
+
+**Nachteile:**
+- Externe Abhängigkeit von der GitHub-API (Rate Limits: 5.000/h für authentifizierte Requests)
+- Keine Ticket-Erstellung offline (Sprachnotizen werden lokal gespeichert, der GitHub-Push erfordert aber eine Verbindung)
+- Labels als Statussystem sind begrenzt (keine Validierung über einen Zustandsautomaten)
+- Agenten verwalten ihr Gedächtnis selbst lokal (dateibasiert, System-Prompts) -- keine zentrale Sicht
+
+**Aufwand:** Gering -- Pipeline für die Sprachverarbeitung + GitHub-Push in eine Richtung.
+
+---
+
+## Entscheidung: Option 3 -- GitHub Issues als einzige Ticket-Ablage, Agentengedächtnis zurückgestellt
+
+**Begründung:**
+
+1. **Klare Verantwortlichkeit.** Herold macht eine Sache gut: Spracheingaben unterwegs aufnehmen
+   und als strukturiertes GitHub Issue versenden. Es ist ein Eingangskanal, keine
+   Projektmanagement-Plattform.
+
+2. **Native Agentenunterstützung.** Claude Code und OpenCode verstehen GitHub Issues
+   ab Werk. `gh issue list`, `gh issue view`, `gh issue comment` funktionieren
+   ohne jede eigene Integration. Keine Sanctum-Tokens, keine API-Dokumentation,
+   keine Einarbeitung.
+
+3. **GitHub als Kommunikationsplattform.** Agenten können Informationen über Issue-Kommentare
+   austauschen -- ein transparentes, durchsuchbares Protokoll, das keinerlei Anwendungscode
+   erfordert. Der Audit-Trail (wer hat was wann getan) entsteht über das Event-System von GitHub ohne Zusatzaufwand.
+
+4. **Mehrere Eingangskanäle.** Mit GitHub als Ticket-Ablage können Tickets aus Herold
+   (Sprache), der GitHub-Weboberfläche (manuell), der `gh` CLI (Terminal) oder jedem anderen
+   Werkzeug stammen. Herold muss nicht der einzige Zugangspunkt sein.
+
+5. **Das Agentengedächtnis liegt nicht in der Verantwortung von Herold.** Ein Agentengedächtnis ist wertvoll, doch
+   lokale Agenten haben bereits eigene Gedächtnismechanismen (z. B. pflegt Claude Code
+   `CLAUDE.md` und ein Verzeichnis `memory/`; andere Agenten lassen sich per Prompt anweisen,
+   ein ähnliches dateibasiertes Gedächtnis zu führen). Ein zentraler Gedächtnisdienst in Herold würde
+   duplizieren, was Agenten bereits lokal über System-Prompts und dateibasierte
+   Konventionen abdecken.
+
+6. **Weniger Code, weniger Fehlerquellen.** Der Wegfall von Ticketverwaltung und Gedächtnis
+   beseitigt eine ganze Schicht: keine Ticket-Controller, keine Gedächtnis-Controller,
+   kein Gedächtnismodell und keine Migration dafür, keine Routen für eine Agenten-API und keine tokenbasierte
+   Authentifizierung von Agenten. Deutlich verkleinerte Codebasis und Angriffsfläche.
+
+**Verworfene Alternativen:**
+- **Option 1 (alles lokal):** Zu großer Umfang für einen Einzelbenutzer-Sprach-Dispatcher.
+  Baut Funktionalität nach, die GitHub bereits bietet, und macht Herold zum
+  einzigen Weg, Tickets anzulegen.
+- **Option 2 (Hybrid):** Verringert den Umfang gegenüber Option 1, baut aber einen
+  zentralen Gedächtnisdienst, der dupliziert, was Agenten lokal abdecken.
+  Zwei Systeme für Agenten (Herold-API + GitHub) erhöhen die Integrationskomplexität
+  ohne klaren Nutzen.
+
+**Konsequenzen:**
+- Herold speichert Sprachnotizen in SQLite (Audiopfad, Transkript, verarbeitetes Ergebnis, GitHub-Referenz)
+- Keine Gedächtnistabelle, keine gedächtnisbezogenen API-Routen
+- Keine Controller für die Ticketverwaltung -- kein lokales Ticket-CRUD
+- Keine Agenten-API -- Agenten interagieren ausschließlich mit GitHub
+- Das Anlegen eines GitHub Issues ist ein Push in eine Richtung -- kein Zurücklesen, keine Synchronisation
+- Sprachnotizen behalten nach dem Push Issue-Nummer und URL von GitHub als Referenz
+- Einstellungsseite vereinfacht: kein Abschnitt zur Token-Verwaltung
+- Die Kommunikation der Agenten findet in Kommentaren zu GitHub Issues statt, nicht in Herold
