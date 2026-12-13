@@ -8,18 +8,18 @@ skinparam SequenceParticipantBackgroundColor #F5F5F5
 skinparam SequenceReferenceBackgroundColor #F0E8FF
 skinparam SequenceGroupBodyBackgroundColor transparent
 
-title Herold — UC-11 Delete a voice note (main scenario)
+title Herold — UC-11 Sprachnotiz löschen (Hauptszenario)
 
-actor    "Operator" as OP
+actor    "Anwender" as OP
 participant "Herold"  as SYS
 
-OP  ->  SYS : open note detail view //(UC-10)//
-SYS --> OP  : note detail view
+OP  ->  SYS : Notizdetailansicht öffnen //(UC-10)//
+SYS --> OP  : Notizdetailansicht
 
-OP  ->  SYS : trigger delete
-SYS --> OP  : confirmation prompt
-OP  ->  SYS : confirm
-SYS ->  SYS : remove note record and audio document\nas one all-or-nothing step //(D1.1 invariants)//
-SYS --> OP  : confirmation
+OP  ->  SYS : Löschen auslösen
+SYS --> OP  : Bestätigungsabfrage
+OP  ->  SYS : bestätigen
+SYS ->  SYS : Notizdatensatz und Audiodokument\nin einem Ganz-oder-gar-nicht-Schritt entfernen //(Invarianten gemäß D1.1)//
+SYS --> OP  : Bestätigung
 
 @enduml

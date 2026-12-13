@@ -1,185 +1,185 @@
-# D2 — Domain Data Types
+# D2 — Fachliche Datentypen
 
-> **Status: draft.** Synchronised with the entity attributes catalogued in [D1](D1-datenmodell.md).
+> **Status: Entwurf.** Abgeglichen mit den Entitätsattributen, die in [D1](D1-datenmodell.md) katalogisiert sind.
 
-D2 catalogues the **non-trivial domain data types** referenced as attribute types in D1. Trivial standard types — `Text`, `Integer`, `Boolean`, `Date`, `Email`, `URL`, `Timestamp`, `Markdown` — are used at face value and not catalogued here. (`Date` denotes a calendar date without a time component; `Timestamp` denotes a moment in time.)
+D2 katalogisiert die **nichttrivialen fachlichen Datentypen**, die in D1 als Attributtypen referenziert werden. Triviale Standardtypen — `Text`, `Integer`, `Boolean`, `Date`, `Email`, `URL`, `Timestamp`, `Markdown` — werden in ihrer üblichen Bedeutung verwendet und hier nicht katalogisiert. (`Date` bezeichnet ein Kalenderdatum ohne Uhrzeitanteil; `Timestamp` bezeichnet einen Zeitpunkt.)
 
-Each entry states the *value range*, *equality and ordering semantics*, and *handling rules* a consumer must observe. Implementation choices (column types, encoding, library) are not D2 concerns — they live in `docs/arch/` and in code.
+Jeder Eintrag nennt den *Wertebereich*, die *Gleichheits- und Ordnungssemantik* und die *Umgangsregeln*, die ein Nutzer des Typs einhalten muss. Implementierungsentscheidungen (Spaltentypen, Kodierung, Bibliothek) sind nicht Gegenstand von D2 — sie gehören nach `docs/arch/` und in den Code.
 
-Catalogue entries are listed alphabetically; the section numbering follows that order.
+Die Katalogeinträge sind alphabetisch aufgeführt; die Abschnittsnummerierung folgt dieser Reihenfolge.
 
 ---
 
-## D2.1 Type Catalogue
+## D2.1 Typkatalog
 
-| Type | Kind | Defined in |
+| Typ | Art | Definiert in |
 |------|------|-----------|
-| `Identifier` | Opaque, time-sortable key | [§ D2.2](#d22-identifier) |
-| `IssueStateDT` | Enumeration | [§ D2.3](#d23-issuestatedt) |
-| `MessageTypeDT` | Enumeration of message types | [§ D2.4](#d24-messagetypedt) |
-| `NoteStatusDT` | Enumeration | [§ D2.5](#d25-notestatusdt) |
-| `OpaqueSecret` | Opaque value with security semantics | [§ D2.6](#d26-opaquesecret) |
-| `TypeSpecificData` | Schema-shaped record | [§ D2.7](#d27-typespecificdata) |
+| `Identifier` | Opaker, zeitlich sortierbarer Schlüssel | [§ D2.2](#d22-identifier) |
+| `IssueStateDT` | Aufzählung | [§ D2.3](#d23-issuestatedt) |
+| `MessageTypeDT` | Aufzählung der Nachrichtentypen | [§ D2.4](#d24-messagetypedt) |
+| `NoteStatusDT` | Aufzählung | [§ D2.5](#d25-notestatusdt) |
+| `OpaqueSecret` | Opaker Wert mit Sicherheitssemantik | [§ D2.6](#d26-opaquesecret) |
+| `TypeSpecificData` | Datensatz mit festgelegter Struktur | [§ D2.7](#d27-typespecificdata) |
 
 ---
 
 ## D2.2 Identifier
 
-Used as the primary key type of every entity in [D1](D1-datenmodell.md): `VoiceNote.id`, `Operator.id`, …
+Wird als Primärschlüsseltyp jeder Entität in [D1](D1-datenmodell.md) verwendet: `VoiceNote.id`, `Operator.id`, …
 
-**Value form.** Opaque value. Consumers must not parse, compare structurally, or attribute meaning to its internal form.
+**Wertform.** Opaker Wert. Nutzer dürfen seine interne Form weder parsen noch strukturell vergleichen noch ihr eine Bedeutung beimessen.
 
-**Generation.** Created at the moment the owning entity is constructed; never reassigned over the entity's lifetime; never reused after deletion.
+**Erzeugung.** Wird in dem Moment erzeugt, in dem die zugehörige Entität angelegt wird; wird während der Lebensdauer der Entität nie neu vergeben und nach dem Löschen nie wiederverwendet.
 
-**Equality.** Bytewise equality; case-sensitive if rendered.
+**Gleichheit.** Byteweise Gleichheit; bei textueller Darstellung unter Beachtung der Groß-/Kleinschreibung.
 
-**Ordering.** Identifiers are *time-sortable*: for two values *a* and *b* generated at distinct moments, the value generated later compares greater. Lexicographic order is therefore a valid creation-time order. Co-creation within the same instant is allowed but the relative order of such values is unspecified.
+**Ordnung.** Identifier sind *zeitlich sortierbar*: Von zwei Werten *a* und *b*, die zu verschiedenen Zeitpunkten erzeugt wurden, ist der später erzeugte größer. Die lexikografische Ordnung ist daher eine gültige Ordnung nach Erstellungszeit. Eine Erzeugung im selben Augenblick ist zulässig, die relative Ordnung solcher Werte ist jedoch nicht festgelegt.
 
-**Cross-references.** Sortability is the basis for the recency ordering used by UC-09 (*Browse voice notes*).
+**Querverweise.** Die Sortierbarkeit ist die Grundlage für die Sortierung nach Aktualität in UC-09 (*Sprachnotizen durchsehen*).
 
 ---
 
 ## D2.3 IssueStateDT
 
-*(IssueStateDT = issue state data type.)* Mirrors the lifecycle state of a `GitHubIssue` ([D1.2](D1-datenmodell.md#githubissue)) at GitHub. Read-only from Herold's perspective — Herold does not transition this value (see P1 non-goal [NG-03](P1-ziele-rahmenbedingungen.md) *Local ticket lifecycle*).
+*(IssueStateDT = Datentyp für den Issue-Zustand.)* Spiegelt den Lebenszyklus-Zustand eines `GitHubIssue` ([D1.2](D1-datenmodell.md#githubissue)) bei GitHub wider. Aus Sicht von Herold nur lesbar — Herold ändert diesen Wert nicht (siehe P1-Nicht-Ziel [NG-03](P1-ziele-rahmenbedingungen.md) *Lokaler Ticket-Lebenszyklus*).
 
-| Value | Meaning |
+| Wert | Bedeutung |
 |-------|---------|
-| `open` | Issue is currently open at GitHub. |
-| `closed` | Issue has been closed at GitHub. |
+| `open` | Das Issue ist bei GitHub derzeit offen. |
+| `closed` | Das Issue wurde bei GitHub geschlossen. |
 
-**Equality & ordering.** Equality only.
+**Gleichheit und Ordnung.** Nur Gleichheit.
 
 ---
 
 ## D2.4 MessageTypeDT
 
-*(MessageTypeDT = message type data type.)* Enumeration of the message-type categories a `VoiceNote` ([D1.1](D1-datenmodell.md#voicenote)) can be classified as. Each value is a stable lower-case ASCII slug.
+*(MessageTypeDT = Datentyp für den Nachrichtentyp.)* Aufzählung der Nachrichtentyp-Kategorien, denen eine `VoiceNote` ([D1.1](D1-datenmodell.md#voicenote)) zugeordnet werden kann. Jeder Wert ist ein stabiler ASCII-Slug in Kleinbuchstaben.
 
-| Value | Meaning |
+| Wert | Bedeutung |
 |-------|---------|
-| `general` | Free-form note. |
-| `youtube` | Note tied to a YouTube video. |
-| `diary` | Diary entry, optionally dated. |
-| `obsidian` | Note destined for an Obsidian vault. |
-| `todo` | Task or to-do item, optionally with a deadline. |
+| `general` | Freie Notiz. |
+| `youtube` | Notiz zu einem YouTube-Video. |
+| `diary` | Tagebucheintrag, optional mit Datum. |
+| `obsidian` | Notiz, die für einen Obsidian-Vault bestimmt ist. |
+| `todo` | Aufgabe oder To-do, optional mit Frist. |
 
-**Per-value bindings.** Each `MessageTypeDT` value carries three pieces of behaviour:
+**Bindungen je Wert.** Jeder Wert von `MessageTypeDT` trägt drei Verhaltensbestandteile:
 
-| Binding | Source | Consumed by |
+| Bindung | Quelle | Genutzt von |
 |---------|--------|-------------|
-| Slot inventory for `VoiceNote.metadata` | Spec ([D2.7](#d27-typespecificdata)) | [UC-05](F2-anwendungsfaelle.md#uc-05--capture-voice-note) (capture form), [UC-07](F2-anwendungsfaelle.md#uc-07--edit-generated-content) (validation on save) |
-| Generation prompt | Host configuration (out-of-band) | [S1.4](S1-nachbarsysteme.md#s14-nb-03--openai-chat-completion-api) *Chat Completion API* |
-| GitHub label | Host configuration (out-of-band) | [S1.5](S1-nachbarsysteme.md#s15-nb-04--github-issues-api) *Issues API* |
+| Slot-Bestand für `VoiceNote.metadata` | Spezifikation ([D2.7](#d27-typespecificdata)) | [UC-05](F2-anwendungsfaelle.md#uc-05--sprachnotiz-aufnehmen) (Aufnahmeformular), [UC-07](F2-anwendungsfaelle.md#uc-07--generierten-inhalt-bearbeiten) (Validierung beim Speichern) |
+| Generierungs-Prompt | Host-Konfiguration (Out-of-Band) | [S1.4](S1-nachbarsysteme.md#s14-nb-03--openai-chat-completion-api) *Chat Completion API* |
+| GitHub-Label | Host-Konfiguration (Out-of-Band) | [S1.5](S1-nachbarsysteme.md#s15-nb-04--github-issues-api) *Issues API* |
 
-**Resolution rule.** All consumers obtain these bindings through this single catalogue; message types are never hard-coded outside it. Unknown identifiers are rejected at the boundary that observes them. The configured prompt and label are visible to the operator via [UC-12](F2-anwendungsfaelle.md#uc-12--view-settings). The cross-cutting strategy for type-driven behaviour is documented in [N2](N2-querschnittskonzepte.md) *Type-driven configuration*.
+**Auflösungsregel.** Alle Nutzer beziehen diese Bindungen über diesen einen Katalog; Nachrichtentypen werden außerhalb davon nie fest kodiert. Unbekannte Kennungen werden an der Grenze abgewiesen, an der sie auftreten. Der konfigurierte Prompt und das Label sind für den Anwender über [UC-12](F2-anwendungsfaelle.md#uc-12--einstellungen-ansehen) sichtbar. Die übergreifende Strategie für typgesteuertes Verhalten ist in [N2](N2-querschnittskonzepte.md) *Typgesteuerte Konfiguration* dokumentiert.
 
-**Equality & ordering.** Equality only.
+**Gleichheit und Ordnung.** Nur Gleichheit.
 
-**Extensibility.** This set is closed; introducing a new message type is a spec change (extending the enum) accompanied by a configuration entry on the host.
+**Erweiterbarkeit.** Diese Menge ist abgeschlossen; ein neuer Nachrichtentyp ist eine Spezifikationsänderung (Erweiterung der Aufzählung), begleitet von einem Konfigurationseintrag auf dem Host.
 
 ---
 
 ## D2.5 NoteStatusDT
 
-*(NoteStatusDT = note status data type.)* Tracks the position of a `VoiceNote` ([D1.1](D1-datenmodell.md#voicenote)) within the synchronous capture–process–dispatch pipeline.
+*(NoteStatusDT = Datentyp für den Notizstatus.)* Hält die Position einer `VoiceNote` ([D1.1](D1-datenmodell.md#voicenote)) innerhalb der synchronen Pipeline aus Aufnehmen, Verarbeiten und Versenden fest.
 
-| Value | Meaning |
+| Wert | Bedeutung |
 |-------|---------|
-| `recorded` | Audio captured, awaiting processing. |
-| `processed` | Structured content generated, awaiting review and dispatch. |
-| `sent` | Dispatched to GitHub; `VoiceNote.githubIssueNumber` and `VoiceNote.githubIssueUrl` populated. |
+| `recorded` | Audio aufgenommen, wartet auf Verarbeitung. |
+| `processed` | Strukturierter Inhalt generiert, wartet auf Durchsicht und Versand. |
+| `sent` | An GitHub versendet; `VoiceNote.githubIssueNumber` und `VoiceNote.githubIssueUrl` sind befüllt. |
 
-**Equality & ordering.** Equality only; values are not ordered.
+**Gleichheit und Ordnung.** Nur Gleichheit; die Werte sind nicht geordnet.
 
-**Reachable transitions.** The set above is closed; new values require a spec change.
+**Erreichbare Übergänge.** Die obige Menge ist abgeschlossen; neue Werte erfordern eine Spezifikationsänderung.
 
-| From       | To         | Trigger                                                                  |
+| Von        | Nach       | Auslöser                                                                 |
 |------------|------------|--------------------------------------------------------------------------|
-| (none)     | `recorded` | Capture submission ([UC-05](F2-anwendungsfaelle.md#uc-05--capture-voice-note) Schritt 7). |
-| `recorded` | `processed`| Successful transcription + content generation ([UC-06](F2-anwendungsfaelle.md#uc-06--process-voice-note) Schritt 6). |
-| `processed`| `sent`     | Successful dispatch to GitHub ([UC-08](F2-anwendungsfaelle.md#uc-08--dispatch-voice-note) Schritt 5). |
+| (keiner)   | `recorded` | Absenden der Aufnahme ([UC-05](F2-anwendungsfaelle.md#uc-05--sprachnotiz-aufnehmen) Schritt 7). |
+| `recorded` | `processed`| Erfolgreiche Transkription + Generierung des Inhalts ([UC-06](F2-anwendungsfaelle.md#uc-06--sprachnotiz-verarbeiten) Schritt 6). |
+| `processed`| `sent`     | Erfolgreicher Versand an GitHub ([UC-08](F2-anwendungsfaelle.md#uc-08--sprachnotiz-versenden) Schritt 5). |
 
-No other transitions are reachable; in particular there are no regressions and no skipping of intermediate states. The status is never advanced speculatively — each transition is the consequence of a successful operation at the corresponding boundary (transcript + content populated for `processed`; issue reference populated for `sent`).
+Andere Übergänge sind nicht erreichbar; insbesondere gibt es keine Rückschritte und kein Überspringen von Zwischenzuständen. Der Status wird nie vorsorglich weitergeschaltet — jeder Übergang ist die Folge einer erfolgreichen Operation an der jeweiligen Grenze (Transkript + Inhalt befüllt für `processed`; Issue-Referenz befüllt für `sent`).
 
-**Failure handling (orthogonal to status).** Transition triggers may fail. On failure the status **does not advance**; instead `VoiceNote.errorMessage` is populated with the failure reason per [NFR-12d-01](N1-nichtfunktional.md) *Synchronous Error Handling*. The operator may retry by re-invoking the same use case; on success `errorMessage` is cleared and the documented transition fires. `errorMessage` is therefore an orthogonal failure flag on `VoiceNote`, not a separate state. The cross-cutting failure-handling strategy is documented in [N2.5](N2-querschnittskonzepte.md#n25-failure-handling).
+**Fehlerbehandlung (orthogonal zum Status).** Auslöser von Übergängen können fehlschlagen. Bei einem Fehler wird der Status **nicht weitergeschaltet**; stattdessen wird `VoiceNote.errorMessage` gemäß [NFR-12d-01](N1-nichtfunktional.md) *Synchrone Fehlerbehandlung* mit der Fehlerursache befüllt. Der Anwender kann es erneut versuchen, indem er denselben Anwendungsfall noch einmal ausführt; bei Erfolg wird `errorMessage` geleert und der dokumentierte Übergang findet statt. `errorMessage` ist daher ein orthogonales Fehlerkennzeichen an `VoiceNote`, kein eigener Zustand. Die übergreifende Strategie zur Fehlerbehandlung ist in [N2.5](N2-querschnittskonzepte.md#n25-fehlerbehandlung) dokumentiert.
 
-![D2.5 NoteStatusDT — state diagram](diagrams-png/d2-notestatus-states.png)
+![D2.5 NoteStatusDT — Zustandsdiagramm](diagrams-png/d2-notestatus-states.png)
 
 ---
 
 ## D2.6 OpaqueSecret
 
-A type tag for credential or secret material (`Operator.apiKeyHash`, `Operator.totpSecret`, `RecoveryToken.token`, and the host-configured GitHub access token).
+Eine Typkennzeichnung für Zugangsdaten bzw. geheimes Material (`Operator.apiKeyHash`, `Operator.totpSecret`, `RecoveryToken.token` sowie das in der Host-Konfiguration hinterlegte GitHub-Zugriffstoken).
 
-**Handling rules.**
+**Umgangsregeln.**
 
-- Values are never rendered to a UI surface. UC-12 *View settings* shows the *presence* of an `OpaqueSecret`, never the value.
-- Values are never returned in an outbound API payload, log line, error message, or diagnostic.
-- Comparison is constant-time when used for verification.
-- A value, once stored, is replaceable but never round-tripped to the operator. Recovery flows replace, not reveal.
+- Werte werden nie in einer Oberfläche angezeigt. UC-12 *Einstellungen ansehen* zeigt das *Vorhandensein* eines `OpaqueSecret`, nie den Wert.
+- Werte werden nie in ausgehenden API-Nutzdaten, Log-Zeilen, Fehlermeldungen oder Diagnoseausgaben zurückgegeben.
+- Der Vergleich zur Prüfung erfolgt in konstanter Zeit.
+- Ein einmal gespeicherter Wert ist ersetzbar, wird dem Anwender aber nie wieder ausgegeben. Wiederherstellungsabläufe ersetzen, statt offenzulegen.
 
-**Equality.** Equality is verification-only and constant-time. Direct equality between two `OpaqueSecret` values outside a verification context is not defined.
+**Gleichheit.** Gleichheit ist ausschließlich zur Prüfung definiert und wird in konstanter Zeit ermittelt. Eine direkte Gleichheit zweier `OpaqueSecret`-Werte außerhalb eines Prüfkontexts ist nicht definiert.
 
-**Cross-references.** [N2.8](N2-querschnittskonzepte.md#n28-secret-handling), [NFR-15a-02](N1-nichtfunktional.md), [E2](E2-glossar.md) (*fine-grained PAT*).
+**Querverweise.** [N2.8](N2-querschnittskonzepte.md#n28-umgang-mit-geheimnissen), [NFR-15a-02](N1-nichtfunktional.md), [E2](E2-glossar.md) (*Fine-grained PAT*).
 
 ---
 
 ## D2.7 TypeSpecificData
 
-A structured record of named typed slots whose **slot inventory is fixed at spec level per `MessageTypeDT`** ([D2.4](#d24-messagetypedt)). Used as the type of `VoiceNote.metadata` ([D1.1](D1-datenmodell.md#voicenote)).
+Ein strukturierter Datensatz aus benannten, typisierten Slots, dessen **Slot-Bestand auf Spezifikationsebene je `MessageTypeDT` festgelegt ist** ([D2.4](#d24-messagetypedt)). Wird als Typ von `VoiceNote.metadata` ([D1.1](D1-datenmodell.md#voicenote)) verwendet.
 
-**Shape rules.**
+**Strukturregeln.**
 
-- Each declared slot for the bound `MessageTypeDT` carries one value of its declared type.
-- A slot is *required* [iff](E2-glossar.md#iff) marked so in the inventory; *optional* slots may be absent.
-- No slots beyond those declared for the bound `MessageTypeDT` are permitted.
+- Jeder für den gebundenen `MessageTypeDT` deklarierte Slot trägt einen Wert seines deklarierten Typs.
+- Ein Slot ist *Pflicht*, [genau dann, wenn](E2-glossar.md#iff-genau-dann-wenn) er im Bestand so gekennzeichnet ist; *optionale* Slots dürfen fehlen.
+- Über die für den gebundenen `MessageTypeDT` deklarierten Slots hinaus sind keine weiteren zulässig.
 
-**Slot inventory per `MessageTypeDT`.** Slot types are trivial standard types from D2's preamble.
+**Slot-Bestand je `MessageTypeDT`.** Die Slot-Typen sind triviale Standardtypen aus der Vorbemerkung von D2.
 
-| `MessageTypeDT` | Slot | Type | Required | Meaning |
+| `MessageTypeDT` | Slot | Typ | Pflicht | Bedeutung |
 |-----------------|------|------|----------|---------|
-| `general` | — | — | — | No slots. |
-| `youtube` | `youtubeUrl` | `URL` | yes | YouTube video the note refers to. |
-| `diary` | `entryDate` | `Date` | no | Calendar date the entry is associated with; resolved from speech where possible by [S1.4](S1-nachbarsysteme.md#s14-nb-03--openai-chat-completion-api). |
-| `obsidian` | `vault` | `Text` | no | Target Obsidian vault name; resolved from speech where possible by [S1.4](S1-nachbarsysteme.md#s14-nb-03--openai-chat-completion-api). |
-| `todo` | `deadline` | `Date` | no | Due date for the task; resolved from speech where possible by [S1.4](S1-nachbarsysteme.md#s14-nb-03--openai-chat-completion-api). |
+| `general` | — | — | — | Keine Slots. |
+| `youtube` | `youtubeUrl` | `URL` | ja | YouTube-Video, auf das sich die Notiz bezieht. |
+| `diary` | `entryDate` | `Date` | nein | Kalenderdatum, dem der Eintrag zugeordnet ist; wird nach Möglichkeit durch [S1.4](S1-nachbarsysteme.md#s14-nb-03--openai-chat-completion-api) aus dem Gesprochenen ermittelt. |
+| `obsidian` | `vault` | `Text` | nein | Name des Ziel-Vaults in Obsidian; wird nach Möglichkeit durch [S1.4](S1-nachbarsysteme.md#s14-nb-03--openai-chat-completion-api) aus dem Gesprochenen ermittelt. |
+| `todo` | `deadline` | `Date` | nein | Fälligkeitsdatum der Aufgabe; wird nach Möglichkeit durch [S1.4](S1-nachbarsysteme.md#s14-nb-03--openai-chat-completion-api) aus dem Gesprochenen ermittelt. |
 
-This inventory is closed; introducing or removing a slot is a spec change. Wire and storage representation of the record (column type, serialization format) is an implementation concern and not described here.
+Dieser Bestand ist abgeschlossen; das Hinzufügen oder Entfernen eines Slots ist eine Spezifikationsänderung. Übertragungs- und Speicherdarstellung des Datensatzes (Spaltentyp, Serialisierungsformat) sind Implementierungsthemen und werden hier nicht beschrieben.
 
-**Validation rules.**
+**Validierungsregeln.**
 
-- Strict: missing required slots, slots whose value is not of the declared type, and slot names not declared for the bound `MessageTypeDT` all fail.
-- The audio recording itself is not validated here beyond presence; format and size checks at the upload boundary are governed by [NFR-15a-03](N1-nichtfunktional.md) *Audio Upload Validation* and apply at [S1.3](S1-nachbarsysteme.md#s13-nb-02--openai-whisper-api).
-- A failed validation surfaces the offending fields to the operator; no `VoiceNote` is created or updated until the input is accepted.
+- Strikt: Fehlende Pflicht-Slots, Slots, deren Wert nicht vom deklarierten Typ ist, und Slot-Namen, die für den gebundenen `MessageTypeDT` nicht deklariert sind, führen alle zum Scheitern.
+- Die Audioaufnahme selbst wird hier über ihr Vorhandensein hinaus nicht validiert; Format- und Größenprüfungen an der Upload-Grenze regelt [NFR-15a-03](N1-nichtfunktional.md) *Validierung des Audio-Uploads*, und sie gelten für [S1.3](S1-nachbarsysteme.md#s13-nb-02--openai-whisper-api).
+- Eine fehlgeschlagene Validierung zeigt dem Anwender die betroffenen Felder an; keine `VoiceNote` wird angelegt oder geändert, bevor die Eingabe akzeptiert ist.
 
-**When validation runs.** On capture submission ([UC-05](F2-anwendungsfaelle.md#uc-05--capture-voice-note) Schritt 6) and on edit save ([UC-07](F2-anwendungsfaelle.md#uc-07--edit-generated-content) Schritt 4), in both cases against the slot inventory above for the bound `VoiceNote.type`. The cross-cutting strategy for input validation is documented in [N2](N2-querschnittskonzepte.md) *Validation*.
+**Zeitpunkt der Validierung.** Beim Absenden der Aufnahme ([UC-05](F2-anwendungsfaelle.md#uc-05--sprachnotiz-aufnehmen) Schritt 6) und beim Speichern einer Bearbeitung ([UC-07](F2-anwendungsfaelle.md#uc-07--generierten-inhalt-bearbeiten) Schritt 4), in beiden Fällen gegen den obigen Slot-Bestand für den gebundenen `VoiceNote.type`. Die übergreifende Strategie zur Eingabevalidierung ist in [N2](N2-querschnittskonzepte.md) *Validierung* dokumentiert.
 
-**Equality.** Two values are equal [iff](E2-glossar.md#iff) their declared slots have equal values under the equality of their respective slot types.
+**Gleichheit.** Zwei Werte sind gleich, [genau dann, wenn](E2-glossar.md#iff-genau-dann-wenn) ihre deklarierten Slots gemäß der Gleichheit ihrer jeweiligen Slot-Typen gleiche Werte haben.
 
 ---
 
-## D2.8 Notation Conventions
+## D2.8 Notationskonventionen
 
-The following multiplicity and composition notations are used in D1 and D2 attribute tables:
+Die folgenden Notationen für Multiplizität und Zusammensetzung werden in den Attributtabellen von D1 und D2 verwendet:
 
-| Notation | Meaning |
+| Notation | Bedeutung |
 |----------|---------|
-| `T` | Exactly one value of type `T`. |
-| `T [0..1]` | Zero or one. |
-| `T [n..m]` | Between *n* and *m* values. |
-| `Set<T>` | Unordered collection of `T`, no duplicates. |
-| `List<T>` | Ordered collection of `T`. |
+| `T` | Genau ein Wert vom Typ `T`. |
+| `T [0..1]` | Kein oder ein Wert. |
+| `T [n..m]` | Zwischen *n* und *m* Werten. |
+| `Set<T>` | Ungeordnete Sammlung von `T`, ohne Duplikate. |
+| `List<T>` | Geordnete Sammlung von `T`. |
 
 ---
 
-## D2.9 Cross-references
+## D2.9 Querverweise
 
-| Block | Relevance to D2 |
+| Baustein | Bedeutung für D2 |
 |-------|-----------------|
-| [D1](D1-datenmodell.md) | Every type in this catalogue appears as an attribute type in at least one D1 entity. |
-| [F2](F2-anwendungsfaelle.md) | Status transitions in [D2.5](#d25-notestatusdt) are driven by [UC-05](F2-anwendungsfaelle.md#uc-05--capture-voice-note), [UC-06](F2-anwendungsfaelle.md#uc-06--process-voice-note), [UC-08](F2-anwendungsfaelle.md#uc-08--dispatch-voice-note); the slot inventory in [D2.7](#d27-typespecificdata) is validated at [UC-05](F2-anwendungsfaelle.md#uc-05--capture-voice-note) and [UC-07](F2-anwendungsfaelle.md#uc-07--edit-generated-content). |
-| [S1](S1-nachbarsysteme.md) | Per-`MessageTypeDT` bindings drive [S1.4](S1-nachbarsysteme.md#s14-nb-03--openai-chat-completion-api) (prompt) and [S1.5](S1-nachbarsysteme.md#s15-nb-04--github-issues-api) (label). |
-| [N1](N1-nichtfunktional.md) | Handling rules for `OpaqueSecret` are reinforced by content-sanitisation and rate-limiting NFRs; failure handling in [D2.5](#d25-notestatusdt) defers to [NFR-12d-01](N1-nichtfunktional.md). |
-| [N2](N2-querschnittskonzepte.md) | [N2.2](N2-querschnittskonzepte.md#n22-type-driven-configuration) operationalises the resolution rule in [D2.4](#d24-messagetypedt); [N2.3](N2-querschnittskonzepte.md#n23-validation) operationalises the rules in [D2.7](#d27-typespecificdata); [N2.5](N2-querschnittskonzepte.md#n25-failure-handling) frames the failure handling on [D2.5](#d25-notestatusdt); [N2.8](N2-querschnittskonzepte.md#n28-secret-handling) frames the handling rules on [D2.6](#d26-opaquesecret). |
-| [E2](E2-glossar.md) | Glossary entries for *fine-grained PAT*, *message type*. |
+| [D1](D1-datenmodell.md) | Jeder Typ dieses Katalogs tritt in mindestens einer D1-Entität als Attributtyp auf. |
+| [F2](F2-anwendungsfaelle.md) | Die Statusübergänge in [D2.5](#d25-notestatusdt) werden von [UC-05](F2-anwendungsfaelle.md#uc-05--sprachnotiz-aufnehmen), [UC-06](F2-anwendungsfaelle.md#uc-06--sprachnotiz-verarbeiten), [UC-08](F2-anwendungsfaelle.md#uc-08--sprachnotiz-versenden) ausgelöst; der Slot-Bestand in [D2.7](#d27-typespecificdata) wird in [UC-05](F2-anwendungsfaelle.md#uc-05--sprachnotiz-aufnehmen) und [UC-07](F2-anwendungsfaelle.md#uc-07--generierten-inhalt-bearbeiten) validiert. |
+| [S1](S1-nachbarsysteme.md) | Die Bindungen je `MessageTypeDT` steuern [S1.4](S1-nachbarsysteme.md#s14-nb-03--openai-chat-completion-api) (Prompt) und [S1.5](S1-nachbarsysteme.md#s15-nb-04--github-issues-api) (Label). |
+| [N1](N1-nichtfunktional.md) | Die Umgangsregeln für `OpaqueSecret` werden durch nichtfunktionale Anforderungen zur Inhaltsbereinigung und Ratenbegrenzung bekräftigt; die Fehlerbehandlung in [D2.5](#d25-notestatusdt) verweist auf [NFR-12d-01](N1-nichtfunktional.md). |
+| [N2](N2-querschnittskonzepte.md) | [N2.2](N2-querschnittskonzepte.md#n22-typgesteuerte-konfiguration) setzt die Auflösungsregel aus [D2.4](#d24-messagetypedt) um; [N2.3](N2-querschnittskonzepte.md#n23-validierung) setzt die Regeln aus [D2.7](#d27-typespecificdata) um; [N2.5](N2-querschnittskonzepte.md#n25-fehlerbehandlung) bildet den Rahmen für die Fehlerbehandlung in [D2.5](#d25-notestatusdt); [N2.8](N2-querschnittskonzepte.md#n28-umgang-mit-geheimnissen) bildet den Rahmen für die Umgangsregeln in [D2.6](#d26-opaquesecret). |
+| [E2](E2-glossar.md) | Glossareinträge zu *Fine-grained PAT* und *Nachrichtentyp*. |

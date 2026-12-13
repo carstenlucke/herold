@@ -8,26 +8,26 @@ skinparam SequenceParticipantBackgroundColor #F5F5F5
 skinparam SequenceReferenceBackgroundColor #F0E8FF
 skinparam SequenceGroupBodyBackgroundColor transparent
 
-title Herold — UC-01 Sign in (main scenario)
+title Herold — UC-01 Anmelden (Hauptszenario)
 
-actor    "Operator" as OP
+actor    "Anwender" as OP
 participant "Herold"  as SYS
 
-OP  ->  SYS : open Herold (no active session)
-SYS --> OP  : sign-in screen
+OP  ->  SYS : Herold öffnen (keine aktive Session)
+SYS --> OP  : Anmeldemaske
 
-OP  ->  SYS : enter API key //(first factor)//
-SYS ->  SYS : verify against ""Operator.apiKeyHash""
+OP  ->  SYS : API-Schlüssel eingeben //(erster Faktor)//
+SYS ->  SYS : gegen ""Operator.apiKeyHash"" prüfen
 
-alt no confirmed TOTP secret bound to the account (first sign-in)
-  ref over OP, SYS : UC-02 — Enrol second factor\n(inline include)
-else TOTP secret confirmed (subsequent sign-in)
-  SYS --> OP  : prompt for TOTP code
-  OP  ->  SYS : enter current code
-  SYS ->  SYS : verify against ""Operator.totpSecret""
+alt kein bestätigtes TOTP-Geheimnis an das Konto gebunden (erste Anmeldung)
+  ref over OP, SYS : UC-02 — Zweiten Faktor einrichten\n(inline eingebunden)
+else TOTP-Geheimnis bestätigt (Folgeanmeldung)
+  SYS --> OP  : TOTP-Code abfragen
+  OP  ->  SYS : aktuellen Code eingeben
+  SYS ->  SYS : gegen ""Operator.totpSecret"" prüfen
 end
 
-SYS ->  SYS : establish authenticated session
-SYS --> OP  : dashboard
+SYS ->  SYS : authentifizierte Session aufbauen
+SYS --> OP  : Dashboard
 
 @enduml

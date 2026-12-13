@@ -1,160 +1,160 @@
-# N2 — Cross-cutting Concepts
+# N2 — Querschnittskonzepte
 
-Cross-cutting concepts in the sense of Siedersleben (chapter 4.7): unified strategies for concerns that affect the *behaviour or appearance of the system as a whole*, rather than belonging to a single function, entity, or use case. N2 records the strategy a recurring concern follows; details that are specific to a single function or entity remain at their primary site.
+Querschnittskonzepte im Sinne von Siedersleben (Kapitel 4.7): einheitliche Strategien für Belange, die das *Verhalten oder Erscheinungsbild des Systems als Ganzes* betreffen, statt zu einer einzelnen Funktion, Entität oder einem einzelnen Anwendungsfall zu gehören. N2 hält fest, welcher Strategie ein wiederkehrender Belang folgt; Details, die nur eine einzelne Funktion oder Entität betreffen, bleiben an ihrer primären Stelle.
 
-Every concept below is *referenced* — never *defined* — by at least two other blocks. N2 exists to keep those references coherent: changing the strategy of a cross-cutting concern is a single edit here, not a sweep across F2, S1, D1, D2, and N1.
+Jedes der folgenden Konzepte wird von mindestens zwei anderen Bausteinen *referenziert* — aber nie dort *definiert*. N2 sorgt dafür, dass diese Verweise stimmig bleiben: Die Strategie eines Querschnittsbelangs zu ändern, ist eine einzige Änderung an dieser Stelle und kein Durchgang durch F2, S1, D1, D2 und N1.
 
 ---
 
-## N2.1 Concept Catalogue
+## N2.1 Konzeptkatalog
 
-| ID | Concept | One-line summary |
+| ID | Konzept | Kurzbeschreibung |
 |----|---------|------------------|
-| [N2.2](#n22-type-driven-configuration) | Type-driven configuration | Single resolution point for per-`MessageTypeDT` bindings (slot inventory, prompt, label). |
-| [N2.3](#n23-validation) | Validation | Strict schema-driven validation of operator input at the boundaries that accept it. |
-| [N2.4](#n24-authentication-and-session) | Authentication and session | Two-factor browser auth, single `Operator`, out-of-band recovery; sole gate for every operator-facing use case. |
-| [N2.5](#n25-failure-handling) | Failure handling | Synchronous; on neighbour failure the entity status does not advance, `errorMessage` is populated, the operator retries explicitly. |
-| [N2.6](#n26-logging) | Logging | Structured operational and security event log; never carries secrets, transcripts, or operator-derived content. |
-| [N2.7](#n27-content-sanitisation) | Content sanitisation | Operator-derived content is untrusted and is neutralised at every persistence and dispatch boundary. |
-| [N2.8](#n28-secret-handling) | Secret handling | Secrets stay within Herold, never reach the browser, and are never logged or round-tripped; verification is constant-time. |
+| [N2.2](#n22-typgesteuerte-konfiguration) | Typgesteuerte Konfiguration | Zentrale Auflösungsstelle für die Zuordnungen je `MessageTypeDT` (Slot-Inventar, Prompt, Label). |
+| [N2.3](#n23-validierung) | Validierung | Strikte, schemagesteuerte Validierung der Anwendereingaben an den Grenzen, die sie entgegennehmen. |
+| [N2.4](#n24-authentifizierung-und-session) | Authentifizierung und Session | Zwei-Faktor-Authentifizierung im Browser, ein einziger `Operator`, Out-of-Band-Wiederherstellung; alleinige Zugangskontrolle für jeden Anwendungsfall des Anwenders. |
+| [N2.5](#n25-fehlerbehandlung) | Fehlerbehandlung | Synchron; fällt ein Nachbarsystem aus, rückt der Status der Entität nicht weiter, `errorMessage` wird befüllt, der Anwender wiederholt ausdrücklich. |
+| [N2.6](#n26-logging) | Logging | Strukturiertes Log betrieblicher und sicherheitsrelevanter Ereignisse; enthält niemals Geheimnisse, Transkripte oder vom Anwender stammende Inhalte. |
+| [N2.7](#n27-inhaltsbereinigung) | Inhaltsbereinigung | Vom Anwender stammende Inhalte gelten als nicht vertrauenswürdig und werden an jeder Persistenz- und Versandgrenze unschädlich gemacht. |
+| [N2.8](#n28-umgang-mit-geheimnissen) | Umgang mit Geheimnissen | Geheimnisse verbleiben in Herold, erreichen nie den Browser, werden nie geloggt und nie im Hin und Zurück übertragen; die Prüfung erfolgt in konstanter Zeit. |
 
-The catalogue is closed at the spec level. Adding a cross-cutting concept is a spec change; tightening the strategy of an existing concept is the more common case.
-
----
-
-## N2.2 Type-driven configuration
-
-**Concern.** Herold supports a closed set of message types ([D2.4](D2-datentypen.md#d24-messagetypedt) *MessageTypeDT*). Several behaviours are bound per type — the slot inventory for extra fields, the generation prompt, the GitHub label. These bindings must be obtained through a single resolution point so that adding or changing a type touches exactly one configuration surface, and so that no consumer hard-codes message-type knowledge.
-
-**Strategy.**
-
-- The catalogue of valid identifiers is closed and lives in [D2.4](D2-datentypen.md#d24-messagetypedt). The slot inventory per identifier is fixed at spec level in [D2.7](D2-datentypen.md#d27-typespecificdata).
-- The prompt and label per identifier are supplied by the host configuration out-of-band; they are not part of the application's persisted data ([D1](D1-datenmodell.md) does not model them).
-- Every consumer ([UC-05](F2-anwendungsfaelle.md#uc-05--capture-voice-note), [S1.4](S1-nachbarsysteme.md#s14-nb-03--openai-chat-completion-api), [S1.5](S1-nachbarsysteme.md#s15-nb-04--github-issues-api), [UC-12](F2-anwendungsfaelle.md#uc-12--view-settings)) obtains its binding through this single resolution point. Unknown identifiers are rejected at the boundary that observes them.
-- The split between the spec/code layer (catalogue + slot inventory) and the host-config layer (prompt + label + display attributes) is reinforced by [NFR-14a-01](N1-nichtfunktional.md) *Layered Message-Type Definition*.
-
-**Cross-references.** [D2.4](D2-datentypen.md#d24-messagetypedt), [D2.7](D2-datentypen.md#d27-typespecificdata), [S1.4](S1-nachbarsysteme.md#s14-nb-03--openai-chat-completion-api), [S1.5](S1-nachbarsysteme.md#s15-nb-04--github-issues-api), [NFR-14a-01](N1-nichtfunktional.md).
+Der Katalog ist auf Spezifikationsebene abgeschlossen. Ein neues Querschnittskonzept hinzuzufügen, ist eine Spezifikationsänderung; häufiger ist der Fall, dass die Strategie eines bestehenden Konzepts verschärft wird.
 
 ---
 
-## N2.3 Validation
+## N2.2 Typgesteuerte Konfiguration
 
-**Concern.** Operator-supplied input enters the system at two points: capture submission ([UC-05](F2-anwendungsfaelle.md#uc-05--capture-voice-note)) and edit save ([UC-07](F2-anwendungsfaelle.md#uc-07--edit-generated-content)). Both must apply the same rules to the same data shape ([D2.7](D2-datentypen.md#d27-typespecificdata) *TypeSpecificData*).
+**Anliegen.** Herold unterstützt eine abgeschlossene Menge von Nachrichtentypen ([D2.4](D2-datentypen.md#d24-messagetypedt) *MessageTypeDT*). Mehrere Verhaltensweisen sind je Typ zugeordnet — das Slot-Inventar der Zusatzfelder, der Generierungs-Prompt, das GitHub-Label. Diese Zuordnungen müssen über eine zentrale Auflösungsstelle bezogen werden, damit das Hinzufügen oder Ändern eines Typs genau eine Konfigurationsstelle berührt und kein Verwender Wissen über Nachrichtentypen fest einprogrammiert.
 
-**Strategy.**
+**Strategie.**
 
-- Validation is *strict*: missing required slots, type-incorrect values, and unknown slot names all fail.
-- Validation is *schema-driven*: the schema is the slot inventory declared for the bound `MessageTypeDT` in [D2.7](D2-datentypen.md#d27-typespecificdata).
-- Validation is *bounded*: free-text content (transcript, title, body) and every free-text or URL slot of the type-specific extra fields has a maximum length. The body bound follows the issue-body limit of GitHub Issues; because the dispatched issue body also carries the type-specific extra fields, the composed body is checked against the same limit before dispatch, and an oversized note is rejected without contacting GitHub and stays editable; the transcript bound leaves ample headroom for transcripts of admissible recordings and only cuts off abusive input. Generated content is held to the same bounds, because it never passes the edit boundary: an over-long generated title is shortened, and an extracted extra-field value that violates its slot rules is discarded.
-- Validation is performed at the boundary that accepts the input. Nothing is persisted before the input is accepted; on rejection the offending fields are surfaced to the operator. The dialogue layer ([B1](B1-dialogspezifikation.md)) cites where each violation appears on screen — *how* it is computed lives here.
-- The audio recording itself is not validated against this schema; its format and size constraints are governed by [NFR-15a-03](N1-nichtfunktional.md) *Audio Upload Validation* and apply at the upload boundary that feeds [S1.3](S1-nachbarsysteme.md#s13-nb-02--openai-whisper-api).
+- Der Katalog gültiger Kennungen ist abgeschlossen und steht in [D2.4](D2-datentypen.md#d24-messagetypedt). Das Slot-Inventar je Kennung ist auf Spezifikationsebene in [D2.7](D2-datentypen.md#d27-typespecificdata) festgelegt.
+- Prompt und Label je Kennung stellt die Host-Konfiguration Out-of-Band bereit; sie gehören nicht zu den persistierten Daten der Anwendung ([D1](D1-datenmodell.md) modelliert sie nicht).
+- Jeder Verwender ([UC-05](F2-anwendungsfaelle.md#uc-05--sprachnotiz-aufnehmen), [S1.4](S1-nachbarsysteme.md#s14-nb-03--openai-chat-completion-api), [S1.5](S1-nachbarsysteme.md#s15-nb-04--github-issues-api), [UC-12](F2-anwendungsfaelle.md#uc-12--einstellungen-ansehen)) bezieht seine Zuordnung über diese zentrale Auflösungsstelle. Unbekannte Kennungen werden an der Grenze abgewiesen, an der sie auftreten.
+- Die Trennung zwischen Spezifikations-/Code-Schicht (Katalog + Slot-Inventar) und Host-Konfigurationsschicht (Prompt + Label + Anzeigeattribute) wird durch [NFR-14a-01](N1-nichtfunktional.md) *Geschichtete Definition der Nachrichtentypen* bekräftigt.
 
-**Cross-references.** [D2.7](D2-datentypen.md#d27-typespecificdata), [UC-05](F2-anwendungsfaelle.md#uc-05--capture-voice-note), [UC-07](F2-anwendungsfaelle.md#uc-07--edit-generated-content), [NFR-15a-03](N1-nichtfunktional.md), [B1](B1-dialogspezifikation.md).
-
----
-
-## N2.4 Authentication and session
-
-**Concern.** Browser access to every operator-facing use case other than the sign-in and recovery flows themselves must be gated by a verified operator identity. The gate must work uniformly across [UC-05](F2-anwendungsfaelle.md#uc-05--capture-voice-note) through [UC-13](F2-anwendungsfaelle.md#uc-13--view-dashboard); a use case never re-implements its own check. Recovery from a lost factor must be possible without privileged shell access ([NFR-14a-02](N1-nichtfunktional.md)).
-
-**Strategy.**
-
-- *Two factors, one operator.* Authentication is API key + TOTP per [NFR-15a-01](N1-nichtfunktional.md). The single `Operator` ([D1.1](D1-datenmodell.md#operator)) carries both verifiers — `apiKeyHash` and `totpSecret` — the marker `totpConfirmedAt`, and `totpLastAcceptedStep`, which makes every second-factor code single-use. There is at most one operator instance ([CON-3a-04](P1-constraints.md)).
-- *Single gate.* A request that has not presented both factors and does not belong to the sign-in or recovery flows is rejected at the boundary, before any use case runs. The session, once established, attests both factors for its lifetime; sign-out ([UC-04](F2-anwendungsfaelle.md#uc-04--sign-out)) is the only operator-initiated way to retire it.
-- *Out-of-band recovery, not email-based.* Recovery ([UC-03](F2-anwendungsfaelle.md#uc-03--recover-access)) is mediated by the `RecoveryToken` ([D1.1](D1-datenmodell.md#recoverytoken)) — a single transient artefact placed by the operator into the host file store. Successful redemption replaces both factors and reveals the new API key exactly once. The token's time-to-live is governed by [NFR-15a-04](N1-nichtfunktional.md); the three rejection reasons (missing, mismatched, expired) are externally indistinguishable.
-- *Rate limiting at the gate.* Sign-in and recovery enforce per-IP rate limits and lockouts per [NFR-15a-02](N1-nichtfunktional.md). The limit is applied at the same boundary that performs the credential check, before the credential check itself.
-- *No second role.* Authorisation is degenerate: there is one role, with full access to all use cases. See [N2.9](#n29-out-of-scope-for-n2).
-
-**Cross-references.** [UC-01](F2-anwendungsfaelle.md#uc-01--sign-in)–[UC-04](F2-anwendungsfaelle.md#uc-04--sign-out), [D1.1 *Operator*](D1-datenmodell.md#operator), [D1.1 *RecoveryToken*](D1-datenmodell.md#recoverytoken), [NFR-15a-01](N1-nichtfunktional.md), [NFR-15a-02](N1-nichtfunktional.md), [NFR-15a-04](N1-nichtfunktional.md), [NFR-14a-02](N1-nichtfunktional.md), [CON-3a-04](P1-constraints.md).
+**Querverweise.** [D2.4](D2-datentypen.md#d24-messagetypedt), [D2.7](D2-datentypen.md#d27-typespecificdata), [S1.4](S1-nachbarsysteme.md#s14-nb-03--openai-chat-completion-api), [S1.5](S1-nachbarsysteme.md#s15-nb-04--github-issues-api), [NFR-14a-01](N1-nichtfunktional.md).
 
 ---
 
-## N2.5 Failure handling
+## N2.3 Validierung
 
-**Concern.** The processing pipeline ([F1](F1-geschaeftsprozesse.md)) crosses three external services in succession ([S1.3](S1-nachbarsysteme.md#s13-nb-02--openai-whisper-api), [S1.4](S1-nachbarsysteme.md#s14-nb-03--openai-chat-completion-api), [S1.5](S1-nachbarsysteme.md#s15-nb-04--github-issues-api)) and each step completes while the operator waits ([NFR-12a-01](N1-nichtfunktional.md)). Failures at any of the three boundaries must be handled the same way: visibly, without data loss, and without speculative state advancement.
+**Anliegen.** Eingaben des Anwenders gelangen an zwei Stellen ins System: beim Absenden einer Aufnahme ([UC-05](F2-anwendungsfaelle.md#uc-05--sprachnotiz-aufnehmen)) und beim Speichern einer Bearbeitung ([UC-07](F2-anwendungsfaelle.md#uc-07--generierten-inhalt-bearbeiten)). Beide müssen auf dieselbe Datenstruktur ([D2.7](D2-datentypen.md#d27-typespecificdata) *TypeSpecificData*) dieselben Regeln anwenden.
 
-**Strategy.**
+**Strategie.**
 
-- *Status does not advance on failure.* Allowed status transitions for `VoiceNote` are listed in [D2.5](D2-datentypen.md#d25-notestatusdt) *NoteStatusDT*. A transition fires only on the successful completion of the corresponding use case. Provider errors leave the status untouched.
-- *Failure is recorded as data, not as state.* The failure reason is populated into `VoiceNote.errorMessage` ([D1.1](D1-datenmodell.md#voicenote)). `errorMessage` is an orthogonal failure flag, not a status value. A successful retry clears it.
-- *Retry is an explicit operator action.* No automatic retries, no queues, no background workers ([NG-04](P1-ziele-rahmenbedingungen.md)). The operator re-invokes the same use case from the dialogue ([B1](B1-dialogspezifikation.md)).
-- *Boundary errors propagate verbatim.* Errors at any of [S1.3](S1-nachbarsysteme.md#s13-nb-02--openai-whisper-api), [S1.4](S1-nachbarsysteme.md#s14-nb-03--openai-chat-completion-api), [S1.5](S1-nachbarsysteme.md#s15-nb-04--github-issues-api) are treated identically: the use case surfaces the failure to the operator and the rules above apply. Mid-call network failure on [S1.5](S1-nachbarsysteme.md#s15-nb-04--github-issues-api) is treated as a failure; the system does not assume the issue was created.
-- *Validation rejection is not a failure.* Validation rejections ([N2.3](#n23-validation)) surface inline at the field level and do not populate `errorMessage`; nothing is persisted, so there is no failed state to flag.
+- Die Validierung ist *strikt*: Fehlende Pflicht-Slots, Werte mit falschem Typ und unbekannte Slot-Namen führen jeweils zur Abweisung.
+- Die Validierung ist *schemagesteuert*: Das Schema ist das Slot-Inventar, das in [D2.7](D2-datentypen.md#d27-typespecificdata) für den zugeordneten `MessageTypeDT` deklariert ist.
+- Die Validierung ist *begrenzt*: Freitextinhalte (Transkript, Titel, Body) und jeder Freitext- oder URL-Slot der typspezifischen Zusatzfelder haben eine Maximallänge. Die Grenze für den Body folgt der Längenbegrenzung für Issue-Bodys in GitHub Issues; da der versendete Issue-Body auch die typspezifischen Zusatzfelder enthält, wird der zusammengesetzte Body vor dem Versand gegen dieselbe Grenze geprüft, und eine zu große Notiz wird abgewiesen, ohne GitHub zu kontaktieren, und bleibt bearbeitbar. Die Grenze für das Transkript lässt reichlich Spielraum für Transkripte zulässiger Aufnahmen und schneidet nur missbräuchliche Eingaben ab. Für generierte Inhalte gelten dieselben Grenzen, weil sie die Bearbeitungsgrenze nie passieren: Ein zu langer generierter Titel wird gekürzt, und ein extrahierter Zusatzfeldwert, der gegen die Regeln seines Slots verstößt, wird verworfen.
+- Die Validierung erfolgt an der Grenze, die die Eingabe entgegennimmt. Vor der Annahme der Eingabe wird nichts persistiert; bei Abweisung werden dem Anwender die betroffenen Felder angezeigt. Die Dialogebene ([B1](B1-dialogspezifikation.md)) gibt an, wo jeder Verstoß auf dem Bildschirm erscheint — *wie* er ermittelt wird, ist hier festgelegt.
+- Die Audioaufnahme selbst wird nicht gegen dieses Schema validiert; ihre Format- und Größenvorgaben regelt [NFR-15a-03](N1-nichtfunktional.md) *Validierung des Audio-Uploads*, und sie gelten an der Upload-Grenze, die [S1.3](S1-nachbarsysteme.md#s13-nb-02--openai-whisper-api) speist.
 
-**Cross-references.** [NFR-12a-01](N1-nichtfunktional.md), [NFR-12d-01](N1-nichtfunktional.md), [D2.5](D2-datentypen.md#d25-notestatusdt), [D1.1 *VoiceNote*](D1-datenmodell.md#voicenote), [S1.1](S1-nachbarsysteme.md#s11-conventions), [NG-04](P1-ziele-rahmenbedingungen.md).
+**Querverweise.** [D2.7](D2-datentypen.md#d27-typespecificdata), [UC-05](F2-anwendungsfaelle.md#uc-05--sprachnotiz-aufnehmen), [UC-07](F2-anwendungsfaelle.md#uc-07--generierten-inhalt-bearbeiten), [NFR-15a-03](N1-nichtfunktional.md), [B1](B1-dialogspezifikation.md).
+
+---
+
+## N2.4 Authentifizierung und Session
+
+**Anliegen.** Der Browserzugriff auf jeden Anwendungsfall des Anwenders — außer den Abläufen für Anmeldung und Wiederherstellung selbst — muss an eine geprüfte Identität des Anwenders gebunden sein. Diese Zugangskontrolle muss für [UC-05](F2-anwendungsfaelle.md#uc-05--sprachnotiz-aufnehmen) bis [UC-13](F2-anwendungsfaelle.md#uc-13--dashboard-ansehen) einheitlich greifen; kein Anwendungsfall implementiert seine eigene Prüfung erneut. Die Wiederherstellung nach Verlust eines Faktors muss ohne privilegierten Shell-Zugang möglich sein ([NFR-14a-02](N1-nichtfunktional.md)).
+
+**Strategie.**
+
+- *Zwei Faktoren, ein Anwender.* Die Authentifizierung erfolgt über API-Schlüssel + TOTP gemäß [NFR-15a-01](N1-nichtfunktional.md). Der einzige `Operator` ([D1.1](D1-datenmodell.md#operator)) trägt beide Prüfwerte — `apiKeyHash` und `totpSecret` —, die Markierung `totpConfirmedAt` sowie `totpLastAcceptedStep`, wodurch jeder Code des zweiten Faktors nur einmal verwendbar ist. Es gibt höchstens eine Instanz des Anwenders ([CON-3a-04](P1-randbedingungen.md)).
+- *Eine einzige Zugangskontrolle.* Eine Anfrage, die nicht beide Faktoren vorgewiesen hat und nicht zu den Abläufen für Anmeldung oder Wiederherstellung gehört, wird an der Grenze abgewiesen, bevor irgendein Anwendungsfall ausgeführt wird. Eine einmal aufgebaute Session bestätigt beide Faktoren für ihre gesamte Lebensdauer; die Abmeldung ([UC-04](F2-anwendungsfaelle.md#uc-04--abmelden)) ist der einzige vom Anwender ausgelöste Weg, sie zu beenden.
+- *Out-of-Band-Wiederherstellung, nicht per E-Mail.* Die Wiederherstellung ([UC-03](F2-anwendungsfaelle.md#uc-03--zugang-wiederherstellen)) läuft über das `RecoveryToken` ([D1.1](D1-datenmodell.md#recoverytoken)) — ein einzelnes, kurzlebiges Artefakt, das der Anwender in der Dateiablage des Hosts ablegt. Eine erfolgreiche Einlösung ersetzt beide Faktoren und zeigt den neuen API-Schlüssel genau einmal an. Die Gültigkeitsdauer des Tokens regelt [NFR-15a-04](N1-nichtfunktional.md); die drei Abweisungsgründe (fehlend, nicht passend, abgelaufen) sind von außen nicht unterscheidbar.
+- *Ratenbegrenzung an der Zugangskontrolle.* Anmeldung und Wiederherstellung setzen Ratenbegrenzungen und Sperren je IP gemäß [NFR-15a-02](N1-nichtfunktional.md) durch. Die Begrenzung greift an derselben Grenze, an der die Zugangsdaten geprüft werden, und zwar vor dieser Prüfung.
+- *Keine zweite Rolle.* Die Autorisierung ist entartet: Es gibt eine einzige Rolle mit vollem Zugriff auf alle Anwendungsfälle. Siehe [N2.9](#n29-außerhalb-des-umfangs-von-n2).
+
+**Querverweise.** [UC-01](F2-anwendungsfaelle.md#uc-01--anmelden)–[UC-04](F2-anwendungsfaelle.md#uc-04--abmelden), [D1.1 *Operator*](D1-datenmodell.md#operator), [D1.1 *RecoveryToken*](D1-datenmodell.md#recoverytoken), [NFR-15a-01](N1-nichtfunktional.md), [NFR-15a-02](N1-nichtfunktional.md), [NFR-15a-04](N1-nichtfunktional.md), [NFR-14a-02](N1-nichtfunktional.md), [CON-3a-04](P1-randbedingungen.md).
+
+---
+
+## N2.5 Fehlerbehandlung
+
+**Anliegen.** Die Verarbeitungs-Pipeline ([F1](F1-geschaeftsprozesse.md)) durchläuft nacheinander drei externe Dienste ([S1.3](S1-nachbarsysteme.md#s13-nb-02--openai-whisper-api), [S1.4](S1-nachbarsysteme.md#s14-nb-03--openai-chat-completion-api), [S1.5](S1-nachbarsysteme.md#s15-nb-04--github-issues-api)), und jeder Schritt wird abgeschlossen, während der Anwender wartet ([NFR-12a-01](N1-nichtfunktional.md)). Fehler an jeder der drei Grenzen müssen gleich behandelt werden: sichtbar, ohne Datenverlust und ohne vorauseilende Zustandsfortschreibung.
+
+**Strategie.**
+
+- *Bei einem Fehler rückt der Status nicht weiter.* Die zulässigen Statusübergänge für `VoiceNote` sind in [D2.5](D2-datentypen.md#d25-notestatusdt) *NoteStatusDT* aufgeführt. Ein Übergang erfolgt nur, wenn der zugehörige Anwendungsfall erfolgreich abgeschlossen wurde. Fehler des Anbieters lassen den Status unverändert.
+- *Ein Fehler wird als Datum festgehalten, nicht als Zustand.* Die Fehlerursache wird in `VoiceNote.errorMessage` ([D1.1](D1-datenmodell.md#voicenote)) eingetragen. `errorMessage` ist eine orthogonale Fehlermarkierung, kein Statuswert. Eine erfolgreiche Wiederholung leert das Feld.
+- *Die Wiederholung ist eine ausdrückliche Aktion des Anwenders.* Keine automatischen Wiederholungen, keine Warteschlangen, keine Hintergrund-Worker ([NG-04](P1-ziele-rahmenbedingungen.md)). Der Anwender ruft denselben Anwendungsfall aus dem Dialog ([B1](B1-dialogspezifikation.md)) erneut auf.
+- *Fehler an den Grenzen werden unverändert weitergegeben.* Fehler an [S1.3](S1-nachbarsysteme.md#s13-nb-02--openai-whisper-api), [S1.4](S1-nachbarsysteme.md#s14-nb-03--openai-chat-completion-api) oder [S1.5](S1-nachbarsysteme.md#s15-nb-04--github-issues-api) werden gleich behandelt: Der Anwendungsfall meldet den Fehler dem Anwender, und es gelten die obigen Regeln. Ein Netzwerkfehler während eines Aufrufs an [S1.5](S1-nachbarsysteme.md#s15-nb-04--github-issues-api) gilt als Fehler; das System nimmt nicht an, dass das Issue angelegt wurde.
+- *Eine Abweisung durch die Validierung ist kein Fehler.* Validierungsabweisungen ([N2.3](#n23-validierung)) erscheinen direkt am betroffenen Feld und befüllen `errorMessage` nicht; es wird nichts persistiert, also gibt es keinen fehlgeschlagenen Zustand, der zu markieren wäre.
+
+**Querverweise.** [NFR-12a-01](N1-nichtfunktional.md), [NFR-12d-01](N1-nichtfunktional.md), [D2.5](D2-datentypen.md#d25-notestatusdt), [D1.1 *VoiceNote*](D1-datenmodell.md#voicenote), [S1.1](S1-nachbarsysteme.md#s11-konventionen), [NG-04](P1-ziele-rahmenbedingungen.md).
 
 ---
 
 ## N2.6 Logging
 
-**Concern.** The system needs an operational record of pipeline events and security-relevant events. The same log surface must accept entries from across the codebase without leaking secrets, transcripts, or operator-derived content. The log is the only persistent observability surface; there is no separate audit trail (see [N2.9](#n29-out-of-scope-for-n2)).
+**Anliegen.** Das System benötigt eine betriebliche Aufzeichnung von Pipeline-Ereignissen und sicherheitsrelevanten Ereignissen. Dasselbe Log muss Einträge aus der gesamten Codebasis aufnehmen, ohne Geheimnisse, Transkripte oder vom Anwender stammende Inhalte preiszugeben. Das Log ist die einzige dauerhafte Quelle für Beobachtbarkeit; einen separaten Audit-Trail gibt es nicht (siehe [N2.9](#n29-außerhalb-des-umfangs-von-n2)).
 
-**Strategy.**
+**Strategie.**
 
-- *Two event categories.* Operational events (pipeline progress, neighbour-call outcomes, failure reasons) are keyed by `VoiceNote.id` ([D1.1](D1-datenmodell.md#voicenote)). Security events (authentication outcomes, rate-limit triggers, recovery-token rejections per [NFR-15a-04](N1-nichtfunktional.md)) carry source IP and timestamp and are emitted at the gate described in [N2.4](#n24-authentication-and-session).
-- *Reference, never embed.* An operational entry references a `VoiceNote` by its `id`; it does not embed the `transcript`, the generated content, or the captured audio. Diagnostic depth is achieved through the entity itself, not through the log.
-- *Redaction is a hard rule.* Every secret listed in the binding requirement [NFR-15b-03](N1-nichtfunktional.md) *Secret Redaction in Logs* — the application's own secret key, the operator's API key, the operator's TOTP secret, third-party credentials (the OpenAI API key, the GitHub Personal Access Token), and any session or bearer token — must be masked before the entry leaves the application. The rule is enforced uniformly, regardless of the call site.
-- *No operator-derived content.* The transcript, the generated title and body, the per-`MessageTypeDT` slot values, and the operator's edits never appear in log entries. They are *referenced* by `VoiceNote.id`.
-- *No personal-data trail.* Source IP appears only on security-event entries (failed sign-in, lockout, recovery-token rejection); operational entries do not carry it.
+- *Zwei Ereigniskategorien.* Betriebliche Ereignisse (Pipeline-Fortschritt, Ergebnisse von Aufrufen der Nachbarsysteme, Fehlerursachen) sind über `VoiceNote.id` ([D1.1](D1-datenmodell.md#voicenote)) zugeordnet. Sicherheitsereignisse (Ergebnisse der Authentifizierung, ausgelöste Ratenbegrenzungen, Abweisungen von Wiederherstellungs-Tokens gemäß [NFR-15a-04](N1-nichtfunktional.md)) tragen Quell-IP und Zeitstempel und werden an der in [N2.4](#n24-authentifizierung-und-session) beschriebenen Zugangskontrolle erzeugt.
+- *Referenzieren, nie einbetten.* Ein betrieblicher Eintrag referenziert eine `VoiceNote` über ihre `id`; er bettet weder das `transcript` noch den generierten Inhalt noch das aufgenommene Audio ein. Diagnostische Tiefe ergibt sich aus der Entität selbst, nicht aus dem Log.
+- *Schwärzung ist eine harte Regel.* Jedes Geheimnis, das die verbindliche Anforderung [NFR-15b-03](N1-nichtfunktional.md) *Schwärzung von Geheimnissen in Logs* aufführt — der eigene geheime Schlüssel der Anwendung, der API-Schlüssel des Anwenders, das TOTP-Geheimnis des Anwenders, Zugangsdaten Dritter (der OpenAI-API-Schlüssel, das GitHub Personal Access Token) sowie jedes Session- oder Bearer-Token —, muss maskiert werden, bevor der Eintrag die Anwendung verlässt. Die Regel wird einheitlich durchgesetzt, unabhängig von der Aufrufstelle.
+- *Keine vom Anwender stammenden Inhalte.* Das Transkript, der generierte Titel und Body, die Slot-Werte je `MessageTypeDT` und die Bearbeitungen des Anwenders erscheinen nie in Log-Einträgen. Sie werden über `VoiceNote.id` *referenziert*.
+- *Keine Spur personenbezogener Daten.* Die Quell-IP erscheint nur in Einträgen zu Sicherheitsereignissen (fehlgeschlagene Anmeldung, Sperre, Abweisung eines Wiederherstellungs-Tokens); betriebliche Einträge enthalten sie nicht.
 
-**Cross-references.** [NFR-15b-03](N1-nichtfunktional.md), [NFR-15a-04](N1-nichtfunktional.md), [D1.1 *VoiceNote*](D1-datenmodell.md#voicenote), [D2.6](D2-datentypen.md#d26-opaquesecret).
-
----
-
-## N2.7 Content sanitisation
-
-**Concern.** Three content sources are *untrusted* from the system's perspective: the speech-to-text transcript ([S1.3](S1-nachbarsysteme.md#s13-nb-02--openai-whisper-api)), the generated title and body ([S1.4](S1-nachbarsysteme.md#s14-nb-03--openai-chat-completion-api)), and the operator's manual edits ([UC-07](F2-anwendungsfaelle.md#uc-07--edit-generated-content)). All three flow into `VoiceNote.processedBody` ([D1.1](D1-datenmodell.md#voicenote)) and onward to the dispatched issue ([S1.5](S1-nachbarsysteme.md#s15-nb-04--github-issues-api)), where downstream readers — humans and AI agents alike — may render or follow what they find.
-
-**Strategy.**
-
-- *One sanitisation function, several invocation sites.* The algorithmic core is [F3.AF-03](F3-anwendungsfunktionen.md#af-03--markdown-sanitisation) *Markdown Sanitisation*, idempotent and reusable. The cross-cutting rule is *when* it must run.
-- *Run at every persistence and dispatch boundary.* Generated content is sanitised before persistence ([UC-06](F2-anwendungsfaelle.md#uc-06--process-voice-note)); operator edits are sanitised before persistence ([UC-07](F2-anwendungsfaelle.md#uc-07--edit-generated-content)); the dispatched body is sanitised again immediately before push ([UC-08](F2-anwendungsfaelle.md#uc-08--dispatch-voice-note)). Idempotence makes the repeated invocation safe.
-- *Visual delimitation in the dispatched body.* Per [NFR-15b-04](N1-nichtfunktional.md) the dispatched issue body must visibly separate operator-derived content from application-generated structure, so a downstream reader can distinguish the two even where the content survives sanitisation.
-- *Prompts are not content.* The configured preprocessing prompt for any `MessageTypeDT` value never appears in the dispatched body and never reaches the browser ([NFR-15b-02](N1-nichtfunktional.md)). Prompt material and operator-derived content are kept on different surfaces throughout.
-
-**Cross-references.** [F3.AF-03](F3-anwendungsfunktionen.md#af-03--markdown-sanitisation), [NFR-15b-04](N1-nichtfunktional.md), [NFR-15b-02](N1-nichtfunktional.md), [UC-06](F2-anwendungsfaelle.md#uc-06--process-voice-note), [UC-07](F2-anwendungsfaelle.md#uc-07--edit-generated-content), [UC-08](F2-anwendungsfaelle.md#uc-08--dispatch-voice-note), [D1.1 *VoiceNote*](D1-datenmodell.md#voicenote).
+**Querverweise.** [NFR-15b-03](N1-nichtfunktional.md), [NFR-15a-04](N1-nichtfunktional.md), [D1.1 *VoiceNote*](D1-datenmodell.md#voicenote), [D2.6](D2-datentypen.md#d26-opaquesecret).
 
 ---
 
-## N2.8 Secret handling
+## N2.7 Inhaltsbereinigung
 
-**Concern.** Secret material exists at four sites: the operator's API key (held as a hash in `Operator.apiKeyHash`), the operator's TOTP secret (`Operator.totpSecret`), the recovery token (`RecoveryToken.token`), and the host-supplied third-party credentials (OpenAI, GitHub) that travel with every outbound call from [S1.3](S1-nachbarsysteme.md#s13-nb-02--openai-whisper-api), [S1.4](S1-nachbarsysteme.md#s14-nb-03--openai-chat-completion-api), [S1.5](S1-nachbarsysteme.md#s15-nb-04--github-issues-api). Each must be handled identically: present where it is needed, absent everywhere else.
+**Anliegen.** Drei Inhaltsquellen sind aus Sicht des Systems *nicht vertrauenswürdig*: das Sprache-zu-Text-Transkript ([S1.3](S1-nachbarsysteme.md#s13-nb-02--openai-whisper-api)), der generierte Titel und Body ([S1.4](S1-nachbarsysteme.md#s14-nb-03--openai-chat-completion-api)) sowie die manuellen Bearbeitungen des Anwenders ([UC-07](F2-anwendungsfaelle.md#uc-07--generierten-inhalt-bearbeiten)). Alle drei fließen in `VoiceNote.processedBody` ([D1.1](D1-datenmodell.md#voicenote)) und weiter in das versendete Issue ([S1.5](S1-nachbarsysteme.md#s15-nb-04--github-issues-api)), wo nachgelagerte Leser — Menschen wie KI-Agenten — das Vorgefundene darstellen oder ihm folgen können.
 
-**Strategy.**
+**Strategie.**
 
-- *One type tag, one set of rules.* Every secret is typed as `OpaqueSecret` ([D2.6](D2-datentypen.md#d26-opaquesecret)). The handling rules — never rendered, never logged, never round-tripped, constant-time verification — attach to the type, not to the call site. A consumer that holds an `OpaqueSecret` cannot opt out.
-- *Kept within Herold.* Third-party credentials never leave Herold ([NFR-15b-01](N1-nichtfunktional.md)). The browser never observes them in anything it sends or receives.
-- *Configured prompts are not secrets, but follow the same channel.* Per-`MessageTypeDT` preprocessing prompts must not be transmitted to the browser ([NFR-15b-02](N1-nichtfunktional.md)). [UC-12](F2-anwendungsfaelle.md#uc-12--view-settings) surfaces only the operator-pickable attributes (label, icon, GitHub label, slot schema).
-- *Verification, not retrieval.* The operator's API key is presented at sign-in and verified against the stored hash; it is never retrieved. The TOTP secret is enrolled once and verified per code; the raw value is never read back. Recovery flows *replace*, never *reveal* — the only exception is the freshly minted API key shown exactly once at the end of [UC-03](F2-anwendungsfaelle.md#uc-03--recover-access).
-- *Constant-time comparison.* Any equality check that decides authentication or recovery success runs in constant time, on the byte representation of the value ([D2.6](D2-datentypen.md#d26-opaquesecret), [NFR-15a-01](N1-nichtfunktional.md)).
-- *Redacted in logs.* Every secret passes through the redaction mechanism described in [N2.6](#n26-logging) before any log entry leaves the application.
+- *Eine Bereinigungsfunktion, mehrere Aufrufstellen.* Der algorithmische Kern ist [F3.AF-03](F3-anwendungsfunktionen.md#af-03--markdown-bereinigung) *Markdown-Bereinigung*, idempotent und wiederverwendbar. Die querschnittliche Regel legt fest, *wann* sie ausgeführt werden muss.
+- *An jeder Persistenz- und Versandgrenze ausführen.* Generierter Inhalt wird vor der Persistierung bereinigt ([UC-06](F2-anwendungsfaelle.md#uc-06--sprachnotiz-verarbeiten)); Bearbeitungen des Anwenders werden vor der Persistierung bereinigt ([UC-07](F2-anwendungsfaelle.md#uc-07--generierten-inhalt-bearbeiten)); der zu versendende Body wird unmittelbar vor dem Push erneut bereinigt ([UC-08](F2-anwendungsfaelle.md#uc-08--sprachnotiz-versenden)). Die Idempotenz macht den wiederholten Aufruf unbedenklich.
+- *Sichtbare Abgrenzung im versendeten Body.* Gemäß [NFR-15b-04](N1-nichtfunktional.md) muss der versendete Issue-Body vom Anwender stammende Inhalte sichtbar von der durch die Anwendung erzeugten Struktur trennen, damit ein nachgelagerter Leser beides auch dort unterscheiden kann, wo der Inhalt die Bereinigung übersteht.
+- *Prompts sind keine Inhalte.* Der konfigurierte Vorverarbeitungs-Prompt eines `MessageTypeDT`-Werts erscheint nie im versendeten Body und erreicht nie den Browser ([NFR-15b-02](N1-nichtfunktional.md)). Prompt-Material und vom Anwender stammende Inhalte werden durchgängig getrennt gehalten.
 
-**Cross-references.** [D2.6](D2-datentypen.md#d26-opaquesecret), [D1.1 *Operator*](D1-datenmodell.md#operator), [D1.1 *RecoveryToken*](D1-datenmodell.md#recoverytoken), [NFR-15b-01](N1-nichtfunktional.md), [NFR-15b-02](N1-nichtfunktional.md), [NFR-15b-03](N1-nichtfunktional.md), [NFR-15a-01](N1-nichtfunktional.md), [UC-12](F2-anwendungsfaelle.md#uc-12--view-settings), [UC-03](F2-anwendungsfaelle.md#uc-03--recover-access).
+**Querverweise.** [F3.AF-03](F3-anwendungsfunktionen.md#af-03--markdown-bereinigung), [NFR-15b-04](N1-nichtfunktional.md), [NFR-15b-02](N1-nichtfunktional.md), [UC-06](F2-anwendungsfaelle.md#uc-06--sprachnotiz-verarbeiten), [UC-07](F2-anwendungsfaelle.md#uc-07--generierten-inhalt-bearbeiten), [UC-08](F2-anwendungsfaelle.md#uc-08--sprachnotiz-versenden), [D1.1 *VoiceNote*](D1-datenmodell.md#voicenote).
 
 ---
 
-## N2.9 Out of Scope for N2
+## N2.8 Umgang mit Geheimnissen
 
-Several cross-cutting concerns named as canonical examples by Siedersleben are deliberately not concepts in this system:
+**Anliegen.** Geheimes Material gibt es an vier Stellen: den API-Schlüssel des Anwenders (als Hash in `Operator.apiKeyHash` abgelegt), das TOTP-Geheimnis des Anwenders (`Operator.totpSecret`), das Wiederherstellungs-Token (`RecoveryToken.token`) und die vom Host bereitgestellten Zugangsdaten Dritter (OpenAI, GitHub), die bei jedem ausgehenden Aufruf aus [S1.3](S1-nachbarsysteme.md#s13-nb-02--openai-whisper-api), [S1.4](S1-nachbarsysteme.md#s14-nb-03--openai-chat-completion-api) und [S1.5](S1-nachbarsysteme.md#s15-nb-04--github-issues-api) mitgeführt werden. Alle müssen gleich behandelt werden: vorhanden, wo sie gebraucht werden, und nirgends sonst.
 
-- **Multi-tenancy.** Herold is a single-operator system ([CON-3a-04](P1-constraints.md), [NG-01](P1-ziele-rahmenbedingungen.md)). All data is owned by one `Operator`; no entity carries a tenant discriminator.
-- **Authorisation / role concept.** Single role; every authenticated request has access to every use case. The authentication gate ([N2.4](#n24-authentication-and-session)) is the only access control. Multi-user roles and permissions are explicitly out of scope ([NG-01](P1-ziele-rahmenbedingungen.md)).
-- **Historisation / audit trail.** The system does not retain prior versions of any field. Edits in [UC-07](F2-anwendungsfaelle.md#uc-07--edit-generated-content) overwrite `VoiceNote.processedTitle` and `VoiceNote.processedBody`; deletion in [UC-11](F2-anwendungsfaelle.md#uc-11--delete-a-voice-note) is irreversible. No operator-action audit log exists separately from the operational and security log described in [N2.6](#n26-logging); see [N1 § 15d](N1-nichtfunktional.md) *Audit Requirements* (not applicable).
+**Strategie.**
 
-These are noted explicitly so the absence of the corresponding strategy is a deliberate decision rather than an omission.
+- *Eine Typkennzeichnung, ein Regelwerk.* Jedes Geheimnis ist als `OpaqueSecret` ([D2.6](D2-datentypen.md#d26-opaquesecret)) typisiert. Die Regeln für den Umgang — nie angezeigt, nie geloggt, nie im Hin und Zurück übertragen, Prüfung in konstanter Zeit — hängen am Typ, nicht an der Aufrufstelle. Ein Verwender, der ein `OpaqueSecret` hält, kann sich ihnen nicht entziehen.
+- *Verbleib in Herold.* Zugangsdaten Dritter verlassen Herold nie ([NFR-15b-01](N1-nichtfunktional.md)). Der Browser bekommt sie in nichts zu sehen, was er sendet oder empfängt.
+- *Konfigurierte Prompts sind keine Geheimnisse, folgen aber demselben Weg.* Vorverarbeitungs-Prompts je `MessageTypeDT` dürfen nicht an den Browser übertragen werden ([NFR-15b-02](N1-nichtfunktional.md)). [UC-12](F2-anwendungsfaelle.md#uc-12--einstellungen-ansehen) zeigt nur die vom Anwender auswählbaren Attribute (Label, Icon, GitHub-Label, Slot-Schema).
+- *Prüfen, nicht auslesen.* Der API-Schlüssel des Anwenders wird bei der Anmeldung vorgelegt und gegen den gespeicherten Hash geprüft; er wird nie ausgelesen. Das TOTP-Geheimnis wird einmal eingerichtet und je Code geprüft; der Rohwert wird nie zurückgelesen. Wiederherstellungsabläufe *ersetzen*, sie *offenbaren* nie — einzige Ausnahme ist der frisch erzeugte API-Schlüssel, der am Ende von [UC-03](F2-anwendungsfaelle.md#uc-03--zugang-wiederherstellen) genau einmal angezeigt wird.
+- *Vergleich in konstanter Zeit.* Jeder Gleichheitsvergleich, der über den Erfolg einer Authentifizierung oder Wiederherstellung entscheidet, läuft in konstanter Zeit auf der Byte-Darstellung des Werts ([D2.6](D2-datentypen.md#d26-opaquesecret), [NFR-15a-01](N1-nichtfunktional.md)).
+- *In Logs geschwärzt.* Jedes Geheimnis durchläuft den in [N2.6](#n26-logging) beschriebenen Schwärzungsmechanismus, bevor ein Log-Eintrag die Anwendung verlässt.
+
+**Querverweise.** [D2.6](D2-datentypen.md#d26-opaquesecret), [D1.1 *Operator*](D1-datenmodell.md#operator), [D1.1 *RecoveryToken*](D1-datenmodell.md#recoverytoken), [NFR-15b-01](N1-nichtfunktional.md), [NFR-15b-02](N1-nichtfunktional.md), [NFR-15b-03](N1-nichtfunktional.md), [NFR-15a-01](N1-nichtfunktional.md), [UC-12](F2-anwendungsfaelle.md#uc-12--einstellungen-ansehen), [UC-03](F2-anwendungsfaelle.md#uc-03--zugang-wiederherstellen).
 
 ---
 
-## N2.10 Cross-references
+## N2.9 Außerhalb des Umfangs von N2
 
-| Block | Relevance to N2 |
+Mehrere Querschnittsbelange, die Siedersleben als typische Beispiele nennt, sind in diesem System bewusst keine Konzepte:
+
+- **Mandantenfähigkeit.** Herold ist ein Einzelanwender-System ([CON-3a-04](P1-randbedingungen.md), [NG-01](P1-ziele-rahmenbedingungen.md)). Alle Daten gehören einem einzigen `Operator`; keine Entität trägt ein Mandantenmerkmal.
+- **Autorisierung / Rollenkonzept.** Eine einzige Rolle; jede authentifizierte Anfrage hat Zugriff auf jeden Anwendungsfall. Die Zugangskontrolle der Authentifizierung ([N2.4](#n24-authentifizierung-und-session)) ist die einzige Zugriffskontrolle. Rollen und Berechtigungen für mehrere Benutzer liegen ausdrücklich außerhalb des Umfangs ([NG-01](P1-ziele-rahmenbedingungen.md)).
+- **Historisierung / Audit-Trail.** Das System bewahrt keine früheren Versionen eines Felds auf. Bearbeitungen in [UC-07](F2-anwendungsfaelle.md#uc-07--generierten-inhalt-bearbeiten) überschreiben `VoiceNote.processedTitle` und `VoiceNote.processedBody`; das Löschen in [UC-11](F2-anwendungsfaelle.md#uc-11--sprachnotiz-löschen) ist unumkehrbar. Neben dem in [N2.6](#n26-logging) beschriebenen Betriebs- und Sicherheitslog gibt es kein eigenes Audit-Log der Anwenderaktionen; siehe [N1 § 15d](N1-nichtfunktional.md) *Audit-Anforderungen* (nicht anwendbar).
+
+Diese Punkte sind ausdrücklich vermerkt, damit das Fehlen der jeweiligen Strategie als bewusste Entscheidung und nicht als Versäumnis erkennbar ist.
+
+---
+
+## N2.10 Querverweise
+
+| Baustein | Bedeutung für N2 |
 |-------|-----------------|
-| [P1](P1-ziele-rahmenbedingungen.md) | [CON-3a-04](P1-constraints.md) (single user) and [NG-01](P1-ziele-rahmenbedingungen.md), [NG-04](P1-ziele-rahmenbedingungen.md) bound the not-applicable concerns in [N2.9](#n29-out-of-scope-for-n2) and the synchronous handling in [N2.5](#n25-failure-handling). |
-| [F1](F1-geschaeftsprozesse.md) | The pipeline whose failure semantics [N2.5](#n25-failure-handling) governs. |
-| [F2](F2-anwendungsfaelle.md) | The sign-in / recovery flow ([UC-01](F2-anwendungsfaelle.md#uc-01--sign-in)–[UC-04](F2-anwendungsfaelle.md#uc-04--sign-out)) is the visible surface of [N2.4](#n24-authentication-and-session); [UC-05](F2-anwendungsfaelle.md#uc-05--capture-voice-note)–[UC-08](F2-anwendungsfaelle.md#uc-08--dispatch-voice-note) is the visible surface of [N2.5](#n25-failure-handling) and [N2.7](#n27-content-sanitisation); [UC-12](F2-anwendungsfaelle.md#uc-12--view-settings) is the visible surface of [N2.2](#n22-type-driven-configuration) and [N2.8](#n28-secret-handling). |
-| [F3](F3-anwendungsfunktionen.md) | [AF-03](F3-anwendungsfunktionen.md#af-03--markdown-sanitisation) is the algorithmic core of [N2.7](#n27-content-sanitisation). |
-| [B1](B1-dialogspezifikation.md) | Surfaces validation outcomes from [N2.3](#n23-validation), failure messages from [N2.5](#n25-failure-handling), and the sign-in / recovery dialogues that gate [N2.4](#n24-authentication-and-session). |
-| [D1](D1-datenmodell.md) | `VoiceNote.metadata` shape is governed by [N2.2](#n22-type-driven-configuration) / [N2.3](#n23-validation); `errorMessage` carries [N2.5](#n25-failure-handling); `Operator` and `RecoveryToken` underpin [N2.4](#n24-authentication-and-session) and [N2.8](#n28-secret-handling). |
-| [D2](D2-datentypen.md) | [D2.4](D2-datentypen.md#d24-messagetypedt) and [D2.7](D2-datentypen.md#d27-typespecificdata) back [N2.2](#n22-type-driven-configuration) / [N2.3](#n23-validation); [D2.5](D2-datentypen.md#d25-notestatusdt) backs [N2.5](#n25-failure-handling); [D2.6](D2-datentypen.md#d26-opaquesecret) backs [N2.8](#n28-secret-handling). |
-| [S1](S1-nachbarsysteme.md) | [S1.1](S1-nachbarsysteme.md#s11-conventions) and [S1.3](S1-nachbarsysteme.md#s13-nb-02--openai-whisper-api)–[S1.5](S1-nachbarsysteme.md#s15-nb-04--github-issues-api) operationalise [N2.5](#n25-failure-handling) and [N2.8](#n28-secret-handling); [S1.4](S1-nachbarsysteme.md#s14-nb-03--openai-chat-completion-api), [S1.5](S1-nachbarsysteme.md#s15-nb-04--github-issues-api) consume the bindings resolved by [N2.2](#n22-type-driven-configuration). |
-| [N1](N1-nichtfunktional.md) | NFRs 12a-01, 12d-01, 14a-01, 14a-02, 14c-01, 15a-01, 15a-02, 15a-03, 15a-04, 15b-01, 15b-02, 15b-03, 15b-04 are the binding requirements that the strategies above implement at the boundaries. |
+| [P1](P1-ziele-rahmenbedingungen.md) | [CON-3a-04](P1-randbedingungen.md) (Einzelbenutzer) sowie [NG-01](P1-ziele-rahmenbedingungen.md) und [NG-04](P1-ziele-rahmenbedingungen.md) begrenzen die nicht anwendbaren Belange in [N2.9](#n29-außerhalb-des-umfangs-von-n2) und die synchrone Behandlung in [N2.5](#n25-fehlerbehandlung). |
+| [F1](F1-geschaeftsprozesse.md) | Die Pipeline, deren Fehlersemantik [N2.5](#n25-fehlerbehandlung) regelt. |
+| [F2](F2-anwendungsfaelle.md) | Der Ablauf für Anmeldung / Wiederherstellung ([UC-01](F2-anwendungsfaelle.md#uc-01--anmelden)–[UC-04](F2-anwendungsfaelle.md#uc-04--abmelden)) ist die sichtbare Seite von [N2.4](#n24-authentifizierung-und-session); [UC-05](F2-anwendungsfaelle.md#uc-05--sprachnotiz-aufnehmen)–[UC-08](F2-anwendungsfaelle.md#uc-08--sprachnotiz-versenden) ist die sichtbare Seite von [N2.5](#n25-fehlerbehandlung) und [N2.7](#n27-inhaltsbereinigung); [UC-12](F2-anwendungsfaelle.md#uc-12--einstellungen-ansehen) ist die sichtbare Seite von [N2.2](#n22-typgesteuerte-konfiguration) und [N2.8](#n28-umgang-mit-geheimnissen). |
+| [F3](F3-anwendungsfunktionen.md) | [AF-03](F3-anwendungsfunktionen.md#af-03--markdown-bereinigung) ist der algorithmische Kern von [N2.7](#n27-inhaltsbereinigung). |
+| [B1](B1-dialogspezifikation.md) | Zeigt die Validierungsergebnisse aus [N2.3](#n23-validierung), die Fehlermeldungen aus [N2.5](#n25-fehlerbehandlung) und die Dialoge für Anmeldung / Wiederherstellung, die den Zugang nach [N2.4](#n24-authentifizierung-und-session) kontrollieren. |
+| [D1](D1-datenmodell.md) | Die Struktur von `VoiceNote.metadata` regeln [N2.2](#n22-typgesteuerte-konfiguration) / [N2.3](#n23-validierung); `errorMessage` trägt [N2.5](#n25-fehlerbehandlung); `Operator` und `RecoveryToken` bilden die Grundlage von [N2.4](#n24-authentifizierung-und-session) und [N2.8](#n28-umgang-mit-geheimnissen). |
+| [D2](D2-datentypen.md) | [D2.4](D2-datentypen.md#d24-messagetypedt) und [D2.7](D2-datentypen.md#d27-typespecificdata) stützen [N2.2](#n22-typgesteuerte-konfiguration) / [N2.3](#n23-validierung); [D2.5](D2-datentypen.md#d25-notestatusdt) stützt [N2.5](#n25-fehlerbehandlung); [D2.6](D2-datentypen.md#d26-opaquesecret) stützt [N2.8](#n28-umgang-mit-geheimnissen). |
+| [S1](S1-nachbarsysteme.md) | [S1.1](S1-nachbarsysteme.md#s11-konventionen) und [S1.3](S1-nachbarsysteme.md#s13-nb-02--openai-whisper-api)–[S1.5](S1-nachbarsysteme.md#s15-nb-04--github-issues-api) setzen [N2.5](#n25-fehlerbehandlung) und [N2.8](#n28-umgang-mit-geheimnissen) konkret um; [S1.4](S1-nachbarsysteme.md#s14-nb-03--openai-chat-completion-api) und [S1.5](S1-nachbarsysteme.md#s15-nb-04--github-issues-api) verwenden die von [N2.2](#n22-typgesteuerte-konfiguration) aufgelösten Zuordnungen. |
+| [N1](N1-nichtfunktional.md) | Die NFRs 12a-01, 12d-01, 14a-01, 14a-02, 14c-01, 15a-01, 15a-02, 15a-03, 15a-04, 15b-01, 15b-02, 15b-03, 15b-04 sind die verbindlichen Anforderungen, die die obigen Strategien an den Grenzen umsetzen. |

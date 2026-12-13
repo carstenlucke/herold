@@ -1,0 +1,47 @@
+# 4 Lösungsstrategie
+
+Kurze Zusammenfassung der grundlegenden Entscheidungen. Die Randbedingungen, die diese Entscheidungen begrenzen, sind in [Kapitel 2](A02-randbedingungen.md) aufgeführt; ausgearbeitet werden die Entscheidungen in den Kapiteln 5 (Bausteine), 6 (Laufzeit), 7 (Verteilung), 8 (Querschnittliches) und 9 (ADRs).
+
+## 4.1 Technologie
+
+Der Stack wird von unten nach oben gelesen: was der Host vorgibt, die Sprachen, die darauf laufen, die darüber gewählten Frameworks und Bibliotheken und wie sie zur Laufzeit zusammenspielen. Die Versionen stehen in `composer.lock` und `package-lock.json`.
+
+| Schicht | Technologie | Vorgegeben oder entschieden |
+|-------|------------|------------------|
+| Infrastruktur | Shared Hosting: Apache mit `.htaccess`, PHP 8.5 pro Request, HTTPS durch den Anbieter, FTPS-Schreibzugriff, optional eingeschränktes SSH; kein Node, kein Cron, kein Worker | Vorgegeben ([TECH-01](A02-randbedingungen.md#21-technische-randbedingungen)); PHP-Erweiterungen in [§ 7.1.1](A07-verteilungssicht.md#711-produktion--shared-hosting) |
+| | Docker Compose mit `php:8.5-apache` und `node:24-alpine` bildet den Host in der Entwicklung nach | [ADR-002](A09-architekturentscheidungen.md#adr-002-parität-von-entwicklung-und-produktion----apache--synchrone-verarbeitung) |
+| | GitHub Actions baut das Release-Artefakt und lädt es hoch; Node 24 existiert nur dort | [ADR-006](A09-architekturentscheidungen.md#adr-006-frontend-build-mit-vite-außerhalb-des-hosts) |
+| Sprachen | PHP auf dem Server; TypeScript in Vue-Single-File-Components, von Vite ohne Typprüfung transpiliert | Vorgegeben (PHP); [ADR-009](A09-architekturentscheidungen.md#adr-009-vue-3--vuetify--typescript-als-ui-stack-der-browser-oberfläche), [D-09](A11-risiken-und-technische-schulden.md#112-technische-schulden) |
+| Server-Frameworks und -Bibliotheken | Laravel (Routing, Session, Validierung, Verschlüsselung, Ratenbegrenzung, HTTP-Client) mit `inertia-laravel` | [ADR-008](A09-architekturentscheidungen.md#adr-008-laravel-als-serverseitiges-framework), [ADR-001](A09-architekturentscheidungen.md#adr-001-inertiajs-als-frontend-brücke-keine-separate-api-schicht-für-die-browser-oberfläche) |
+| | Eloquent auf einer SQLite-Datei; hochgeladenes Audio im lokalen Dateisystem | [ADR-005](A09-architekturentscheidungen.md#adr-005-sqlite-als-eingebettete-persistenz) |
+| | Anwendungseigene Adapter über dem HTTP-Client von Laravel für OpenAI und GitHub | [ADR-007](A09-architekturentscheidungen.md#adr-007-anwendungseigener-ki-adapter-über-laravel-http) |
+| | Selbst implementiertes TOTP auf Basis von PHP-Bordmitteln, kein 2FA-Paket | [ADR-010](A09-architekturentscheidungen.md#adr-010-selbst-implementiertes-totp-statt-einer-bibliothek) |
+| Browser-Frameworks und -Bibliotheken | Vue 3 mit `@inertiajs/vue3`; Vuetify 4 mit seinen vorkompilierten Styles; Material-Design-Icons-Schrift (`@mdi/font`); `qrcode` für den QR-Code der TOTP-Einrichtung | [ADR-009](A09-architekturentscheidungen.md#adr-009-vue-3--vuetify--typescript-als-ui-stack-der-browser-oberfläche) |
+| Build und Test | Vite mit `laravel-vite-plugin` und `@vitejs/plugin-vue`; PHPUnit-Akzeptanztests; Vitest mit `@vue/test-utils` und jsdom; Pint als PHP-Linter | [ADR-006](A09-architekturentscheidungen.md#adr-006-frontend-build-mit-vite-außerhalb-des-hosts), [§ 8.11](A08-querschnittliche-konzepte.md#811-entwicklungs--und-testkonzept) |
+| Externe Partner zur Laufzeit | OpenAI (Transkription, Generierung) und GitHub Issues (Versand), vom Server aufgerufen; Google Fonts, vom Browser geladen | [ADR-003](A09-architekturentscheidungen.md#adr-003-github-issues-als-einzige-ticket-ablage), [ADR-007](A09-architekturentscheidungen.md#adr-007-anwendungseigener-ki-adapter-über-laravel-http); Schriften: noch keine CSP, [D-08](A11-risiken-und-technische-schulden.md#112-technische-schulden) |
+
+**Wie die Teile zusammenspielen.** Apache leitet jeden Request an den Front-Controller von Laravel weiter. Laravel authentifiziert die Session, validiert die Eingaben und antwortet mit einer Inertia-Response: beim ersten Aufruf ein HTML-Grundgerüst mit den gebauten Vite-Assets, danach den Seitennamen und dessen Props als JSON. Vue rendert die Seite mit Vuetify-Komponenten; es gibt keinen clientseitigen Router und keinen Client-Store — Navigation und Formular-Posts laufen über Inertia zurück zu Laravel ([ADR-001](A09-architekturentscheidungen.md#adr-001-inertiajs-als-frontend-brücke-keine-separate-api-schicht-für-die-browser-oberfläche)). In den Pipeline-Aktionen ruft Laravel OpenAI und GitHub synchron innerhalb desselben Requests auf und speichert die Ergebnisse über Eloquent in der SQLite-Datei; Queue, Cron oder Worker sind nicht beteiligt ([ADR-002](A09-architekturentscheidungen.md#adr-002-parität-von-entwicklung-und-produktion----apache--synchrone-verarbeitung)). Auf dem Host läuft ausschließlich PHP; alles, was Node braucht, wird außerhalb des Hosts gebaut und als statische Dateien hochgeladen ([ADR-004](A09-architekturentscheidungen.md#adr-004-laravel-monolith-als-anwendungsplattform-mit-einer-einzigen-deployment-einheit), [ADR-006](A09-architekturentscheidungen.md#adr-006-frontend-build-mit-vite-außerhalb-des-hosts)).
+
+## 4.2 Zerlegung auf oberster Ebene
+
+Eine Deployment-Einheit, vier logische Schichten im selben Apache/PHP-Prozess:
+
+**Browser-Oberfläche** (Vue/Inertia) → **Web-Schicht** (Laravel-Routing, einzige Authentifizierungsschranke, Validierung) → **fachliche Pipeline** (Aufnehmen → Verarbeiten → Versenden) → **Integration & Persistenz** (eine Nahtstelle pro externem Nachbarn, Eloquent auf SQLite, Audio im Dateisystem).
+
+Keine separate API-Schicht (ADR-001), keine Worker-/Queue-Schicht (ADR-002), keine Schnittstelle für Agenten (ADR-003). Ausgearbeitet in [Kapitel 5](A05-bausteinsicht.md).
+
+## 4.3 Vorgehen je Qualitätsziel
+
+| Qualitätsziel | Vorgehen | Verankert in |
+|--------------|----------|-------------|
+| [QG-01](A01-einfuehrung-und-ziele.md#12-qualitätsziele) Geringer Betriebsaufwand | Eine Deployment-Einheit in Produktion, SQLite als einfache Datei, keine Queue / kein Cron / kein Worker, Deployment per FTP. | [ADR-004](A09-architekturentscheidungen.md#adr-004-laravel-monolith-als-anwendungsplattform-mit-einer-einzigen-deployment-einheit); [ADR-005](A09-architekturentscheidungen.md#adr-005-sqlite-als-eingebettete-persistenz); [ADR-002](A09-architekturentscheidungen.md#adr-002-parität-von-entwicklung-und-produktion----apache--synchrone-verarbeitung). |
+| [QG-02](A01-einfuehrung-und-ziele.md#12-qualitätsziele) Synchrone Reaktionsfähigkeit | Die Pipeline läuft innerhalb des HTTP-Requests; durchgehend Ladeanzeige; Fehler erscheinen als Daten an der Entität, nicht als eingereihte Wiederholungsversuche. | [ADR-002](A09-architekturentscheidungen.md#adr-002-parität-von-entwicklung-und-produktion----apache--synchrone-verarbeitung); [N2.5](../spec/N2-querschnittskonzepte.md#n25-fehlerbehandlung). |
+| [QG-03](A01-einfuehrung-und-ziele.md#12-qualitätsziele) Typgesteuerte Erweiterbarkeit | Geschlossener `MessageTypeDT`-Katalog im Code; typspezifische Bindungen (Label, Icon, GitHub-Label, Prompt) in der Host-Konfiguration; eine zentrale Auflösungsstelle. | [N2.2](../spec/N2-querschnittskonzepte.md#n22-typgesteuerte-konfiguration); [Kapitel 8](A08-querschnittliche-konzepte.md). |
+| [QG-04](A01-einfuehrung-und-ziele.md#12-qualitätsziele) Austauschbarkeit des KI-Anbieters | Zwei anwendungseigene Integrations-Nahtstellen (Transkription, Generierung); anbieterspezifischer Code ist auf `AIService` beschränkt. Die Modellkennungen sind noch fest codiert ([R-07](A11-risiken-und-technische-schulden.md#111-risiken)). | [ADR-007](A09-architekturentscheidungen.md#adr-007-anwendungseigener-ki-adapter-über-laravel-http); [NFR-14c-01](../spec/N1-nichtfunktional.md#14c-anforderungen-an-die-anpassbarkeit). |
+| [QG-05](A01-einfuehrung-und-ziele.md#12-qualitätsziele) Sicherheit für den Einzelbenutzer | Eine einzige Authentifizierungsschranke (API-Schlüssel + TOTP); ausschließlich serverseitige Geheimnisse, typisiert als `OpaqueSecret`; Bereinigung an jeder Persistenz- und Versandgrenze; geschwärzte Logs. | [N2.4](../spec/N2-querschnittskonzepte.md#n24-authentifizierung-und-session), [N2.7](../spec/N2-querschnittskonzepte.md#n27-inhaltsbereinigung), [N2.8](../spec/N2-querschnittskonzepte.md#n28-umgang-mit-geheimnissen). |
+
+QG-01 und QG-02 sind gekoppelt: Der Verzicht auf eine asynchrone Schicht kostet einen lang laufenden HTTP-Request. Dies ist die folgenreichste strategische Entscheidung überhaupt und ist als [ADR-002](A09-architekturentscheidungen.md#adr-002-parität-von-entwicklung-und-produktion----apache--synchrone-verarbeitung) festgehalten.
+
+## 4.4 Organisatorisches Vorgehen
+
+Ein einzelner Entwickler, der zugleich einziger Anwender ist ([ORG-01, ORG-02](A02-randbedingungen.md#22-organisatorische-randbedingungen)). Durchgängig extern definierte Vorlagen: Conventional Commits, arc42, Volere / Siedersleben; die Trennung von Spezifikation und Architektur ist verbindlich ([CONV-03](A02-randbedingungen.md#23-konventionen)). Kein Termin ([ORG-05](A02-randbedingungen.md#22-organisatorische-randbedingungen)). Die Frontend-Assets werden außerhalb des Hosts gebaut ([ADR-006](A09-architekturentscheidungen.md#adr-006-frontend-build-mit-vite-außerhalb-des-hosts)); das resultierende Artefakt wird bei einem Release-Tag per FTP hochgeladen, während die Laufzeitdatenbank und `.env` nie überschrieben werden ([ORG-07](A02-randbedingungen.md#22-organisatorische-randbedingungen)).

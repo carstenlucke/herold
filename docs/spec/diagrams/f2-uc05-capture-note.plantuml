@@ -8,24 +8,24 @@ skinparam SequenceParticipantBackgroundColor #F5F5F5
 skinparam SequenceReferenceBackgroundColor #F0E8FF
 skinparam SequenceGroupBodyBackgroundColor transparent
 
-title Herold — UC-05 Capture voice note (main scenario)
+title Herold — UC-05 Sprachnotiz aufnehmen (Hauptszenario)
 
-actor    "Operator" as OP
+actor    "Anwender" as OP
 participant "Herold"  as SYS
 
-OP  ->  SYS : open recording screen
-SYS --> OP  : recording screen
+OP  ->  SYS : Aufnahmemaske öffnen
+SYS --> OP  : Aufnahmemaske
 
-OP  ->  SYS : select message type
-opt type declares extra fields //(per D2.4 + D2.7)//
-  SYS --> OP  : reveal extra input fields
-  OP  ->  SYS : fill required fields
+OP  ->  SYS : Nachrichtentyp wählen
+opt Typ deklariert Zusatzfelder //(gemäß D2.4 + D2.7)//
+  SYS --> OP  : zusätzliche Eingabefelder einblenden
+  OP  ->  SYS : Pflichtfelder ausfüllen
 end
 
-OP  ->  OP  : record audio in the browser
-OP  ->  SYS : submit recording
-SYS ->  SYS : validate input //(D2.7)//\nand audio //(NFR-15a-03)//
-SYS ->  SYS : persist audio + note record,\ntransition to ""recorded"" //(D2.5)//
-SYS --> OP  : confirmation
+OP  ->  OP  : Audio im Browser aufnehmen
+OP  ->  SYS : Aufnahme absenden
+SYS ->  SYS : Eingabe //(D2.7)//\nund Audio //(NFR-15a-03)// validieren
+SYS ->  SYS : Audio + Notizdatensatz persistieren,\nÜbergang nach ""recorded"" //(D2.5)//
+SYS --> OP  : Bestätigung
 
 @enduml

@@ -1,73 +1,73 @@
-# SQLite as Embedded Persistence -- Variant Comparison
+# SQLite als eingebettete Persistenz -- Variantenvergleich
 
-## Context
+## Kontext
 
-Herold needs durable storage for one operator, voice-note state, sessions, and outbound issue references. Production is shared hosting with no budget or operational surface for a separate database server. The specification therefore requires a low-footprint database but does not prescribe a database product.
+Herold braucht dauerhafte Speicherung für einen Anwender, den Zustand der Sprachnotizen, Sessions und die Referenzen auf ausgehende Issues. Die Produktion läuft auf Shared Hosting, ohne Budget und ohne betrieblichen Spielraum für einen separaten Datenbankserver. Die Spezifikation verlangt daher eine Datenbank mit geringem Betriebsaufwand, schreibt aber kein Datenbankprodukt vor.
 
-Audio blobs remain in the private filesystem; this decision concerns relational application data.
-
----
-
-## Option 1: Server Database (PostgreSQL or MySQL)
-
-**Pros:**
-- Strong concurrent-write behaviour
-- Mature remote administration and replication options
-- Familiar scaling path
-
-**Cons:**
-- Requires a separately provisioned service, credentials, and backup lifecycle
-- Adds operational dependencies to a single-user application
-- Exceeds the low-footprint constraint and available hosting assumptions
+Audiodaten verbleiben im privaten Dateisystem; diese Entscheidung betrifft die relationalen Anwendungsdaten.
 
 ---
 
-## Option 2: Application-Managed JSON or Flat Files
+## Option 1: Server-Datenbank (PostgreSQL oder MySQL)
 
-**Pros:**
-- No database engine
-- Files are easy to inspect and copy
+**Vorteile:**
+- Gutes Verhalten bei nebenläufigen Schreibzugriffen
+- Ausgereifte Möglichkeiten für Fernadministration und Replikation
+- Vertrauter Skalierungspfad
 
-**Cons:**
-- The application must implement locking, transactions, indexing, and schema evolution
-- Cross-record consistency and concurrent requests become application concerns
-- Laravel's migration and Eloquent support would be discarded
+**Nachteile:**
+- Erfordert einen separat bereitgestellten Dienst, Zugangsdaten und einen eigenen Backup-Lebenszyklus
+- Fügt einer Einzelbenutzeranwendung betriebliche Abhängigkeiten hinzu
+- Überschreitet die Randbedingung des geringen Betriebsaufwands und die verfügbaren Hosting-Annahmen
+
+---
+
+## Option 2: Von der Anwendung verwaltete JSON- oder Flat Files
+
+**Vorteile:**
+- Keine Datenbank-Engine
+- Dateien lassen sich leicht einsehen und kopieren
+
+**Nachteile:**
+- Die Anwendung muss Sperren, Transaktionen, Indizes und Schemaentwicklung selbst implementieren
+- Konsistenz über Datensätze hinweg und nebenläufige Requests werden zu Belangen der Anwendung
+- Laravels Unterstützung für Migrationen und Eloquent bliebe ungenutzt
 
 ---
 
 ## Option 3: SQLite
 
-**Pros:**
-- Embedded in the PHP process; no database server or database credentials
-- Relational constraints, transactions, indexes, and migrations
-- One portable persistent file
-- Native Laravel/Eloquent support
-- Sufficient for the single-operator write load
+**Vorteile:**
+- Im PHP-Prozess eingebettet; kein Datenbankserver und keine Datenbank-Zugangsdaten
+- Relationale Constraints, Transaktionen, Indizes und Migrationen
+- Eine einzige portable, persistente Datei
+- Native Unterstützung durch Laravel/Eloquent
+- Ausreichend für die Schreiblast eines Einzelanwenders
 
-**Cons:**
-- Concurrent writes serialize at file level
-- Durability depends on the hosting filesystem and operator backups
-- The database file must be excluded carefully from deployment mirroring
+**Nachteile:**
+- Nebenläufige Schreibzugriffe werden auf Dateiebene serialisiert
+- Die Dauerhaftigkeit hängt vom Dateisystem des Hosters und den Backups des Anwenders ab
+- Die Datenbankdatei muss sorgfältig von der Spiegelung beim Deployment ausgenommen werden
 
 ---
 
-## Decision: Option 3 -- SQLite
+## Entscheidung: Option 3 -- SQLite
 
-SQLite is Herold's sole application database. The production database is a persistent file at `database/data/database.sqlite`; development bind-mounts the corresponding directory. Schema changes are delivered as Laravel migrations.
+SQLite ist Herolds einzige Anwendungsdatenbank. Die Produktionsdatenbank ist eine persistente Datei unter `database/data/database.sqlite`; in der Entwicklung wird das entsprechende Verzeichnis per Bind-Mount eingebunden. Schemaänderungen werden als Laravel-Migrationen ausgeliefert.
 
-## Rationale
+## Begründung
 
-1. SQLite satisfies the mandated low-footprint database constraint without recreating database behaviour in application code.
-2. One operator generates minimal concurrent write load, so a server database would add operations without meaningful benefit.
-3. Laravel provides first-class SQLite support for Eloquent, migrations, sessions, cache, and tests.
-4. The single-file form matches the host's persistent file surfaces and makes out-of-band backup possible.
+1. SQLite erfüllt die vorgegebene Randbedingung einer Datenbank mit geringem Betriebsaufwand, ohne Datenbankverhalten im Anwendungscode nachzubauen.
+2. Ein einzelner Anwender erzeugt nur minimale nebenläufige Schreiblast; eine Server-Datenbank brächte daher Betriebsaufwand ohne nennenswerten Nutzen.
+3. Laravel bietet erstklassige SQLite-Unterstützung für Eloquent, Migrationen, Sessions, Cache und Tests.
+4. Die Form einer einzigen Datei passt zu den persistenten Dateibereichen des Hosts und ermöglicht Backups außerhalb der Anwendung (Out-of-Band).
 
-## Consequences
+## Konsequenzen
 
-- No database server, network connection, or database credential is required.
-- Foreign keys and schema constraints remain enabled. The single-operator invariant is enforced additionally by the `enforce_users_singleton` database trigger, so it survives new application call paths.
-- Journal and transaction settings use Laravel/SQLite defaults unless operational evidence justifies an explicit override; no WAL mode is assumed by the architecture.
-- The release mirror must never overwrite or delete `database/data/`.
-- Production migrations are operator-run via `php artisan migrate --force`; they are not executed in the HTTP request path or deployment workflow.
-- Backups must cover the SQLite database together with audio and `.env`; `scripts/backup.sh` is the current operator tool.
-- Higher write concurrency, multi-user operation, or filesystem-locking problems would trigger reconsideration of this ADR.
+- Es werden weder ein Datenbankserver noch eine Netzwerkverbindung oder Datenbank-Zugangsdaten benötigt.
+- Fremdschlüssel und Schema-Constraints bleiben aktiviert. Die Invariante „genau ein Anwender“ wird zusätzlich durch den Datenbank-Trigger `enforce_users_singleton` durchgesetzt und gilt damit auch für neue Aufrufpfade in der Anwendung.
+- Journal- und Transaktionseinstellungen verwenden die Standardwerte von Laravel/SQLite, solange betriebliche Erfahrungen keine explizite Abweichung rechtfertigen; die Architektur setzt keinen WAL-Modus voraus.
+- Die Release-Spiegelung darf `database/data/` niemals überschreiben oder löschen.
+- Migrationen in der Produktion führt der Anwender über `php artisan migrate --force` aus; sie werden weder im Pfad eines HTTP-Requests noch im Deployment-Workflow ausgeführt.
+- Backups müssen die SQLite-Datenbank zusammen mit den Audiodateien und der `.env` umfassen; `scripts/backup.sh` ist das aktuelle Werkzeug des Anwenders dafür.
+- Höhere Nebenläufigkeit beim Schreiben, Mehrbenutzerbetrieb oder Probleme mit Dateisperren im Dateisystem würden eine Überprüfung dieses ADR auslösen.

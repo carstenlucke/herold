@@ -1,71 +1,71 @@
-# Home-Rolled TOTP instead of a Library -- Variant Comparison
+# Selbst implementiertes TOTP statt einer Bibliothek -- Variantenvergleich
 
-**Status:** Accepted — in effect since 2026-04-09 (initial implementation), documented retrospectively on 2026-10-30.
+**Status:** Akzeptiert — in Kraft seit 2026-04-09 (erste Implementierung), rückwirkend dokumentiert am 2026-10-30.
 
-## Context
+## Kontext
 
-The second authentication factor (NFR-15a-01) is a time-based one-time password per RFC 6238. It is embedded in Herold's own sign-in flow: the API key is verified first, TOTP second; enrolment happens inline on the first sign-in; loss of either factor is handled by the file-based recovery of UC-03, which replaces both factors. The secret is stored encrypted in `users.totp_secret`, confirmation in `users.totp_confirmed_at`.
+Der zweite Authentifizierungsfaktor (NFR-15a-01) ist ein zeitbasiertes Einmalpasswort nach RFC 6238. Er ist in Herolds eigenen Anmeldeablauf eingebettet: Zuerst wird der API-Schlüssel geprüft, danach TOTP; die Einrichtung erfolgt integriert bei der ersten Anmeldung; der Verlust eines der beiden Faktoren wird über die dateibasierte Wiederherstellung aus UC-03 behandelt, die beide Faktoren ersetzt. Das Geheimnis wird verschlüsselt in `users.totp_secret` gespeichert, die Bestätigung in `users.totp_confirmed_at`.
 
-The question is whether secret generation, provisioning, and code verification come from a package or from application code. The deciding criterion is the size of the supply chain: every third-party package, and every package it pulls in, is an entry point for a compromised release or a hijacked maintainer account and must be watched for advisories. Herold keeps its dependencies few for that reason.
+Zu klären ist, ob Geheimniserzeugung, Provisionierung und Codeprüfung aus einem Paket oder aus Anwendungscode stammen. Entscheidendes Kriterium ist der Umfang der Lieferkette: Jedes Fremdpaket und jedes Paket, das es nach sich zieht, ist ein Einfallstor für ein kompromittiertes Release oder ein gekapertes Maintainer-Konto und muss auf Sicherheitshinweise beobachtet werden. Herold hält seine Abhängigkeiten aus diesem Grund gering.
 
 ---
 
 ## Option 1: Laravel Fortify
 
-**Concept:** First-party authentication backend including two-factor authentication.
+**Konzept:** Offizielles Authentifizierungs-Backend einschließlich Zwei-Faktor-Authentifizierung.
 
-**Pros:**
-- Maintained by the framework vendor
-- Complete 2FA flow including enrolment and recovery codes
+**Vorteile:**
+- Vom Hersteller des Frameworks gepflegt
+- Vollständiger 2FA-Ablauf einschließlich Einrichtung und Wiederherstellungscodes
 
-**Cons:**
-- Brings its own routes, controllers, and recovery codes, built around username/password login
-- Competes with Herold's API-key first factor and file-based recovery instead of supporting them
-- Most of the package would be disabled or overridden, yet all of it enters the supply chain
-
----
-
-## Option 2: TOTP Library (e.g. `pragmarx/google2fa`)
-
-**Concept:** Use a library for secret generation and code verification; keep the flow in Herold.
-
-**Pros:**
-- Algorithm implementation reviewed and used by a wide user base
-- Small integration surface
-- Configurable per call: drift window (`verifyKey(…, $window)`), and constant-time comparison is built in
-
-**Cons:**
-- Adds the library and its transitive dependency (`paragonie/constant_time_encoding`) to the supply chain for roughly a hundred lines of algorithm
-- Its releases must be monitored and taken up like any other dependency
+**Nachteile:**
+- Bringt eigene Routen, Controller und Wiederherstellungscodes mit, die auf eine Anmeldung mit Benutzername und Passwort ausgerichtet sind
+- Konkurriert mit Herolds erstem Faktor (API-Schlüssel) und der dateibasierten Wiederherstellung, statt sie zu unterstützen
+- Der größte Teil des Pakets würde deaktiviert oder überschrieben, gelangt aber vollständig in die Lieferkette
 
 ---
 
-## Option 3: Home-Rolled RFC 6238/4226
+## Option 2: TOTP-Bibliothek (z. B. `pragmarx/google2fa`)
 
-**Concept:** Secret generation (`random_bytes`, 160 bit), Base32 codec, HOTP calculation (`hash_hmac` with SHA-1, dynamic truncation to six digits), and TOTP verification (30 s steps, ±1 step window, `hash_equals`) in a dedicated class, `App\Services\TotpService`, built only on PHP built-ins.
+**Konzept:** Eine Bibliothek für Geheimniserzeugung und Codeprüfung nutzen; der Ablauf bleibt in Herold.
 
-**Pros:**
-- No additional package; the supply chain does not grow
-- The algorithm is small, in one class, and documented in § 8.4
-- Unit-testable in isolation, with a fixed timestamp, against the RFC 6238 test vectors
+**Vorteile:**
+- Implementierung des Algorithmus von einer breiten Nutzerbasis geprüft und eingesetzt
+- Kleine Integrationsfläche
+- Pro Aufruf konfigurierbar: Toleranzfenster (`verifyKey(…, $window)`); der Vergleich in konstanter Zeit ist eingebaut
 
-**Cons:**
-- Security-relevant code is owned and verified by the project alone
-- Edge cases a library would already handle must be known and tested by the project (e.g. the counter is packed as 32 bit, the Base32 decoder skips foreign characters)
+**Nachteile:**
+- Fügt der Lieferkette die Bibliothek und ihre transitive Abhängigkeit (`paragonie/constant_time_encoding`) hinzu — für etwa hundert Zeilen Algorithmus
+- Ihre Releases müssen wie bei jeder anderen Abhängigkeit beobachtet und übernommen werden
 
 ---
 
-## Decision: Option 3 -- Home-Rolled RFC 6238/4226
+## Option 3: Selbst implementiert nach RFC 6238/4226
 
-## Rationale
+**Konzept:** Geheimniserzeugung (`random_bytes`, 160 Bit), Base32-Codec, HOTP-Berechnung (`hash_hmac` mit SHA-1, dynamische Kürzung auf sechs Stellen) und TOTP-Prüfung (30-s-Schritte, Toleranzfenster von ±1 Schritt, `hash_equals`) in einer eigenen Klasse, `App\Services\TotpService`, ausschließlich auf Basis der PHP-Bordmittel.
 
-1. RFC 6238/4226 are short, standardised, and stable; PHP's `random_bytes`, `hash_hmac`, and `hash_equals` supply every primitive. The implementation risk is small and fully covered by the published test vectors.
-2. A library would add to the supply chain without removing any flow logic from Herold. Avoiding that dependency outweighs the library's wider review for an algorithm this small.
-3. Fortify would replace rather than support Herold's API-key login and file-based recovery, and would bring far more code than it uses.
+**Vorteile:**
+- Kein zusätzliches Paket; die Lieferkette wächst nicht
+- Der Algorithmus ist klein, liegt in einer Klasse und ist in § 8.4 dokumentiert
+- Isoliert per Unit-Test mit festem Zeitstempel gegen die Testvektoren aus RFC 6238 prüfbar
 
-## Consequences
+**Nachteile:**
+- Sicherheitsrelevanter Code liegt allein in der Verantwortung des Projekts und wird allein von ihm verifiziert
+- Randfälle, die eine Bibliothek bereits abdeckt, muss das Projekt kennen und testen (z. B. wird der Zähler als 32-Bit-Wert gepackt, der Base32-Decoder überspringt fremde Zeichen)
 
-- The TOTP code lives in `TotpService` and is injected into `AuthController`; § 8.4 / § 8.4.1 describe it.
-- A unit test checks the implementation against the RFC 6238 SHA-1 test vectors and the drift window; acceptance tests cover both the rejection paths and a successful sign-in with a freshly generated code.
-- The provisioning QR code is rendered client-side by the `qrcode` package; only the `otpauth://` URI crosses the Inertia boundary.
-- Replacing the implementation by a library later is local to `TotpService` and does not change the stored secret format (Base32, SHA-1, 6 digits, 30 s).
+---
+
+## Entscheidung: Option 3 -- Selbst implementiert nach RFC 6238/4226
+
+## Begründung
+
+1. RFC 6238/4226 sind kurz, standardisiert und stabil; PHPs `random_bytes`, `hash_hmac` und `hash_equals` liefern jedes benötigte Primitiv. Das Implementierungsrisiko ist gering und durch die veröffentlichten Testvektoren vollständig abgedeckt.
+2. Eine Bibliothek würde die Lieferkette vergrößern, ohne Herold irgendeine Ablauflogik abzunehmen. Bei einem so kleinen Algorithmus wiegt die Vermeidung dieser Abhängigkeit schwerer als die breitere Prüfung der Bibliothek.
+3. Fortify würde Herolds Anmeldung per API-Schlüssel und die dateibasierte Wiederherstellung ersetzen statt sie zu unterstützen und weit mehr Code mitbringen, als es tatsächlich nutzt.
+
+## Konsequenzen
+
+- Der TOTP-Code liegt in `TotpService` und wird in `AuthController` injiziert; § 8.4 / § 8.4.1 beschreiben ihn.
+- Ein Unit-Test prüft die Implementierung gegen die SHA-1-Testvektoren aus RFC 6238 und das Toleranzfenster; Akzeptanztests decken sowohl die Ablehnungspfade als auch eine erfolgreiche Anmeldung mit einem frisch erzeugten Code ab.
+- Der QR-Code für die Provisionierung wird clientseitig vom Paket `qrcode` gerendert; nur die `otpauth://`-URI überquert die Inertia-Grenze.
+- Ein späterer Austausch der Implementierung gegen eine Bibliothek bleibt lokal auf `TotpService` beschränkt und ändert das gespeicherte Geheimnisformat nicht (Base32, SHA-1, 6 Stellen, 30 s).

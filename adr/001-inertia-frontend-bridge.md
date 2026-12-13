@@ -1,99 +1,99 @@
-# Inertia.js as Frontend Bridge -- Variant Comparison
+# Inertia.js als Frontend-Brücke -- Variantenvergleich
 
-## Context
+## Kontext
 
-Herold is a Laravel 13 monolith with a Vue 3 frontend (framework choice: ADR-009). The central question is how Laravel (server) and Vue (client) communicate for the operator-facing browser UI. ADR-003 subsequently established that AI agents interact with GitHub rather than Herold, so no agent-facing application API is required.
-
----
-
-## Option 1: Classic SPA with Separate JSON API
-
-**Concept:** Laravel serves JSON endpoints exclusively. Vue is a standalone SPA with its own router (vue-router), its own auth management (tokens/cookies), and its own state management for server data.
-
-**Pros:**
-- Clear separation: backend = API, frontend = SPA
-- A reusable API for any future non-browser consumer
-- Frontend could theoretically be swapped to a different backend
-
-**Cons:**
-- Duplicate routing logic (Laravel + vue-router)
-- Auth must be managed separately in the frontend (token handling, interceptors, redirect logic)
-- Validation errors must be manually transferred from JSON responses to the UI
-- CORS configuration required (even locally)
-- More boilerplate: every page needs an API call, loading state, error state
-
-**Effort:** High -- significant overhead from decoupling, even though frontend and backend live in the same repo.
+Herold ist ein Laravel-13-Monolith mit einem Vue-3-Frontend (Wahl des Frameworks: ADR-009). Die zentrale Frage lautet, wie Laravel (Server) und Vue (Client) für die Browser-Oberfläche des Anwenders kommunizieren. ADR-003 legte später fest, dass KI-Agenten mit GitHub statt mit Herold interagieren; eine Anwendungs-API für Agenten ist daher nicht erforderlich.
 
 ---
 
-## Option 2: Blade Templates (Server-Side Rendering)
+## Option 1: Klassische SPA mit separater JSON-API
 
-**Concept:** Laravel renders HTML server-side with Blade templates. Interactivity via Alpine.js or Livewire for reactive components.
+**Konzept:** Laravel liefert ausschließlich JSON-Endpunkte. Vue ist eine eigenständige SPA mit eigenem Router (vue-router), eigener Authentifizierungsverwaltung (Tokens/Cookies) und eigenem State-Management für Serverdaten.
 
-**Pros:**
-- No JavaScript build step required (with pure Blade + Alpine)
-- Simplest setup
-- SEO-friendly (irrelevant for Herold)
-- Fast initial load time
+**Vorteile:**
+- Klare Trennung: Backend = API, Frontend = SPA
+- Eine wiederverwendbare API für jeden künftigen Nicht-Browser-Konsumenten
+- Das Frontend ließe sich theoretisch gegen ein anderes Backend austauschen
 
-**Cons:**
-- Audio recording (MediaRecorder API, waveform visualization) requires substantial JavaScript -- Alpine.js will hit its limits here
-- No SPA feeling: every navigation is a full-page reload
-- No reuse of Vue experience from the StudPlus project
-- Livewire would provide reactivity, but complex browser APIs (MediaRecorder, AnalyserNode) remain pure JavaScript
+**Nachteile:**
+- Doppelte Routing-Logik (Laravel + vue-router)
+- Die Authentifizierung muss im Frontend separat verwaltet werden (Token-Handling, Interceptors, Redirect-Logik)
+- Validierungsfehler müssen manuell aus den JSON-Antworten in die Oberfläche übertragen werden
+- CORS-Konfiguration erforderlich (sogar lokal)
+- Mehr Boilerplate: Jede Seite braucht einen API-Aufruf, einen Lade- und einen Fehlerzustand
 
-**Effort:** Low for simple pages, high for the audio recording UI.
-
----
-
-## Option 3: Inertia.js (Laravel Routing + Vue Rendering)
-
-**Concept:** Inertia.js connects Laravel controllers directly to Vue components. Laravel handles routing, auth, validation, and redirects. Vue renders the pages -- like Blade, but with Vue components. No separate API layer needed for the browser UI.
-
-**Pros:**
-- One routing system (Laravel `web.php`) instead of two
-- Auth, session, CSRF, validation -- all standard Laravel, no frontend overhead
-- Validation errors are automatically passed as props to the Vue page
-- SPA feeling without full-page reloads
-- Vue experience from StudPlus project directly reusable
-- No CORS needed (same origin)
-- Significantly less boilerplate than a classic SPA
-
-**Cons:**
-- Inertia responses are not a general-purpose public JSON API
-- A future non-browser consumer would require a deliberate additional interface
-- Inertia is an additional concept that needs to be understood
-- Server-side rendering (SSR) is possible but more complex than with a pure Vue SPA
-
-**Effort:** Medium -- initial setup for Inertia + Vue + Vuetify, then very productive development.
+**Aufwand:** Hoch -- erheblicher Mehraufwand durch die Entkopplung, obwohl Frontend und Backend im selben Repository liegen.
 
 ---
 
-## Decision: Option 3 -- Inertia.js
+## Option 2: Blade-Templates (serverseitiges Rendering)
 
-**Rationale:**
+**Konzept:** Laravel rendert HTML serverseitig mit Blade-Templates. Interaktivität über Alpine.js oder Livewire für reaktive Komponenten.
 
-1. **One monolith, one system for routing/auth:** Laravel controls the entire request lifecycle. No duplicate routing logic, no frontend auth management, no manual API calls for the UI. This significantly reduces complexity compared to Option 1.
+**Vorteile:**
+- Kein JavaScript-Build-Schritt erforderlich (bei reinem Blade + Alpine)
+- Einfachstes Setup
+- SEO-freundlich (für Herold irrelevant)
+- Schnelle initiale Ladezeit
 
-2. **Vue for complex UI:** Audio recording (MediaRecorder, waveform, pause/resume) and the interactive preview (editable transcript, status polling) require a reactive frontend framework. Blade + Alpine (Option 2) would hit its limits.
+**Nachteile:**
+- Die Audioaufnahme (MediaRecorder API, Wellenform-Visualisierung) erfordert umfangreiches JavaScript -- Alpine.js stößt hier an seine Grenzen
+- Kein SPA-Gefühl: Jede Navigation ist ein vollständiger Seiten-Reload
+- Keine Wiederverwendung der Vue-Erfahrung aus dem StudPlus-Projekt
+- Livewire würde Reaktivität liefern, doch komplexe Browser-APIs (MediaRecorder, AnalyserNode) bleiben reines JavaScript
 
-3. **No speculative API:** The browser UI runs via Inertia (`web.php`, session auth). ADR-003 keeps agents outside Herold's boundary, so adding `api.php`, Sanctum, and a second authentication model would be unused infrastructure.
+**Aufwand:** Gering für einfache Seiten, hoch für die Oberfläche der Audioaufnahme.
 
-4. **Lessons from an earlier project:** The StudPlus project used Vue with a separate API layer. Inertia eliminates the part that was most effort-intensive there (API layer + Axios interceptors + frontend auth).
+---
 
-5. **Less code:** A typical controller call with Inertia:
+## Option 3: Inertia.js (Laravel-Routing + Vue-Rendering)
+
+**Konzept:** Inertia.js verbindet Laravel-Controller direkt mit Vue-Komponenten. Laravel übernimmt Routing, Authentifizierung, Validierung und Redirects. Vue rendert die Seiten -- wie Blade, aber mit Vue-Komponenten. Für die Browser-Oberfläche ist keine separate API-Schicht nötig.
+
+**Vorteile:**
+- Ein Routing-System (Laravel `web.php`) statt zwei
+- Authentifizierung, Session, CSRF, Validierung -- alles Laravel-Standard, kein Mehraufwand im Frontend
+- Validierungsfehler werden automatisch als Props an die Vue-Seite übergeben
+- SPA-Gefühl ohne vollständige Seiten-Reloads
+- Vue-Erfahrung aus dem StudPlus-Projekt direkt wiederverwendbar
+- Kein CORS nötig (gleicher Origin)
+- Deutlich weniger Boilerplate als bei einer klassischen SPA
+
+**Nachteile:**
+- Inertia-Antworten sind keine allgemein nutzbare öffentliche JSON-API
+- Ein künftiger Nicht-Browser-Konsument würde eine bewusst ergänzte zusätzliche Schnittstelle erfordern
+- Inertia ist ein zusätzliches Konzept, das verstanden werden muss
+- Serverseitiges Rendering (SSR) ist möglich, aber komplexer als bei einer reinen Vue-SPA
+
+**Aufwand:** Mittel -- initiales Setup für Inertia + Vue + Vuetify, danach sehr produktive Entwicklung.
+
+---
+
+## Entscheidung: Option 3 -- Inertia.js
+
+**Begründung:**
+
+1. **Ein Monolith, ein System für Routing und Authentifizierung:** Laravel steuert den gesamten Request-Lebenszyklus. Keine doppelte Routing-Logik, keine Authentifizierungsverwaltung im Frontend, keine manuellen API-Aufrufe für die Oberfläche. Das senkt die Komplexität gegenüber Option 1 erheblich.
+
+2. **Vue für die komplexe Oberfläche:** Die Audioaufnahme (MediaRecorder, Wellenform, Pause/Fortsetzen) und die interaktive Vorschau (bearbeitbares Transkript, Status-Polling) erfordern ein reaktives Frontend-Framework. Blade + Alpine (Option 2) würde an seine Grenzen stoßen.
+
+3. **Keine spekulative API:** Die Browser-Oberfläche läuft über Inertia (`web.php`, Session-Authentifizierung). ADR-003 hält Agenten außerhalb der Systemgrenze von Herold; `api.php`, Sanctum und ein zweites Authentifizierungsmodell wären daher ungenutzte Infrastruktur.
+
+4. **Erfahrungen aus einem früheren Projekt:** Das StudPlus-Projekt nutzte Vue mit einer separaten API-Schicht. Inertia beseitigt genau den Teil, der dort am aufwendigsten war (API-Schicht + Axios-Interceptors + Authentifizierung im Frontend).
+
+5. **Weniger Code:** Ein typischer Controller-Aufruf mit Inertia:
    ```php
    return Inertia::render('Notes/Show', ['note' => $note]);
    ```
-   No separate API endpoint, no `axios.get()` in the frontend, no loading state management.
+   Kein separater API-Endpunkt, kein `axios.get()` im Frontend, keine Verwaltung von Ladezuständen.
 
-**Rejected alternatives:**
-- **Option 1 (SPA + API):** Too much overhead for a single-user tool. Decoupling provides no benefit since frontend and backend live in the same repo and deployment.
-- **Option 2 (Blade):** Unsuitable for the complex audio UI. Would inevitably lead to a mix of Blade + extensive vanilla JS.
+**Verworfene Alternativen:**
+- **Option 1 (SPA + API):** Zu viel Mehraufwand für ein Einzelbenutzer-Werkzeug. Die Entkopplung bringt keinen Nutzen, da Frontend und Backend im selben Repository und im selben Deployment liegen.
+- **Option 2 (Blade):** Ungeeignet für die komplexe Audio-Oberfläche. Würde zwangsläufig zu einer Mischung aus Blade und umfangreichem Vanilla-JS führen.
 
-**Consequences:**
-- Browser UI routes in `web.php` with `Inertia::render()`
-- No browser JSON API and no agent API; ADR-003 routes agent interaction through GitHub
-- Vue pages under `resources/js/Pages/` follow the controller structure
-- No vue-router -- navigation via `<Link>` and `router.visit()` from Inertia
-- Forms via `useForm()` from Inertia (automatic validation, CSRF, redirects)
+**Konsequenzen:**
+- Routen der Browser-Oberfläche in `web.php` mit `Inertia::render()`
+- Keine JSON-API für den Browser und keine Agenten-API; ADR-003 leitet die Interaktion der Agenten über GitHub
+- Vue-Seiten unter `resources/js/Pages/` folgen der Controller-Struktur
+- Kein vue-router -- Navigation über `<Link>` und `router.visit()` von Inertia
+- Formulare über `useForm()` von Inertia (automatische Validierung, CSRF, Redirects)

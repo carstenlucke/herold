@@ -8,16 +8,16 @@ skinparam SequenceParticipantBackgroundColor #F5F5F5
 skinparam SequenceReferenceBackgroundColor #F0E8FF
 skinparam SequenceGroupBodyBackgroundColor transparent
 
-title Herold — UC-02 Enrol second factor (main scenario)
+title Herold — UC-02 Zweiten Faktor einrichten (Hauptszenario)
 
-actor    "Operator" as OP
+actor    "Anwender" as OP
 participant "Herold"  as SYS
 
-SYS ->  SYS : generate fresh TOTP secret\nand bind provisionally to ""Operator.totpSecret""
-SYS --> OP  : show provisioning info\n//(scannable + raw secret fallback)//
+SYS ->  SYS : neues TOTP-Geheimnis erzeugen\nund vorläufig an ""Operator.totpSecret"" binden
+SYS --> OP  : Einrichtungsdaten anzeigen\n//(scanbar + Geheimnis im Klartext als Ausweichlösung)//
 
-OP  ->  OP  : register secret in authenticator app
-OP  ->  SYS : enter confirmation code\nproduced by the authenticator
-SYS ->  SYS : verify code and mark secret confirmed\n(set ""Operator.totpConfirmedAt"")
+OP  ->  OP  : Geheimnis in der Authenticator-App registrieren
+OP  ->  SYS : vom Authenticator erzeugten\nBestätigungscode eingeben
+SYS ->  SYS : Code prüfen und Geheimnis als bestätigt markieren\n(""Operator.totpConfirmedAt"" setzen)
 
 @enduml

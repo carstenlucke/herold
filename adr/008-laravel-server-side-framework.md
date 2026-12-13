@@ -1,79 +1,79 @@
-# Laravel as Server-Side Framework -- Variant Comparison
+# Laravel als serverseitiges Framework -- Variantenvergleich
 
-**Status:** Accepted — in effect since 2026-04-09 (initial implementation), documented retrospectively on 2026-10-30.
+**Status:** Akzeptiert — in Kraft seit 2026-04-09 (erste Implementierung), rückwirkend dokumentiert am 2026-10-30.
 
-## Context
+## Kontext
 
-The production host provides Apache and PHP as the only server-side runtime (TECH-01). PHP is therefore given, not chosen. ADR-004 decides that Herold is one deployable application but leaves open which framework structures it.
+Der Produktionshost stellt Apache und PHP als einzige serverseitige Laufzeit bereit (TECH-01). PHP ist damit vorgegeben, nicht gewählt. ADR-004 legt fest, dass Herold eine einzige Deployment-Einheit ist, lässt aber offen, welches Framework sie strukturiert.
 
-Herold's server side needs routing, session authentication with CSRF protection, request validation, relational persistence with migrations on SQLite (ADR-005), an HTTP client for the OpenAI and GitHub APIs (ADR-007), encrypted model attributes for the TOTP secret, rate limiting, and a server-side adapter for the Inertia bridge (ADR-001). The framework ships inside the release artefact; the host must not need anything beyond PHP and its standard extensions.
+Herolds Serverseite braucht Routing, Session-Authentifizierung mit CSRF-Schutz, Request-Validierung, relationale Persistenz mit Migrationen auf SQLite (ADR-005), einen HTTP-Client für die APIs von OpenAI und GitHub (ADR-007), verschlüsselte Modellattribute für das TOTP-Geheimnis, Rate Limiting und einen serverseitigen Adapter für die Inertia-Brücke (ADR-001). Das Framework wird im Release-Artefakt mitgeliefert; der Host darf nichts über PHP und dessen Standard-Extensions hinaus benötigen.
 
 ---
 
-## Option 1: Plain PHP or a Micro-Framework (e.g. Slim)
+## Option 1: Reines PHP oder ein Micro-Framework (z. B. Slim)
 
-**Concept:** A small front controller with hand-picked components for routing, sessions, and persistence.
+**Konzept:** Ein schlanker Front-Controller mit gezielt ausgewählten Komponenten für Routing, Sessions und Persistenz.
 
-**Pros:**
-- Smallest code and dependency footprint
-- No framework conventions to follow
-- Full control over every request step
+**Vorteile:**
+- Geringster Umfang an Code und Abhängigkeiten
+- Keine Framework-Konventionen einzuhalten
+- Volle Kontrolle über jeden Schritt eines Requests
 
-**Cons:**
-- Session handling, CSRF, validation, migrations, encryption, rate limiting, and test support must be assembled and kept consistent by hand
-- No first-party Inertia adapter; the protocol would have to be implemented or adopted from a community package
-- Security-relevant plumbing becomes project code
+**Nachteile:**
+- Session-Verwaltung, CSRF, Validierung, Migrationen, Verschlüsselung, Rate Limiting und Testunterstützung müssen von Hand zusammengestellt und konsistent gehalten werden
+- Kein offizieller Inertia-Adapter; das Protokoll müsste selbst implementiert oder aus einem Community-Paket übernommen werden
+- Sicherheitsrelevante Infrastruktur wird zu Projektcode
 
 ---
 
 ## Option 2: Symfony
 
-**Concept:** Full-stack framework built from Symfony components, Doctrine for persistence.
+**Konzept:** Full-Stack-Framework aus Symfony-Komponenten, Doctrine für die Persistenz.
 
-**Pros:**
-- Mature, well-documented components with long-term support releases
-- Explicit configuration and dependency injection
-- Runs on Apache + PHP without additional services
+**Vorteile:**
+- Ausgereifte, gut dokumentierte Komponenten mit Releases mit Langzeitunterstützung
+- Explizite Konfiguration und Dependency Injection
+- Läuft auf Apache + PHP ohne zusätzliche Dienste
 
-**Cons:**
-- Encrypted entity attributes need a third-party Doctrine extension; rate limiting, the HTTP client and its test doubles are separate components to install and wire via service configuration
-- Inertia support is community-maintained
-- Doctrine migrations and entity mapping are heavier than Herold's small schema needs
+**Nachteile:**
+- Verschlüsselte Entity-Attribute brauchen eine Doctrine-Erweiterung eines Drittanbieters; Rate Limiting, der HTTP-Client und dessen Test-Doubles sind separate Komponenten, die installiert und per Service-Konfiguration verdrahtet werden müssen
+- Die Inertia-Unterstützung wird von der Community gepflegt
+- Doctrine-Migrationen und Entity-Mapping sind schwergewichtiger, als Herolds kleines Schema es erfordert
 
 ---
 
 ## Option 3: Laravel
 
-**Concept:** Full-stack framework with Eloquent, migrations, HTTP client, encryption, rate limiting, and first-party Inertia and Vite integrations.
+**Konzept:** Full-Stack-Framework mit Eloquent, Migrationen, HTTP-Client, Verschlüsselung, Rate Limiting sowie offizieller Inertia- und Vite-Integration.
 
-**Pros:**
-- Every concern listed above is built in and integrated
-- First-party `inertia-laravel` adapter and `laravel-vite-plugin`
-- Runs on plain Apache + PHP via the standard `public/.htaccess` front controller
-- First-class SQLite support for Eloquent, migrations, sessions, cache, and tests
-- HTTP client with fakes makes the external integrations testable without network access
+**Vorteile:**
+- Jeder oben genannte Belang ist eingebaut und integriert
+- Offizieller Adapter `inertia-laravel` und `laravel-vite-plugin`
+- Läuft auf einfachem Apache + PHP über den Standard-Front-Controller `public/.htaccess`
+- Vollwertige SQLite-Unterstützung für Eloquent, Migrationen, Sessions, Cache und Tests
+- Der HTTP-Client mit Fakes macht die externen Integrationen ohne Netzwerkzugriff testbar
 
-**Cons:**
-- Large `vendor/` tree in every release upload (FTP, see ORG-07)
-- Annual major releases require periodic upgrade work
-- Operational tasks use `artisan` (e.g. manual migrations, ORG-06), binding operations to the framework
+**Nachteile:**
+- Großer `vendor/`-Baum in jedem Release-Upload (FTP, siehe ORG-07)
+- Jährliche Major-Releases erfordern regelmäßigen Upgrade-Aufwand
+- Betriebsaufgaben nutzen `artisan` (z. B. manuelle Migrationen, ORG-06) und binden den Betrieb damit an das Framework
 
 ---
 
-## Decision: Option 3 -- Laravel
+## Entscheidung: Option 3 -- Laravel
 
-Laravel is the server-side framework. It is delivered with the application in `vendor/`; the host provides only PHP.
+Laravel ist das serverseitige Framework. Es wird mit der Anwendung in `vendor/` ausgeliefert; der Host stellt nur PHP bereit.
 
-## Rationale
+## Begründung
 
-1. Laravel covers every server-side concern Herold needs without assembling further platform components.
-2. It runs on the host as delivered: Apache rewrites to `public/index.php`, no daemon, only standard PHP extensions (listed in § 7.1.1 of the deployment view; `composer.lock` is authoritative).
-3. The first-party Inertia adapter and Vite plugin make the UI stack of ADR-001 and ADR-009 a supported configuration rather than an integration project.
-4. Built-in fakes for the HTTP client keep the integration seams of ADR-007 and the GitHub dispatch testable.
+1. Laravel deckt jeden serverseitigen Belang ab, den Herold braucht, ohne dass weitere Plattformkomponenten zusammengestellt werden müssen.
+2. Es läuft auf dem Host so, wie er bereitgestellt wird: Apache schreibt auf `public/index.php` um, kein Daemon, nur Standard-PHP-Extensions (aufgeführt in § 7.1.1 der Verteilungssicht; `composer.lock` ist maßgeblich).
+3. Der offizielle Inertia-Adapter und das Vite-Plugin machen den UI-Stack aus ADR-001 und ADR-009 zu einer unterstützten Konfiguration statt zu einem Integrationsprojekt.
+4. Die eingebauten Fakes für den HTTP-Client halten die Integrations-Nahtstellen aus ADR-007 und den Versand an GitHub testbar.
 
-## Consequences
+## Konsequenzen
 
-- Laravel is a binding platform choice for the server-side architecture; replacing it would touch every server-side building block.
-- The release artefact includes `vendor/` (ADR-006, § 7.2).
-- Framework versions are traceability information; `composer.lock` is authoritative. Major upgrades are maintenance unless they change a documented boundary.
-- Operator procedures that use `artisan` (migrations, first-commissioning bootstrap) need a PHP CLI. The host offers shell access only optionally (CON-3b-01); without it, these procedures run off-host against a copy of the SQLite file that is transferred via FTP. The risk and the fallback are recorded as R-08 (§ 11.1).
+- Laravel ist eine verbindliche Plattformentscheidung für die serverseitige Architektur; ein Austausch würde jeden serverseitigen Baustein berühren.
+- Das Release-Artefakt enthält `vendor/` (ADR-006, § 7.2).
+- Framework-Versionen dienen der Nachvollziehbarkeit; `composer.lock` ist maßgeblich. Major-Upgrades sind Wartung, sofern sie keine dokumentierte Grenze verändern.
+- Betriebsabläufe, die `artisan` nutzen (Migrationen, Bootstrapping bei der Erstinbetriebnahme), benötigen eine PHP CLI. Der Host bietet Shell-Zugang nur optional an (CON-3b-01); ohne ihn laufen diese Abläufe außerhalb des Hosts gegen eine per FTP übertragene Kopie der SQLite-Datei. Risiko und Ausweichweg sind als R-08 erfasst (§ 11.1).

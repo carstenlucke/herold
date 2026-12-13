@@ -2,33 +2,33 @@
 !theme plain
 skinparam sequenceMessageAlign center
 
-title Runtime View — Capture a voice note (UC-05)
+title Laufzeitsicht — Sprachnotiz aufnehmen (UC-05)
 
-actor Operator as op
+actor Anwender as op
 participant "Recording/Create.vue\n+ AudioRecorder.vue\n+ useAudioRecorder.ts" as ui
 participant "routes/web.php\n(auth, throttle:10,60)" as route
 participant "StoreVoiceNoteRequest" as req
 participant "VoiceNoteController\n::store" as ctrl
-database "Persistence\nSQLite voice_notes" as db
-participant "Persistence\naudio store\nstorage/app/private/audio/" as fs
+database "Persistenz\nSQLite voice_notes" as db
+participant "Persistenz\nAudio-Ablage\nstorage/app/private/audio/" as fs
 
-op -> ui : tap Record
+op -> ui : tippt auf Record
 ui -> ui : getUserMedia({audio})\nMediaRecorder.start(250)\nmime: webm;opus → webm → ogg;opus
-op -> ui : tap Stop, tap Save
-ui -> ui : chunks → Blob →\nFile("recording.webm")
+op -> ui : tippt auf Stop, dann auf Save
+ui -> ui : Chunks → Blob →\nFile("recording.webm")
 ui -> route : POST /notes\nmultipart (type, audio, metadata)
-route -> req : validate
-req -> req : audio: mimetypes + max 25 MB\ntype: in config('herold.types') keys\nmetadata: per-type extra_fields rules;\nunknown keys stripped in validated()
+route -> req : validieren
+req -> req : audio: mimetypes + max. 25 MB\ntype: unter den Schlüsseln von config('herold.types')\nmetadata: typspezifische extra_fields-Regeln;\nunbekannte Schlüssel in validated() entfernt
 
-alt validation fails
-  req --> ui : 422 — field errors\n(nothing persisted)
-else validation passes
+alt Validierung schlägt fehl
+  req --> ui : 422 — Feldfehler\n(nichts gespeichert)
+else Validierung erfolgreich
   req -> ctrl : validated()
-  ctrl -> db : INSERT VoiceNote\n(ULID id, status = recorded,\ntype, metadata)
+  ctrl -> db : INSERT VoiceNote\n(ULID-ID, status = recorded,\ntype, metadata)
   ctrl -> fs : storeAs("audio/{ulid}.{webm|ogg|m4a}")
   ctrl -> db : UPDATE audio_path
   ctrl --> ui : redirect → notes.show
-  ui --> op : detail view, status "Recorded"
+  ui --> op : Detailansicht, Status "Recorded"
 end
 
 @enduml
