@@ -17,8 +17,8 @@ title Bausteinsicht — Ebene 2: Whitebox „Browser-Oberfläche“ (resources/j
 
 [Types/\nVerträge der Inertia-Props\n(nur zur Compile-Zeit)] as types
 
-' Level-1 neighbour of this whitebox (blackbox here) —
-' the only server contact of the UI Shell (§ 5.1.1)
+' Nachbar dieser Whitebox auf Ebene 1 (hier als Blackbox) —
+' der einzige Serverkontakt der Browser-Oberfläche (§ 5.1.1)
 rectangle "Web-Schicht (Ebene 1)" as edge #EEEEEE
 
 app --> layout : löst Seiten auf\nund bettet sie ein in

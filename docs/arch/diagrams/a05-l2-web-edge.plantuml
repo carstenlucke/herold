@@ -11,7 +11,7 @@ package "Web-Schicht (Whitebox) — routes/web.php + app/Http/" {
   [Middleware/ (×2)\nSicherheits-Header (verdrahtet),\nAPI-Schlüssel-Guard (unverdrahtet)] as mw
 }
 
-' Level-1 neighbours of this whitebox (blackboxes here)
+' Nachbarn dieser Whitebox auf Ebene 1 (hier als Blackboxes)
 rectangle "Browser-Oberfläche (Ebene 1)" as ui #EEEEEE
 rectangle "Fachdienste (Ebene 1)" as domain #EEEEEE
 rectangle "Integrationsadapter (Ebene 1)" as adapters #EEEEEE

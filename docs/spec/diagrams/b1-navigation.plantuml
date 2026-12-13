@@ -11,20 +11,20 @@ skinparam ranksep 90
 
 title Herold — B1 Navigationskarte der Dialoge
 
-' Per-dialogue fill colour encodes the authentication state, mirroring F2:
-'   #FFB07C — reachable without an established session (DLG-01..DLG-04)
-'   #FFD27C — mid-flow, post-recovery, no authenticated session yet (DLG-05)
-'   #99D9C0 — requires an authenticated session (DLG-06..DLG-10)
+' Die Füllfarbe je Dialog kodiert den Authentifizierungszustand, analog zu F2:
+'   #FFB07C — ohne bestehende Session erreichbar (DLG-01..DLG-04)
+'   #FFD27C — mitten im Ablauf, nach der Wiederherstellung, noch keine authentifizierte Session (DLG-05)
+'   #99D9C0 — erfordert eine authentifizierte Session (DLG-06..DLG-10)
 '
-' Self-loops for rate-limited retries on rejected input (DLG-01, DLG-02,
-' DLG-03, DLG-04) are intentionally not drawn; they would clutter the map
-' without changing the navigation topology and are governed by
-' NFR-15a-02 *Login Rate Limiting and Lockout*.
+' Selbstschleifen für ratenbegrenzte Wiederholungen nach abgelehnter Eingabe
+' (DLG-01, DLG-02, DLG-03, DLG-04) sind bewusst nicht gezeichnet; sie würden
+' die Karte überladen, ohne die Navigationstopologie zu ändern, und sind
+' durch NFR-15a-02 *Ratenbegrenzung und Sperre bei der Anmeldung* geregelt.
 '
-' The persistent navigation chrome (side/bottom nav, reachable from every
-' authenticated screen) is represented as a note rather than a fan-in /
-' fan-out hub. Rendering every screen-to-chrome edge stacked the labels
-' into a single region and obscured the actual workflow transitions.
+' Der dauerhafte Navigationsrahmen (Seiten-/Bottom-Navigation, von jedem
+' authentifizierten Bildschirm erreichbar) ist als Notiz dargestellt statt
+' als Fan-in-/Fan-out-Knoten. Mit allen Kanten zwischen Bildschirmen und
+' Rahmen stapelten sich die Beschriftungen in einem Bereich und verdeckten die eigentlichen Übergänge.
 
 [*] --> DLG01
 
@@ -36,11 +36,11 @@ state "Zugang" as ACCESS {
   state "DLG-04\nWiederherstellung"                  as DLG04 #FFB07C
   state "DLG-05\nWiederherstellungsergebnis"         as DLG05 #FFD27C
 
-  ' --- First-factor outcomes ---
+  ' --- Ergebnisse des ersten Faktors ---
   DLG01 -down-> DLG02  : Schlüssel OK / TOTP eingerichtet
   DLG01 -right-> DLG03 : Schlüssel OK / erste Anmeldung
 
-  ' --- Recovery branch (kept on the left side of the cluster) ---
+  ' --- Wiederherstellungszweig (auf der linken Seite des Clusters gehalten) ---
   DLG01 -left-> DLG04  : Recover Access
   DLG02 -left-> DLG04  : Recover Access
   DLG04 -down-> DLG05  : Token OK
@@ -56,11 +56,11 @@ state "Authentifizierte Session" as AUTH #E8F4FF {
   state "DLG-09\nSprachnotiz aufnehmen"    as DLG09 #99D9C0
   state "DLG-10\nEinstellungen"            as DLG10 #99D9C0
 
-  ' --- Sign-in lands on dashboard (or the originally requested page) ---
+  ' --- Anmeldung führt zum Dashboard (oder zur ursprünglich angeforderten Seite) ---
   DLG02 --> DLG06 : Code OK
   DLG03 --> DLG06 : Bestätigung OK
 
-  ' --- Specific flow transitions ---
+  ' --- Spezifische Ablaufübergänge ---
   DLG06 -right-> DLG09 : neue Aufnahme
   DLG09 -up-> DLG08    : absenden
   DLG06 -down-> DLG08  : letzte Notiz öffnen
@@ -81,7 +81,7 @@ note right of AUTH
   • DLG-10 Settings
 end note
 
-' --- Sign-out (UC-04) and session loss leave the authenticated cluster ---
+' --- Abmelden (UC-04) und Session-Verlust verlassen den authentifizierten Cluster ---
 AUTH -[#B05050]-> DLG01 : abmelden / Session verloren
 
 legend left

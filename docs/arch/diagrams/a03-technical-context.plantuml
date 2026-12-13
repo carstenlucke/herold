@@ -1,9 +1,9 @@
 @startuml a03-technical-context
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
 
-' Distinct fill colours: internal system is the dark accent, the
-' external-system swatch is shifted clearly away from it so the
-' two are unmistakable at a glance.
+' Klar unterscheidbare Füllfarben: Das interne System trägt den dunklen
+' Akzent, die Farbe der externen Systeme ist deutlich davon abgesetzt,
+' sodass beide auf einen Blick unverwechselbar sind.
 UpdateElementStyle("system", $bgColor="#1168BD", $fontColor="#FFFFFF", $borderColor="#0B4884")
 UpdateElementStyle("external_system", $bgColor="#F2C14E", $fontColor="#1A1A1A", $borderColor="#9C7A1A")
 UpdateElementStyle("person", $bgColor="#3B7A57", $fontColor="#FFFFFF", $borderColor="#26513A")

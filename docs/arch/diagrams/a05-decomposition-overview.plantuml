@@ -6,7 +6,7 @@ skinparam nodesep 30
 
 title Bausteinsicht — Zerlegungsübersicht (Verfeinerungsebenen 0 → 3)
 
-' ---------- Level 0: context (blackbox Herold) ----------
+' ---------- Ebene 0: Kontext (Blackbox Herold) ----------
 rectangle "Ebene 0 — Systemkontext (Kapitel 3)" as L0 {
   actor "Anwender\n(NB-01)" as op
   folder "Herold" as sys0 #DDDDDD
@@ -25,7 +25,7 @@ rectangle "Ebene 0 — Systemkontext (Kapitel 3)" as L0 {
   nb04 -[hidden]r-> nb05
 }
 
-' ---------- Level 1: whitebox Herold ----------
+' ---------- Ebene 1: Whitebox Herold ----------
 package "Ebene 1 — Herold (Whitebox, § 5.1)" as L1 {
   folder "Browser-\nOberfläche" as ui1 #DDDDDD
   folder "Web-Schicht" as edge1 #DDDDDD
@@ -45,7 +45,7 @@ package "Ebene 1 — Herold (Whitebox, § 5.1)" as L1 {
 
 sys0 -[dashed]d-> L1 : verfeinert
 
-' ---------- Level 2: one whitebox per opened level-1 blackbox ----------
+' ---------- Ebene 2: je geöffneter Blackbox aus Ebene 1 eine Whitebox ----------
 package "Ebene 2 — Browser-Oberfläche\n(Whitebox, § 5.2.1)" as L2ui {
   folder "app.ts" as f_app #DDDDDD
   folder "Layouts (×1)" as f_layout #DDDDDD
@@ -90,8 +90,8 @@ package "Ebene 2 — Integrationsadapter\n(Whitebox, § 5.2.4)" as L2ad {
   f_ai -[hidden]d-> f_gh
 }
 
-' keep the four level-2 whiteboxes in one horizontal band,
-' fully below the level-1 whitebox
+' die vier Whiteboxes der Ebene 2 in einem horizontalen Band halten,
+' vollständig unterhalb der Whitebox der Ebene 1
 L2ui -[hidden]r-> L2edge
 L2edge -[hidden]r-> L2dom
 L2dom -[hidden]r-> L2ad
@@ -105,7 +105,7 @@ edge1 -[dashed]d-> L2edge : verfeinert
 dom1 -[dashed]d-> L2dom : verfeinert
 ad1 -[dashed]d-> L2ad : verfeinert
 
-' ---------- Level 3: the AI seams ----------
+' ---------- Ebene 3: die KI-Nahtstellen ----------
 package "Ebene 3 — AIService\n(Whitebox, § 5.3.1)" as L3 {
   folder "Nahtstelle Transkription\ntranscribe()" as f_tseam #DDDDDD
   folder "Nahtstelle Generierung\nchat()" as f_gseam #DDDDDD

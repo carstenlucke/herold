@@ -6,14 +6,14 @@ skinparam linetype ortho
 
 title Herold — D1 Informationsmodell
 
-' Non-trivial domain data types referenced below (Identifier,
+' Die unten referenzierten nicht-trivialen fachlichen Datentypen (Identifier,
 ' OpaqueSecret, NoteStatusDT, IssueStateDT, MessageTypeDT,
-' TypeSpecificData) are defined in D2. Trivial types (Text, Integer,
-' Boolean, Date, Email, URL, Timestamp, Markdown) are used at face
-' value.
+' TypeSpecificData) sind in D2 definiert. Triviale Typen (Text, Integer,
+' Boolean, Date, Email, URL, Timestamp, Markdown) werden in ihrer
+' üblichen Bedeutung verwendet.
 
 ' ============================================================
-' Herold data — local persistence (application database + local file store)
+' Herold-Daten — lokale Persistenz (Anwendungsdatenbank + lokale Dateiablage)
 ' ============================================================
 package "Herold-Daten" <<Frame>> #E8F4FF {
 
@@ -95,8 +95,8 @@ package "Herold-Daten" <<Frame>> #E8F4FF {
     todo
   }
 
-  ' Layout hints: Operator top-left, RecoveryToken below Operator,
-  ' VoiceNote to the right of Operator.
+  ' Layout-Hinweise: Operator oben links, RecoveryToken unter Operator,
+  ' VoiceNote rechts von Operator.
   Operator       -[hidden]down-  RecoveryToken
   Operator       -[hidden]right- VoiceNote
   VoiceNote      -[hidden]down-  NoteStatusDT
@@ -104,7 +104,7 @@ package "Herold-Daten" <<Frame>> #E8F4FF {
 }
 
 ' ============================================================
-' Ticket data — lives outside Herold's process boundary
+' Ticket-Daten — liegen außerhalb der Prozessgrenze von Herold
 ' ============================================================
 package "Ticket-Daten" <<Frame>> #FFF4E0 {
 
@@ -141,7 +141,7 @@ package "Ticket-Daten" <<Frame>> #FFF4E0 {
 }
 
 ' ============================================================
-' Relationships
+' Beziehungen
 ' ============================================================
 
 VoiceNote ..>            NoteStatusDT     : status
@@ -151,8 +151,8 @@ GitHubIssue ..>          IssueStateDT   : state
 
 GitHubRepository "1" --> "*" GitHubIssue : enthält
 
-' Stack the two packages vertically: Herold data on top,
-' Ticket data at the bottom.
+' Die beiden Pakete vertikal stapeln: Herold-Daten oben,
+' Ticket-Daten unten.
 NoteStatusDT    -[hidden]down- GitHubIssue
 MessageTypeDT -[hidden]down- GitHubRepository
 

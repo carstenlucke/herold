@@ -9,7 +9,7 @@ package "Integrationsadapter (Whitebox) — app/Services/" {
   [GitHubService\ncreateIssue(title, body, labels)] as gh
 }
 
-' Level-1 neighbours of this whitebox
+' Nachbarn dieser Whitebox auf Ebene 1
 rectangle "Web-Schicht (Ebene 1)" as edge #EEEEEE
 rectangle "Fachdienste (Ebene 1)\nPreprocessingService" as domain #EEEEEE
 file "config/herold.php\nopenai.api_key · github.token\ngithub.owner · github.repo" as cfg

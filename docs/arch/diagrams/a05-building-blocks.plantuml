@@ -1,8 +1,8 @@
 @startuml a05-building-blocks
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
 
-' Same palette as a03-technical-context: internal = blue accent,
-' external = amber, person = green.
+' Dieselbe Palette wie in a03-technical-context: intern = blauer Akzent,
+' extern = Bernstein, Person = Grün.
 UpdateElementStyle("component", $bgColor="#1168BD", $fontColor="#FFFFFF", $borderColor="#0B4884")
 UpdateElementStyle("external_system", $bgColor="#F2C14E", $fontColor="#1A1A1A", $borderColor="#9C7A1A")
 UpdateElementStyle("person", $bgColor="#3B7A57", $fontColor="#FFFFFF", $borderColor="#26513A")

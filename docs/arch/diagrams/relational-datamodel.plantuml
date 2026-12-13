@@ -5,11 +5,11 @@ skinparam classAttributeIconSize 0
 
 title Herold -- Datenmodell (SQLite)
 
-' Strict subset of the D1 Herold-data store (see d1-information-model)
-' mapped to concrete SQLite columns. Framework tables
-' (sessions, password_reset_tokens, cache*, jobs*) and framework-only
-' columns (remember_token, email_verified_at) are intentionally not
-' shown — they are Laravel scaffolding, not part of the domain model.
+' Echte Teilmenge des D1-Bereichs Herold-Daten (siehe d1-information-model),
+' abgebildet auf konkrete SQLite-Spalten. Framework-Tabellen
+' (sessions, password_reset_tokens, cache*, jobs*) und reine Framework-
+' Spalten (remember_token, email_verified_at) sind bewusst nicht
+' dargestellt — sie sind Laravel-Grundgerüst, nicht Teil des Fachmodells.
 
 enum NoteStatus {
   recorded
@@ -48,7 +48,7 @@ class users <<table>> {
   updated_at : timestamp
 }
 
-' -- Relationships --
+' -- Beziehungen --
 
 voice_notes ..> NoteStatus : status
 

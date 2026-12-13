@@ -11,7 +11,7 @@ package "Fachdienste (Whitebox) — app/Services/" {
   [TotpService\nGeheimnis nach RFC 6238, Provisioning-URI,\nCodeprüfung] as totp
 }
 
-' Level-1 neighbours of this whitebox
+' Nachbarn dieser Whitebox auf Ebene 1
 rectangle "Web-Schicht (Ebene 1)" as edge #EEEEEE
 rectangle "Integrationsadapter (Ebene 1)" as adapters #EEEEEE
 rectangle "Persistenz (Ebene 1)" as persistence #EEEEEE
